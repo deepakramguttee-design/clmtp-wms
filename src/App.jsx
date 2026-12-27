@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { SITE_LOGOS, SITE_LABELS, LIGNES_BANDEAU, bandeauExcel, chargerLogo, dessinerLogoPdf, enregistrerExcelAvecLogo, identiteSite } from "./logoSociete.js";
 import { ALL_PRODUCTS } from "./products.js";
 import AdminDashboard from "./AdminDashboard.jsx";
 import Statistiques from "./Statistiques.jsx";
@@ -2213,12 +2214,10 @@ function OrdresReparation({ ordres, setOrdres, mouvements, setMouvements, stockO
     const dateStr=now.toLocaleDateString("fr-FR");
     const timeStr=now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
 
-    let logoData=null;
-    try{const r=await fetch("/icon-192.png");const b=await r.blob();logoData=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b);});}catch(_){}
 
-    if(logoData) doc.addImage(logoData,"PNG",10,8,18,18);
-    const tx=logoData?32:10;
-    doc.setFont("helvetica","bold");doc.setFontSize(16);doc.setTextColor(17,24,39);doc.text("CLMTP SABLÉ",tx,15);
+    const societe=identiteSite(siteId).nom;
+    const tx=dessinerLogoPdf(doc,await chargerLogo(siteId),10,8,18);
+    doc.setFont("helvetica","bold");doc.setFontSize(16);doc.setTextColor(17,24,39);doc.text(societe,tx,15);
     doc.setFont("helvetica","normal");doc.setFontSize(11);doc.setTextColor(75,85,99);doc.text("Ordres de Réparation",tx,22);
     doc.setFontSize(8);doc.setTextColor(107,114,128);
     doc.text(`Exporté le ${dateStr} à ${timeStr}`,287,10,{align:"right"});
@@ -2256,20 +2255,22 @@ function OrdresReparation({ ordres, setOrdres, mouvements, setMouvements, stockO
     });
 
     const pages=doc.getNumberOfPages();
-    for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(7);doc.setTextColor(156,163,175);doc.text(`Page ${i}/${pages} — CLMTP Sablé — LogiWMS`,148.5,205,{align:"center"});}
-    doc.save(`OR_CLMTP_${dateStr.replace(/\//g,"-")}.pdf`);
+    for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(7);doc.setTextColor(156,163,175);doc.text(`Page ${i}/${pages} — ${societe} — LogiWMS`,148.5,205,{align:"center"});}
+    doc.save(`OR_${societe.replace(/\s+/g,"_")}_${dateStr.replace(/\//g,"-")}.pdf`);
   };
 
   const exportExcel=async()=>{
     const XLSX=await import("xlsx");
     const headers=["Numéro","Machine","Immatriculation","Type de panne","Technicien","Statut","Priorité","Coût (€)","Date ouverture","Date clôture","Nb pièces","Description"];
     const rows=orRows().map(r=>[r.numero,r.machine,r.immat,r.typePanne,r.technicien,r.statut,r.priorite,r.cout||"",r.dateOuverture,r.dateCloture,r.pieces,r.description]);
-    const ws=XLSX.utils.aoa_to_sheet([headers,...rows]);
+    const societe=identiteSite(siteId).nom;
+    const ws=XLSX.utils.aoa_to_sheet([...bandeauExcel(societe),headers,...rows]);
+    ws["!rows"]=LIGNES_BANDEAU;
     ws["!cols"]=[{wch:18},{wch:30},{wch:16},{wch:35},{wch:20},{wch:16},{wch:12},{wch:12},{wch:16},{wch:16},{wch:10},{wch:40}];
     const wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb,ws,"Ordres de Réparation");
     const dateStr=new Date().toLocaleDateString("fr-FR").replace(/\//g,"-");
-    XLSX.writeFile(wb,`OR_CLMTP_${dateStr}.xlsx`);
+    await enregistrerExcelAvecLogo(XLSX,wb,`OR_${societe.replace(/\s+/g,"_")}_${dateStr}.xlsx`,siteId);
   };
 
   return (
@@ -2347,7 +2348,7 @@ function OrdresReparation({ ordres, setOrdres, mouvements, setMouvements, stockO
 
       {/* Fiche OR détaillée */}
       {ficheOrdre&&(
-        <FicheOR ordre={ficheOrdre} onClose={()=>setFicheOrdre(null)} onUpdate={handleUpdate} onSortir={handleSortirPiece} stockOverrides={stockOverrides} getStock={p=>stockOverrides[p.id]!==undefined?stockOverrides[p.id]:p.stock} refEngins={refEngins} refVehicules={refVehicules} equivalences={equivalences}/>
+        <FicheOR siteId={siteId} ordre={ficheOrdre} onClose={()=>setFicheOrdre(null)} onUpdate={handleUpdate} onSortir={handleSortirPiece} stockOverrides={stockOverrides} getStock={p=>stockOverrides[p.id]!==undefined?stockOverrides[p.id]:p.stock} refEngins={refEngins} refVehicules={refVehicules} equivalences={equivalences}/>
       )}
 
       {/* Modal confirmation suppression OR */}
@@ -2474,7 +2475,7 @@ function OrdresReparation({ ordres, setOrdres, mouvements, setMouvements, stockO
 // Arrondi au quart d'heure supérieur : chaque tranche de 15 min commencée = 15 min facturées
 const bill15 = h => Math.ceil((Number(h)||0)*4)/4;
 
-function FicheOR({ ordre, onClose, onUpdate, onSortir, getStock, products, refEngins=[], refVehicules=[], equivalences={} }) {
+function FicheOR({ ordre, siteId, onClose, onUpdate, onSortir, getStock, products, refEngins=[], refVehicules=[], equivalences={} }) {
   const [searchPiece,setSearchPiece]=useState("");
   const [suggPieces,setSuggPieces]=useState([]);
   const [note,setNote]=useState(ordre.notes||"");
@@ -2791,11 +2792,9 @@ function FicheOR({ ordre, onClose, onUpdate, onSortir, getStock, products, refEn
     const doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
     const now=new Date();
     const dateStr=now.toLocaleDateString("fr-FR");
-    let logoData=null;
-    try{const r=await fetch("/icon-192.png");const b=await r.blob();logoData=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b);});}catch(_){}
-    if(logoData) doc.addImage(logoData,"PNG",14,10,18,18);
-    const tx=logoData?36:14;
-    doc.setFont("helvetica","bold");doc.setFontSize(18);doc.setTextColor(17,24,39);doc.text("CLMTP SABLÉ",tx,17);
+    const societe=identiteSite(siteId).nom;
+    const tx=dessinerLogoPdf(doc,await chargerLogo(siteId),14,10,18);
+    doc.setFont("helvetica","bold");doc.setFontSize(18);doc.setTextColor(17,24,39);doc.text(societe,tx,17);
     doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(75,85,99);doc.text("Ordre de Réparation",tx,23);
     doc.setFont("helvetica","bold");doc.setFontSize(26);doc.setTextColor(17,24,39);doc.text(ordre.numero,196,17,{align:"right"});
     doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(107,114,128);doc.text(`Généré le ${dateStr} à ${now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}`,196,24,{align:"right"});
@@ -2817,7 +2816,7 @@ function FicheOR({ ordre, onClose, onUpdate, onSortir, getStock, products, refEn
     if(totalOR>0){if(y>252){doc.addPage();y=20;}doc.setFillColor(17,24,39);doc.roundedRect(14,y,182,13,2,2,"F");doc.setFont("helvetica","bold");doc.setFontSize(12);doc.setTextColor(255,255,255);doc.text("TOTAL OR",20,y+8.5);doc.text(`${totalOR.toFixed(2)} €`,190,y+8.5,{align:"right"});y+=19;}
     if(ordre.notes){if(y>240){doc.addPage();y=20;}doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(17,24,39);doc.text("Notes technicien",14,y);y+=5;doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(75,85,99);const ls=doc.splitTextToSize(ordre.notes,180);doc.text(ls,14,y);}
     const pages=doc.getNumberOfPages();
-    for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(7);doc.setTextColor(156,163,175);doc.text(`Page ${i}/${pages} — CLMTP Sablé — LogiWMS — ${ordre.numero}`,105,292,{align:"center"});}
+    for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(7);doc.setTextColor(156,163,175);doc.text(`Page ${i}/${pages} — ${societe} — LogiWMS — ${ordre.numero}`,105,292,{align:"center"});}
     doc.save(_fileName("pdf"));
   };
 
@@ -2845,11 +2844,12 @@ function FicheOR({ ordre, onClose, onUpdate, onSortir, getStock, products, refEn
       ["RÉCAPITULATIF"],
       ["Total Pièces (€)",totalCout],["Total Main d'œuvre (€)",totalMO],["TOTAL OR (€)",totalOR],
     ];
-    const ws=XLSX.utils.aoa_to_sheet(rows);
+    const ws=XLSX.utils.aoa_to_sheet([...bandeauExcel(identiteSite(siteId).nom),...rows]);
+    ws["!rows"]=LIGNES_BANDEAU;
     ws["!cols"]=[{wch:32},{wch:24},{wch:18},{wch:10},{wch:16},{wch:16}];
     const wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb,ws,"OR "+ordre.numero);
-    XLSX.writeFile(wb,_fileName("xlsx"));
+    await enregistrerExcelAvecLogo(XLSX,wb,_fileName("xlsx"),siteId);
   };
 
   return (
@@ -4955,17 +4955,7 @@ const SITES = {
   stmf:         { label: "STMF",           color: "#7c3aed", bg: "#f3e8ff", icon: "⚙️",  logo: "ST", hasStaticCatalog: false },
 };
 
-const SITE_LOGOS = {
-  clmtp_sable:  '/logos/clmtp.jpg',
-  claisse_rail: '/logos/claisse_rail.jpg',
-  stmf:         '/logos/stmf.jpg',
-};
 
-const SITE_LABELS = {
-  clmtp_sable:  'CLMTP SABLÉ',
-  claisse_rail: 'CLAISSE RAIL',
-  stmf:         'STMF',
-};
 
 const ROLES = {
   admin:                  { label: "Administrateur",          color: "#7c3aed", bg: "#f3e8ff", icon: "👑" },

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react"
+import { chargerLogo, dessinerLogoPdf, identiteSite } from "../logoSociete.js"
 import {
   getBonsCommande, createBonCommande, updateBonCommande, deleteBonCommande,
   getBonCommandeLignes, saveBonCommandeLignes, getNextBCNumero,
@@ -478,13 +479,10 @@ function FormBC({ bc, siteId, user, products, fournisseurs, onSaved, onCancel })
     const dateStr = new Date().toLocaleDateString("fr-FR")
     const timeStr = new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})
 
-    let logoData = null
-    try { const r=await fetch("/icon-192.png"); const b=await r.blob(); logoData=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)}) } catch(_){}
-
-    if (logoData) doc.addImage(logoData,"PNG",15,12,22,22)
-    const tx = logoData ? 42 : 15
+    const societe = identiteSite(form.site).nom
+    const tx = dessinerLogoPdf(doc, await chargerLogo(form.site), 15, 12, 22)
     doc.setFont("helvetica","bold"); doc.setFontSize(18); doc.setTextColor(17,24,39)
-    doc.text("CLMTP SABLÉ", tx, 20)
+    doc.text(societe, tx, 20)
     doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(75,85,99)
     doc.text("Gestion d'entrepôt — LogiWMS", tx, 27)
 
@@ -545,7 +543,7 @@ function FormBC({ bc, siteId, user, products, fournisseurs, onSaved, onCancel })
     const pages = doc.getNumberOfPages()
     for (let i=1;i<=pages;i++) {
       doc.setPage(i); doc.setFontSize(7); doc.setTextColor(156,163,175)
-      doc.text(`Page ${i}/${pages} — CLMTP Sablé — LogiWMS`, 105, 290, {align:"center"})
+      doc.text(`Page ${i}/${pages} — ${societe} — LogiWMS`, 105, 290, {align:"center"})
       doc.text(`${currentBc.numero} — Imprimé le ${dateStr}`, 105, 285, {align:"center"})
     }
     doc.save(`${currentBc.numero||"DDV_CLMTP"}_${dateStr.replace(/\//g,"-")}.pdf`)
