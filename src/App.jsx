@@ -53,6 +53,7 @@ import { useValeurStock } from "./valeurSite.js";
 import ImportCatalogue from "./components/ImportCatalogue.jsx";
 import RemplacerStock from "./components/RemplacerStock.jsx";
 import { SITE_STATIQUE, articlesDuSite, trouverRetire } from "./catalogueSite.js";
+import TauxHoraires from "./components/TauxHoraires.jsx";
 import { lireSignal, oublierSignal } from "./signalCatalogue.js";
 import { emailDeConnexion, estIdentifiant, MOT_DE_PASSE_MIN, nomDeConnexion, proposerIdentifiant, refusConnexion } from "./identifiant.js";
 import { articleAffiche, ecrireEditions, lireEditions, resumeEdition, sansEdition, stockAffiche } from "./editionsLocales.js";
@@ -4230,7 +4231,7 @@ function GestionUtilisateurs({ currentUser, siteId }) {
               <div style={{padding:"10px 14px",background:"var(--bg-f9fafb)",borderRadius:10,fontSize:12,color:"var(--fg-6b7280)"}}>
                 <strong>Accès par défaut :</strong> {form.role==="admin"?"Tous les modules":
                  form.role==="technicien"?"Stocks, Scanner, OR, Équivalences":
-                 estResponsable(form.role)?"3 sites : Stocks, OR, Sorties, Location, Prêt, Parc, Demandes de devis":
+                 estResponsable(form.role)?"3 sites : Stocks, OR, Sorties, Location, Prêt, Parc, Demandes de devis, Taux horaires":
                  form.role==="magasinier"?"Stocks, Scanner, Entrées/Sorties, OR, Équivalences":
                  form.role==="preparateur"?"Stocks, Scanner, OR, Location, Prêt, Équivalences":
                  form.role==="magasinier_preparateur"?"Stocks, Scanner, Entrées/Sorties, OR, Location, Prêt, Équivalences":
@@ -4600,6 +4601,7 @@ export default function App() {
     if(page==="stock")     return <Stock equivalences={equivalences} setEquivalences={setEquivalences} stockOverrides={stockOverrides} setStockOverrides={setStockOverrides} setMouvements={setMouvements} products={PRODUCTS} siteId={siteId} user={user} customArticles={customArticles} setCustomArticles={setCustomArticles} retires={retires} remplace={remplace} onArticleModifie={a=>{const maj=l=>l.map(x=>x.id===a.id?{...x,...a}:x);setCatalogue(maj);setCustomArticles(maj);}} autoOpenNewArticle={autoOpenNewArticle} setAutoOpenNewArticle={setAutoOpenNewArticle}/>;
     if(page==="mouvements") return <EntreesSorties key={siteId} setOrdres={setOrdres} mouvements={mouvements.filter(m=>!m.site_id||m.site_id===siteId)} setMouvements={setMouvements} stockOverrides={stockOverrides} setStockOverrides={setStockOverrides} siteId={siteId} products={ALL_SITE_PRODUCTS} user={user} navigateTo={setPage} setAutoOpenNewArticle={setAutoOpenNewArticle}/>;
     if(page==="chantiers") return <Chantiers user={user} siteId={siteId} mouvements={mouvements}/>;
+    if(page==="taux") return <TauxHoraires/>;
     if(page==="outillage") return <InventaireOutillage user={user} siteId={siteId}/>;
     if(page==="ordres")    return <OrdresReparation ouverture={ouvertureOrdres} ordres={ordres} setOrdres={setOrdres} mouvements={mouvements} setMouvements={setMouvements} stockOverrides={stockOverrides} setStockOverrides={setStockOverrides} siteId={siteId} products={ALL_SITE_PRODUCTS} retires={retires} user={user} equivalences={equivalences} parc={parcVehicules}/>;
     if(page==="parc")      return <GestionParc parc={parcVehicules} setParc={setParcVehicules} user={user}/>;

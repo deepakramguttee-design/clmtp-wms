@@ -52,7 +52,7 @@ test('responsables : memes pages, 3 sites, sans prix, statistiques, chantiers ni
   assert.deepEqual(pages('responsable_atelier'), pages('responsable_materiel'))
   for (const role of ['responsable_atelier', 'responsable_materiel']) {
     const ouvre = (id, modules = null) => pageOuvrable(id, { role, siteId: 'stmf', modules })
-    for (const id of ['stock', 'ordres', 'mouvements', 'stock_critique', 'a_commander', 'bons_commande', 'location', 'pret', 'parc', 'outillage', 'equivalences']) assert.ok(ouvre(id), id)
+    for (const id of ['stock', 'ordres', 'mouvements', 'stock_critique', 'a_commander', 'bons_commande', 'location', 'pret', 'parc', 'outillage', 'equivalences', 'taux']) assert.ok(ouvre(id), id)
     // Meme coches dans les modules du compte, ces ecrans restent fermes.
     for (const id of ['prix', 'statistiques', 'chantiers', 'admin', 'utilisateurs', 'catalogue', 'fournisseurs', 'seuils']) assert.ok(!ouvre(id) && !ouvre(id, [id]), id)
     assert.ok(choisitSonSite(role) && !voitLesCouts(role) && droitsParc(role).modifier && !droitsParc(role).categories)

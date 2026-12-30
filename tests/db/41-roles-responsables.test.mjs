@@ -22,7 +22,7 @@ const TABLES = `
   CREATE TABLE public.equipements (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, nom text);
   CREATE POLICY equipements_select ON public.equipements FOR SELECT USING (auth.uid() IS NOT NULL);
   CREATE POLICY equipements_delete ON public.equipements FOR DELETE USING ${MAGASIN};
-  ${['tarifs_techniciens', 'prix_fournisseurs', 'historique_prix'].map(t => `CREATE TABLE public.${t} (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, valeur numeric);
+  ${['tarifs_techniciens', 'prix_fournisseurs', 'historique_prix'].map(t => `CREATE TABLE public.${t} (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, valeur numeric, taux_horaire numeric);
     CREATE POLICY ${t}_select ON public.${t} FOR SELECT USING ${MAGASIN}; INSERT INTO public.${t} (valeur) VALUES (80);`).join('')}
   ${['locations', 'prets', 'bons_commande', 'equipements', 'tarifs_techniciens', 'prix_fournisseurs', 'historique_prix'].map(t => `ALTER TABLE public.${t} ENABLE ROW LEVEL SECURITY; GRANT ALL ON public.${t} TO authenticated;`).join('')}`
 
@@ -32,7 +32,7 @@ describe('roles responsables', { timeout: 150_000 }, () => {
   before(async () => {
     base = await demarrerBase()
     await base.sql(TABLES)
-    await base.sql(fs.readFileSync(path.join(DOSSIER_MIGRATIONS, '20261230200000_roles_responsables.sql'), 'utf8')) // rejouable
+    for (const nom of ['20261230200000_roles_responsables.sql', '20261230210000_taux_horaires_responsables.sql']) await base.sql(fs.readFileSync(path.join(DOSSIER_MIGRATIONS, nom), 'utf8')) // rejouables
     for (const role of ROLES) comptes[role] = await base.creerUtilisateur({ role, site: 'clmtp_sable', nom: role })
     comptes.technicien = await base.creerUtilisateur({ role: 'technicien', site: 'clmtp_sable', nom: 'tech' })
     comptes.collegue = await base.creerUtilisateur({ role: 'technicien', site: AILLEURS, nom: 'collegue' })
@@ -73,8 +73,17 @@ describe('roles responsables', { timeout: 150_000 }, () => {
       assert.equal(n, 3)
     })
 
-    test(`${role} : ni couts, ni taux, ni correction de stock, ni comptes, ni suppression d'OR`, async () => {
-      for (const table of ['lots_achat', 'tarifs_techniciens', 'prix_fournisseurs', 'historique_prix']) {
+    test(`${role} : voit et modifie les taux horaires, sans en ajouter ni en supprimer`, async () => {
+      assert.equal((await agir(role, 'SELECT * FROM public.tarifs_techniciens')).rows.length, 1)
+      assert.equal((await agir(role, 'UPDATE public.tarifs_techniciens SET taux_horaire = 81')).rowCount, 1)
+      await assert.rejects(agir(role, 'UPDATE public.tarifs_techniciens SET taux_horaire = -1'), { code: '42501' })
+      await assert.rejects(agir(role, 'INSERT INTO public.tarifs_techniciens (taux_horaire) VALUES (5)'), { code: '42501' })
+      assert.equal((await agir(role, 'DELETE FROM public.tarifs_techniciens')).rowCount, 0)
+      assert.equal((await agir('technicien', 'UPDATE public.tarifs_techniciens SET taux_horaire = 1')).rowCount, 0)
+    })
+
+    test(`${role} : ni couts, ni correction de stock, ni comptes, ni suppression d'OR`, async () => {
+      for (const table of ['lots_achat', 'prix_fournisseurs', 'historique_prix']) {
         assert.equal((await agir(role, `SELECT * FROM public.${table}`)).rows.length, 0, table)
       }
       await assert.rejects(agir(role, `SELECT public.corriger_stock(p_site => $1, p_article_id => 'RES-1', p_nouveau_stock => 0)`, [AILLEURS]), { hint: 'ROLE_INTERDIT' })

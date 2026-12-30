@@ -82,3 +82,14 @@
   .pc.pc-parc>div>[style*="align-items: flex-start"]>*{width:100%!important;min-height:0!important;}
   .pc>div>:first-child:has(h1)>div{flex-wrap:wrap;}
 }
+
+/* Taux horaires */
+.pc .taux{list-style:none;margin:20px 0;padding:0;max-width:820px;border-radius:12px;background:var(--mag-carte);color:var(--mag-txt);overflow:hidden;}
+.pc .taux-ligne{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px 16px;min-height:64px;padding:8px 18px;font-size:16px;}
+.pc .taux-ligne+.taux-ligne{border-top:1px solid var(--mag-trait);}
+.pc .taux-ligne span{font-weight:700;font-variant-numeric:tabular-nums;}
+.pc .taux-ligne form{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px;}
+.pc .taux-ligne input{width:110px;min-height:46px;padding:0 12px;border:1px solid var(--mag-bord);border-radius:8px;background:var(--mag-carte);color:var(--mag-txt);font:inherit;}
+.pc .taux-refus{grid-column:1/-1;margin:8px 0;color:var(--mag-alerte,#a31c13);font-weight:600;}
+.pc .taux-vide{margin:20px 0;color:var(--mag-t2);}
+@media (max-width:768px){.pc .taux-ligne form{grid-column:1/-1;}}

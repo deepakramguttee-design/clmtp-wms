@@ -21,6 +21,7 @@ export const NAV_ALL = [
   { id:"catalogue",    label:"Catalogue articles",   icon:"📋", roles:["admin"], sites:["clmtp_sable","claisse_rail","stmf"] },
   { id:"parc",          label:"Parc engins",           icon:"🚜", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
   { id:"utilisateurs",  label:"Utilisateurs",          icon:"👥", roles:["admin"], sites:["clmtp_sable","claisse_rail","stmf"] },
+  { id:"taux", label:"Taux horaires", icon:"💶", roles:["admin","responsable_atelier","responsable_materiel"], sites:["clmtp_sable","claisse_rail","stmf"] },
   { id:"seuils",        label:"Seuils critiques",      icon:"⚠️", roles:["admin","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
   { id:"stock_critique",label:"Stock critique",        icon:"🚨", roles:["admin","responsable_atelier","responsable_materiel","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
   { id:"a_commander",  label:"À commander",            icon:"🚨", roles:["admin","responsable_atelier","responsable_materiel","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
@@ -80,6 +81,7 @@ export const NAV_SECTIONS = [
     id:"gestion", label:"Gestion", icon:"👥", defaultOpen:false,
     items:[
       { id:"utilisateurs", label:"Utilisateurs",     icon:"👥", roles:["admin"], sites:["clmtp_sable","claisse_rail","stmf"] },
+      { id:"taux", label:"Taux horaires", icon:"💶", roles:["admin","responsable_atelier","responsable_materiel"], sites:["clmtp_sable","claisse_rail","stmf"] },
       { id:"seuils",       label:"Seuils critiques", icon:"⚠️", roles:["admin","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
     ]
   },
@@ -95,7 +97,7 @@ export const NAV_SECTIONS = [
 
 /** Responsable d'atelier, responsable matériel et des ateliers : mêmes droits, sur les 3 sites. */
 export const estResponsable = role => role === "responsable_atelier" || role === "responsable_materiel";
-const PAGES_RESPONSABLE = ["dashboard","stock","stock_critique","a_commander","scanner","mouvements","ordres","location","pret","equivalences","vue_eclatee","ref_filtres","outillage","parc","bons_commande"];
+const PAGES_RESPONSABLE = ["dashboard","stock","stock_critique","a_commander","scanner","mouvements","ordres","location","pret","equivalences","vue_eclatee","ref_filtres","outillage","parc","bons_commande","taux"];
 
 // Pages ajoutées aux modules choisis pour un compte.
 export const DEFAULT_PERMISSIONS = {
@@ -158,7 +160,7 @@ const GROUPES = [
   { id:"magasin",  label:"Magasin",  pages:["stock","mouvements","a_commander","stock_critique","bons_commande","fournisseurs","barcodes","dashboard"] },
   { id:"atelier",  label:"Atelier",  pages:["ordres","scanner","chantiers","equivalences","vue_eclatee","ref_filtres"] },
   { id:"materiel", label:"Matériel", pages:["parc","outillage","location","pret"] },
-  { id:"gestion",  label:"Gestion",  pages:["statistiques","prix","catalogue","seuils","utilisateurs"] },
+  { id:"gestion",  label:"Gestion",  pages:["statistiques","prix","catalogue","seuils","taux","utilisateurs"] },
   { id:"administration", label:"Administration", direct:true, pages:["admin"] },
 ];
 

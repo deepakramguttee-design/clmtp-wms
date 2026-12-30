@@ -10,7 +10,7 @@ import { demarrerBase } from './harness.mjs'
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 // Retours arriere dans l'ordre impose : le plus recent d'abord.
-const SQL_RETOUR_ARRIERE = ['20261230200000_roles_responsables.down.sql', '20261227230000_valeur_stock.down.sql', '20261227220000_precision_prix.down.sql', '20261227210000_couts_chantiers.down.sql','20261227200000_rendre_piece.down.sql', '20261227190000_destination_sortie.down.sql','20261227180000_articles_retires.down.sql', '20261227170000_remplacer_stock.down.sql', '20261227160000_heures_fermer_ecriture.down.sql', '20261227150000_technicien3.down.sql', '20261227140000_chrono_tablette.down.sql', '20261227130000_parc_lecture_seule.down.sql', '20261227120000_codes_atelier.down.sql', '20261226120000_fiabilite_stock.down.sql']
+const SQL_RETOUR_ARRIERE = ['20261230210000_taux_horaires_responsables.down.sql', '20261230200000_roles_responsables.down.sql', '20261227230000_valeur_stock.down.sql', '20261227220000_precision_prix.down.sql', '20261227210000_couts_chantiers.down.sql','20261227200000_rendre_piece.down.sql', '20261227190000_destination_sortie.down.sql','20261227180000_articles_retires.down.sql', '20261227170000_remplacer_stock.down.sql', '20261227160000_heures_fermer_ecriture.down.sql', '20261227150000_technicien3.down.sql', '20261227140000_chrono_tablette.down.sql', '20261227130000_parc_lecture_seule.down.sql', '20261227120000_codes_atelier.down.sql', '20261226120000_fiabilite_stock.down.sql']
   .map(nom => fs.readFileSync(path.join(RACINE, 'supabase', 'rollback', nom), 'utf8')).join('\n')
 const INTERDIT = '42501'
 const INVALIDE = '22023'
@@ -58,7 +58,7 @@ describe('migration appliquee sur des donnees existantes', () => {
       '20261227140000_chrono_tablette.sql', '20261227150000_technicien3.sql',
       '20261227160000_heures_fermer_ecriture.sql', '20261227170000_remplacer_stock.sql', '20261227180000_articles_retires.sql',
       '20261227190000_destination_sortie.sql', '20261227200000_rendre_piece.sql', '20261227210000_couts_chantiers.sql',
-      '20261227220000_precision_prix.sql', '20261227230000_valeur_stock.sql', '20261230160000_or_visibles_tous_sites.sql', '20261230190000_seuil_achat_unique.sql', '20261230200000_roles_responsables.sql'])
+      '20261227220000_precision_prix.sql', '20261227230000_valeur_stock.sql', '20261230160000_or_visibles_tous_sites.sql', '20261230190000_seuil_achat_unique.sql', '20261230200000_roles_responsables.sql', '20261230210000_taux_horaires_responsables.sql'])
     assert.deepEqual(await base.sql(`SELECT article_id, stock, site_id FROM public.stock_overrides ORDER BY article_id`), [
       { article_id: 'A-COMMUN', stock: 10, site_id: 'clmtp_sable' },
       { article_id: 'A-CR-SEUL', stock: 4, site_id: 'claisse_rail' },
