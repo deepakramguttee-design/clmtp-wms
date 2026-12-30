@@ -105,3 +105,11 @@
 .bandeau-version button{min-height:44px;padding:0 16px;border:1px solid #8d97ea;border-radius:8px;background:none;color:#fff;font:inherit;font-weight:600;cursor:pointer;}
 .bandeau-version .fort{border-color:#ffb81c;background:#ffb81c;color:#171b46;}
 .bandeau-version button:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+
+.anciennes-saisies{margin-bottom:14px;padding:12px 14px;border:2px solid var(--mag-orange);border-radius:12px;background:var(--mag-carte);color:var(--mag-txt);font-size:15px;line-height:1.4;}
+.anciennes-saisies p{margin:0;}
+.anciennes-saisies ul{list-style:none;margin:8px 0 0;padding:0;}
+.anciennes-saisies li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd-f3f4f6);}
+.anciennes-saisies li span{flex:1 1 220px;min-width:0;overflow-wrap:anywhere;}
+.anciennes-saisies small{display:block;font-size:14px;}
+.anciennes-saisies button{min-height:44px;}

@@ -66,6 +66,7 @@ import { useChronosOrdre } from "./components/useChronosOrdre.js";
 import { useAuth } from "./AuthContext.jsx";
 import Login from "./Login.jsx";
 import Signature from "./components/Signature.jsx";
+import AnciennesSaisies from "./components/AnciennesSaisies.jsx";
 import { relireAuRetour } from "./profilStable.js";
 import { SITE_LOGOS, SITE_LABELS, enregistrerExcelAvecLogo, identiteSite } from "./logoSociete.js";
 import { chargerJsPdf, largeursColonnes } from "./exportPdf.js";
@@ -319,7 +320,7 @@ function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverr
   };
   // Saisies d'avant, jamais envoyées : signalées et proposées, jamais affichées à la place de la base.
   const ancienneSaisie = p => baseFaitFoi ? resumeEdition(p, stockEdits[p.id]) : "";
-  const nbAnciennes = allProducts.filter(ancienneSaisie).length;
+  const articlesAnciens = allProducts.filter(ancienneSaisie);
 
   const getStatus = p => {
     const s=getStock(p);
@@ -458,7 +459,7 @@ function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverr
           </button>
         </div>
       )}
-      {nbAnciennes>0&&<div className="avis-appareil" role="status"><p>{nbAnciennes} article{nbAnciennes>1?"s ont":" a"} une ancienne saisie gardée sur cet appareil et jamais envoyée (repère ✏️). La liste montre les valeurs de la base. Touchez « Modifier » pour reprendre ou oublier la saisie.</p></div>}
+      <AnciennesSaisies articles={articlesAnciens} resume={ancienneSaisie} onOuvrir={openEdit} onOublier={oublierEdition}/>
       <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
         <input value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}} placeholder="🔍  Rechercher article, SKU, fournisseur, emplacement…" style={{flex:1,minWidth:260,padding:"10px 16px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:14,outline:"none"}}/>
         <select value={fourn} onChange={e=>{setFourn(e.target.value);setPage(1);}} style={{padding:"10px 12px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:13,outline:"none",minWidth:160}}>
