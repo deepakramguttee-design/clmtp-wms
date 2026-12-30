@@ -26,6 +26,7 @@ import AccueilAtelier from "./components/AccueilAtelier.jsx";
 import ListeOrdres from "./components/ListeOrdres.jsx";
 import FicheOrdreLecture from "./components/FicheOrdreLecture.jsx";
 import { filtrerOrdres, nomAutreSite as nomSiteSiAutre } from "./listeOrdres.js";
+import { derniersOrdres, ordresEnCours } from "./accueilAtelier.js";
 import { OR_STATUTS, PANNE_OPTIONS } from "./ordreChoix.js";
 import CodesAtelier from "./components/CodesAtelier.jsx";
 import { ArticleInconnu, ChoixArticle, DerniersScans, FicheArticle, MouvementFait, SaisieCode, ZoneCamera } from "./components/ScannerVues.jsx";
@@ -183,7 +184,9 @@ function Dashboard({ siteId, stockOverrides, mouvements, ordres, products, user,
     faible: siteProducts.filter(isFaible).length,
   };
   const alertes = siteProducts.filter(isFaible).slice(0,6);
-  const orOuverts = ordres.filter(o=>o.statut!=="termine"&&o.statut!=="annule");
+  // OR de tous les sites : chaque site les lit tous.
+  const orOuverts = ordresEnCours(ordres), orDerniers = derniersOrdres(ordres,4);
+  const voirOrdres = NAV_ALL.find(n=>n.id==="ordres")?.roles.includes(user?.role)?()=>navigateTo("ordres"):undefined;
   const duJour = liste => liste.filter(m=>new Date(m.created_at||m.date).toDateString()===new Date().toDateString());
   const mouvJour = duJour(mouvements), netsJour = duJour(mouvementsNets(mouvements));
 
@@ -211,7 +214,7 @@ function Dashboard({ siteId, stockOverrides, mouvements, ordres, products, user,
           {label:"Rupture",value:stats.rupture.toLocaleString("fr-FR"),icon:"🔴",color:"var(--fg-dc2626)",onClick:()=>navigateTo("stock_critique")},
           {label:"Faible",value:stats.faible,icon:"⚠️",color:"var(--fg-d97706)",onClick:()=>navigateTo("stock_critique")},
           {label:noteValeur?`Valeur stock, ${noteValeur}`:"Valeur stock",value:valeurSite?Math.round(valeurSite.total).toLocaleString("fr-FR")+" €":"—",icon:"💶",color:"var(--fg-3b82f6)"},
-          {label:"OR en cours",value:orOuverts.length,icon:"🔧",color:"var(--fg-7c3aed)"},
+          {label:`OR des 3 sites, dont ${orOuverts.length} en cours`,value:ordres.length.toLocaleString("fr-FR"),icon:"🔧",color:"var(--fg-7c3aed)",onClick:voirOrdres},
           {label:"Mouvements/jour",value:mouvJour.length,icon:"📥",color:"var(--fg-0891b2)"},
         ].map((k,i)=>(
           <div key={i} onClick={k.onClick} style={{background:"var(--bg-ffffff)",borderRadius:14,padding:"16px 18px",border:k.onClick?"1.5px solid var(--bd-fca5a5)":"1px solid var(--bd-e0e0d8)",boxShadow:"0 1px 3px rgba(0,0,0,0.05)",cursor:k.onClick?"pointer":"default",transition:"transform 0.1s",userSelect:"none"}}
@@ -247,14 +250,14 @@ function Dashboard({ siteId, stockOverrides, mouvements, ordres, products, user,
 
         <div style={{display:"flex",flexDirection:"column",gap:14}}>
           <div style={{background:"var(--bg-ffffff)",borderRadius:16,padding:20,border:"1px solid var(--bd-e0e0d8)"}}>
-            <h3 style={{margin:"0 0 14px",fontWeight:800,fontSize:15,color:"var(--fg-1a1a1a)"}}>🔧 Derniers OR</h3>
-            {orOuverts.length===0
-              ? <div style={{color:"var(--fg-8a9ab8)",fontSize:13}}>Aucun OR en cours</div>
-              : orOuverts.slice(0,4).map(o=>(
+            <h3 style={{margin:"0 0 14px",fontWeight:800,fontSize:15,color:"var(--fg-1a1a1a)"}}>🔧 Derniers OR des 3 sites</h3>
+            {orDerniers.length===0
+              ? <div style={{color:"var(--fg-8a9ab8)",fontSize:13}}>Aucun ordre de réparation</div>
+              : orDerniers.map(o=>(
                 <div key={o.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"8px 12px",background:"var(--bg-f9fafb)",borderRadius:9,marginBottom:7}}>
                   <div>
                     <div style={{fontWeight:700,fontSize:13,color:"var(--fg-1a1a1a)"}}>{o.numero}</div>
-                    <div style={{fontSize:11,color:"var(--fg-6b7280)"}}>{o.machine}</div>
+                    <div style={{fontSize:11,color:"var(--fg-6b7280)"}}>{[o.machine,nomSiteSiAutre(o,siteId)].filter(Boolean).join(" · ")}</div>
                   </div>
                   <Badge status={o.statut} map={OR_STATUTS}/>
                 </div>
@@ -4666,8 +4669,7 @@ export default function App() {
   const filterNavItem = n => pageVisible(n, droits);
   const NAV_FILTERED_SECTIONS = NAV_SECTIONS.map(sec=>({...sec,items:sec.items.filter(filterNavItem)})).filter(sec=>sec.items.length>0);
   const NAV = NAV_FILTERED_SECTIONS.flatMap(sec=>sec.items);
-  const ordresDuSite=ordres.filter(o=>!o.site_id||o.site_id===siteId);
-  const orEnCours=ordresDuSite.filter(o=>o.statut!=="termine"&&o.statut!=="annule").length;
+  const orEnCours=ordresEnCours(ordres).length;
   const mouvJour=mouvements.filter(m=>new Date(m.created_at||m.date).toDateString()===new Date().toDateString()).length;
 
   const renderPage=()=>{
@@ -4694,7 +4696,7 @@ export default function App() {
       mouvements={mouvements.filter(m=>!m.site_id||m.site_id===siteId)} utilisateur={user.id} siteId={siteId}
       droits={{reception:pageOuvrable("mouvements",droits),commander:pageOuvrable("a_commander",droits),mouvements:pageOuvrable("mouvements",droits)}}
       onReception={()=>setPage("mouvements")} onCommander={id=>{setArticleACommander(id);setPage("a_commander");}}/>;
-    if(page==="dashboard") return <Dashboard siteId={siteId} stockOverrides={stockOverrides} mouvements={mouvements} ordres={ordresDuSite} products={ALL_SITE_PRODUCTS} user={user} navigateTo={setPage} seuilsOverrides={seuilsOverrides} equivalences={equivalences}/>;
+    if(page==="dashboard") return <Dashboard siteId={siteId} stockOverrides={stockOverrides} mouvements={mouvements} ordres={ordres} products={ALL_SITE_PRODUCTS} user={user} navigateTo={setPage} seuilsOverrides={seuilsOverrides} equivalences={equivalences}/>;
     if(page==="stock")     return <Stock stockOverrides={stockOverrides} setStockOverrides={setStockOverrides} setMouvements={setMouvements} products={PRODUCTS} siteId={siteId} user={user} customArticles={customArticles} setCustomArticles={setCustomArticles} retires={retires} remplace={remplace} onArticleModifie={a=>{const maj=l=>l.map(x=>x.id===a.id?{...x,...a}:x);setCatalogue(maj);setCustomArticles(maj);}} autoOpenNewArticle={autoOpenNewArticle} setAutoOpenNewArticle={setAutoOpenNewArticle}/>;
     if(page==="mouvements") return <EntreesSorties key={siteId} setOrdres={setOrdres} mouvements={mouvements.filter(m=>!m.site_id||m.site_id===siteId)} setMouvements={setMouvements} stockOverrides={stockOverrides} setStockOverrides={setStockOverrides} siteId={siteId} products={ALL_SITE_PRODUCTS} user={user} navigateTo={setPage} setAutoOpenNewArticle={setAutoOpenNewArticle}/>;
     if(page==="chantiers") return <Chantiers user={user} siteId={siteId} mouvements={mouvements}/>;

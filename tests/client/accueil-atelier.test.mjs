@@ -1,7 +1,7 @@
 // Accueil du téléphone : OR en cours, pièces sorties, barre du bas, parc.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ordresEnCours, piecesSorties } from '../../src/accueilAtelier.js'
+import { derniersOrdres, ordresEnCours, piecesSorties } from '../../src/accueilAtelier.js'
 import { NAV_SECTIONS, ACCUEIL, droitsParc, libelleCourt, pageOuvrable, pageVisible, pagesBarreBas } from '../../src/navigation.js'
 
 const OR = (id, statut, site_id = 'stmf') => ({ id, statut, site_id })
@@ -10,6 +10,13 @@ test('OR en cours : ni termines, ni annules, ni ceux d un autre site, ordre gard
   const ordres = [OR(5, 'en_attente'), OR(4, 'termine'), OR(3, 'ouvert'), OR(2, 'annule'), OR(1, 'en_cours'), OR(6, 'ouvert', 'claisse_rail'), OR(7, 'ouvert', null)]
   assert.deepEqual(ordresEnCours(ordres, 'stmf').map(o => o.id), [5, 3, 1, 7])
   assert.deepEqual(ordresEnCours([], 'stmf'), [])
+  assert.deepEqual(ordresEnCours(ordres).map(o => o.id), [5, 3, 1, 6, 7]) // sans site : tous les sites
+})
+
+test('derniers OR : tous les sites, en cours d abord, puis les plus recents', () => {
+  const ordres = [OR(4, 'termine'), OR(3, 'ouvert', 'clmtp_sable'), OR(2, 'annule'), OR(1, 'termine', 'claisse_rail')]
+  assert.deepEqual(derniersOrdres(ordres, 3).map(o => o.id), [3, 4, 2])
+  assert.deepEqual(derniersOrdres([], 3), [])
 })
 
 test('pieces sorties : comptees, jamais inventees', () => {

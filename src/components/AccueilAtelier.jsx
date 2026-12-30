@@ -1,15 +1,17 @@
 import { useMemo } from "react"
-import { ordresEnCours } from "../accueilAtelier.js"
+import { derniersOrdres, ordresEnCours } from "../accueilAtelier.js"
+import { nomAutreSite } from "../listeOrdres.js"
 import CarteOrdre from "./CarteOrdre.jsx"
 
 const OR_MONTRES = 5
 
 /**
- * Accueil du téléphone, pour les comptes qui ont accès aux OR. statuts : { idStatut: { label } }.
+ * Accueil du téléphone, pour les comptes qui ont accès aux OR. ordres : ceux de tous les sites. statuts : { idStatut: { label } }.
  * onScanner : null si le compte n'a pas l'écran Scanner. onOrdre(ordre) ouvre la fiche.
  */
 export default function AccueilAtelier({ prenom, ordres, siteId, statuts, onScanner, onListe, onNouvelOr, onOrdre }) {
-  const enCours = useMemo(() => ordresEnCours(ordres, siteId), [ordres, siteId])
+  const enCours = useMemo(() => ordresEnCours(ordres).length, [ordres])
+  const derniers = useMemo(() => derniersOrdres(ordres, OR_MONTRES), [ordres])
   return (
     <div className="tel">
       <div className="tel-hero">
@@ -19,16 +21,16 @@ export default function AccueilAtelier({ prenom, ordres, siteId, statuts, onScan
         </button>}
       </div>
       <div className="tel-duo">
-        <button type="button" onClick={onListe}><b>{enCours.length}</b>OR en cours</button>
+        <button type="button" onClick={onListe}><b>{ordres.length}</b>OR, dont {enCours} en cours</button>
         <button type="button" onClick={onNouvelOr}><b aria-hidden="true">+</b>Nouvel OR</button>
       </div>
-      <section aria-labelledby="tel-en-cours">
-        <h2 id="tel-en-cours">En cours</h2>
-        {enCours.length === 0 && <p className="tel-vide">Aucun OR en cours sur ce site.</p>}
-        {enCours.length > 0 && <ul>
-          {enCours.slice(0, OR_MONTRES).map((o, i) => <li key={o.id}><CarteOrdre ordre={o} rang={i} statut={statuts[o.statut]?.label ?? o.statut} onOuvrir={onOrdre}/></li>)}
+      <section aria-labelledby="tel-derniers">
+        <h2 id="tel-derniers">Derniers OR des 3 sites</h2>
+        {derniers.length === 0 && <p className="tel-vide">Aucun ordre de réparation.</p>}
+        {derniers.length > 0 && <ul>
+          {derniers.map((o, i) => <li key={o.id}><CarteOrdre ordre={o} rang={i} statut={statuts[o.statut]?.label ?? o.statut} alertes={[nomAutreSite(o, siteId)].filter(Boolean)} onOuvrir={onOrdre}/></li>)}
         </ul>}
-        {enCours.length > OR_MONTRES && <button type="button" className="mag-second tel-tout" onClick={onListe}>Voir tous les OR</button>}
+        {ordres.length > OR_MONTRES && <button type="button" className="mag-second tel-tout" onClick={onListe}>Voir tous les OR</button>}
       </section>
     </div>
   )
