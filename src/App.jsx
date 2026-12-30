@@ -163,7 +163,7 @@ function MessageErreur({ message, onFermer, flottant, style }) {
   if (!message) return null;
   const position = flottant ? {position:"fixed",top:12,left:12,right:12,margin:"0 auto",maxWidth:560,zIndex:2500,boxShadow:"0 10px 30px rgba(0,0,0,0.25)"} : {};
   return <div role="alert" style={{display:"flex",alignItems:"center",gap:10,background:"var(--bg-fee2e2)",color:"var(--fg-991b1b)",border:"1px solid var(--bd-fca5a5)",borderRadius:10,padding:"10px 14px",fontSize:13,fontWeight:600,textAlign:"left",...position,...style}}>
-    <span style={{flex:1}}>⚠️ {message}</span>
+    <span style={{flex:1}}>{message}</span>
     {onFermer&&<button onClick={onFermer} style={{padding:"5px 10px",background:"var(--bg-ffffff)",color:"var(--fg-991b1b)",border:"1px solid var(--bd-fca5a5)",borderRadius:7,fontWeight:700,cursor:"pointer",fontSize:12}}>Fermer</button>}
   </div>;
 }
@@ -434,7 +434,7 @@ function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverr
       {showNewArticle&&(
         <div style={{background:"var(--bg-f0f9ff)",borderRadius:14,border:"2px solid var(--bd-bae6fd)",padding:20}}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
-            <h3 style={{margin:0,fontWeight:800,color:"var(--fg-0369a1)",fontSize:15}}>➕ Nouvelle référence</h3>
+            <h3 style={{margin:0,fontWeight:800,color:"var(--fg-0369a1)",fontSize:15}}>Nouvelle référence</h3>
             <button onClick={()=>setShowNewArticle(false)} style={{background:"none",border:"none",cursor:"pointer",fontSize:16,color:"var(--fg-6b7280)"}}>✕</button>
           </div>
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(180px,1fr))",gap:10,marginBottom:14}}>
@@ -455,13 +455,13 @@ function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverr
             ))}
           </div>
           <button onClick={handleAddNewArticle} disabled={savingNew||!newArticleForm.id||!newArticleForm.name} style={{padding:"10px 24px",background:savingNew||!newArticleForm.id||!newArticleForm.name?"var(--bg-e0e0d8)":"var(--bg-0369a1)",color:savingNew||!newArticleForm.id||!newArticleForm.name?"var(--fg-8a9ab8)":"var(--fg-ffffff)",border:"none",borderRadius:10,fontWeight:700,cursor:"pointer",fontSize:13}}>
-            {savingNew?"⏳ Création…":"💾 Créer l'article"}
+            {savingNew?"Création…":"Créer l'article"}
           </button>
         </div>
       )}
       <AnciennesSaisies articles={articlesAnciens} resume={ancienneSaisie} onOuvrir={openEdit} onOublier={oublierEdition}/>
       <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
-        <input value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}} placeholder="🔍  Rechercher article, SKU, fournisseur, emplacement…" style={{flex:1,minWidth:260,padding:"10px 16px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:14,outline:"none"}}/>
+        <input value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}} placeholder="Rechercher article, SKU, fournisseur, emplacement…" style={{flex:1,minWidth:260,padding:"10px 16px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:14,outline:"none"}}/>
         <select value={fourn} onChange={e=>{setFourn(e.target.value);setPage(1);}} style={{padding:"10px 12px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:13,outline:"none",minWidth:160}}>
           <option value="">Tous fournisseurs</option>
           {uniqueFourns.map(f=><option key={f} value={f}>{f}</option>)}
@@ -501,7 +501,7 @@ function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverr
                     <td style={{padding:"10px 14px"}}><Badge status={st}/></td>
                     <td style={{padding:"10px 14px"}}>
                       <div style={{display:"flex",gap:6}}>
-                        <button onClick={()=>openEdit(p)} style={{padding:"5px 12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,cursor:"pointer",fontSize:12,fontWeight:600,color:"var(--fg-555555)",whiteSpace:"nowrap"}}>✏️ Modifier</button>
+                        <button onClick={()=>openEdit(p)} style={{padding:"5px 12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,cursor:"pointer",fontSize:12,fontWeight:600,color:"var(--fg-555555)",whiteSpace:"nowrap"}}>Modifier</button>
                         {canDelete&&(
                           <button onClick={()=>setConfirmDelete(p)} style={{padding:"5px 10px",background:"var(--bg-fee2e2)",border:"1px solid var(--bd-fca5a5)",borderRadius:8,cursor:"pointer",fontSize:12,color:"var(--fg-dc2626)",fontWeight:600}}>🗑</button>
                         )}
@@ -529,7 +529,7 @@ function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverr
         <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,backdropFilter:"blur(2px)"}}>
           <div style={{background:"var(--bg-ffffff)",borderRadius:20,padding:30,width:"min(96vw,480px)",boxShadow:"0 20px 60px rgba(0,0,0,0.2)"}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
-              <h2 style={{fontSize:17,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>✏️ Modifier l'article</h2>
+              <h2 style={{fontSize:17,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>Modifier l'article</h2>
               <button onClick={()=>setEditArticle(null)} style={{background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:15}}>✕</button>
             </div>
             <div style={{background:"var(--bg-f9fafb)",borderRadius:10,padding:"10px 14px",marginBottom:18,border:"1px solid var(--bd-e0e0d8)"}}>
@@ -576,7 +576,7 @@ function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverr
               <div style={{display:"flex",gap:10,marginTop:4}}>
                 <button onClick={()=>setEditArticle(null)} style={{flex:1,padding:"12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer"}}>Annuler</button>
                 <button onClick={handleSave} disabled={saving} style={{flex:2,padding:"12px",background:saving?"var(--bg-8a9ab8)":"var(--bg-1e2330)",color:"var(--fg-ffffff)",border:"none",borderRadius:10,fontWeight:700,cursor:"pointer",fontSize:14}}>
-                  {saving?"⏳ Enregistrement…":"💾 Enregistrer"}
+                  {saving?"Enregistrement…":"Enregistrer"}
                 </button>
               </div>
             </div>
@@ -594,7 +594,7 @@ function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverr
             <MessageErreur message={erreurDelete} style={{marginBottom:14}}/>
             <div style={{display:"flex",gap:10}}>
               <button onClick={()=>{setConfirmDelete(null);setErreurDelete("");}} style={{flex:1,padding:"12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer",fontSize:14}}>Annuler</button>
-              <button onClick={()=>handleDeleteStock(confirmDelete)} disabled={deleting} style={{flex:1,padding:"12px",background:deleting?"var(--bg-8a9ab8)":"var(--bg-dc2626)",color:"var(--fg-ffffff)",border:"none",borderRadius:10,fontWeight:700,cursor:deleting?"not-allowed":"pointer",fontSize:14}}>{deleting?"⏳ Suppression…":"🗑 Réinitialiser"}</button>
+              <button onClick={()=>handleDeleteStock(confirmDelete)} disabled={deleting} style={{flex:1,padding:"12px",background:deleting?"var(--bg-8a9ab8)":"var(--bg-dc2626)",color:"var(--fg-ffffff)",border:"none",borderRadius:10,fontWeight:700,cursor:deleting?"not-allowed":"pointer",fontSize:14}}>{deleting?"Suppression…":"Réinitialiser"}</button>
             </div>
           </div>
         </div>
@@ -702,7 +702,7 @@ function GestionFIFO({ products, siteId, stockOverrides }) {
 
       {/* Tabs */}
       <div style={{ display: "flex", gap: 0, background: "var(--bg-ffffff)", borderRadius: 12, border: "1px solid var(--bd-e0e0d8)", overflow: "hidden" }}>
-        {[{ v: "lots", l: "🏷️ Par référence" }, { v: "global", l: "📋 Tous les lots" }].map(t => (
+        {[{ v: "lots", l: "Par référence" }, { v: "global", l: "Tous les lots" }].map(t => (
           <button key={t.v} onClick={() => setOnglet(t.v)} style={{ flex: 1, padding: "11px", border: "none", background: onglet === t.v ? "var(--bg-1e2330)" : "transparent", color: onglet === t.v ? "var(--fg-ffffff)" : "var(--fg-6b7280)", fontWeight: onglet === t.v ? 700 : 500, cursor: "pointer", fontSize: 13, fontFamily: "'DM Sans',sans-serif" }}>{t.l}</button>
         ))}
       </div>
@@ -712,7 +712,7 @@ function GestionFIFO({ products, siteId, stockOverrides }) {
         <div style={{ display: "grid", gridTemplateColumns: "340px 1fr", gap: 18, alignItems: "start" }}>
           {/* Sélecteur article */}
           <div style={{ background: "var(--bg-ffffff)", borderRadius: 16, border: "1px solid var(--bd-e0e0d8)", padding: 20 }}>
-            <h3 style={{ fontSize: 14, fontWeight: 800, color: "var(--fg-1a1a1a)", marginBottom: 14 }}>🔍 Choisir une référence</h3>
+            <h3 style={{ fontSize: 14, fontWeight: 800, color: "var(--fg-1a1a1a)", marginBottom: 14 }}>Choisir une référence</h3>
             <div style={{ position: "relative", marginBottom: 14 }}>
               <input value={search} onChange={e => handleSearch(e.target.value)} placeholder="Rechercher SKU, nom…"
                 style={{ width: "100%", padding: "10px 13px", border: `1px solid ${selectedArticle ? "var(--bd-10b981)" : "var(--bd-e0e0d8)"}`, borderRadius: 10, fontSize: 13, outline: "none", boxSizing: "border-box" }} />
@@ -753,8 +753,8 @@ function GestionFIFO({ products, siteId, stockOverrides }) {
 
                 {prochainLot && (
                   <div style={{ background: "var(--bg-fef3c7)", borderRadius: 10, padding: "10px 13px", border: "1px solid var(--bd-fde68a)", fontSize: 12 }}>
-                    <div style={{ fontWeight: 700, color: "var(--fg-92400e)", marginBottom: 3 }}>⏭ Prochain lot FIFO à consommer</div>
-                    <div style={{ color: "var(--fg-78350f)" }}>📅 {dateLot(prochainLot)} · <strong>{formatQuantite(prochainLot.qty_restante)}</strong> unités, <strong>{formatPrix(prochainLot.prix_unitaire, 4)}</strong></div>
+                    <div style={{ fontWeight: 700, color: "var(--fg-92400e)", marginBottom: 3 }}>Prochain lot FIFO à consommer</div>
+                    <div style={{ color: "var(--fg-78350f)" }}>{dateLot(prochainLot)} · <strong>{formatQuantite(prochainLot.qty_restante)}</strong> unités, <strong>{formatPrix(prochainLot.prix_unitaire, 4)}</strong></div>
                     <div style={{ color: "var(--fg-92400e)", marginTop: 2 }}>{prochainLot.fournisseur || "—"} {prochainLot.reference_bon && `· ${prochainLot.reference_bon}`}</div>
                   </div>
                 )}
@@ -795,13 +795,13 @@ function GestionFIFO({ products, siteId, stockOverrides }) {
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10, flexWrap: "wrap", gap: 8 }}>
                         <div>
                           <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 4, flexWrap: "wrap" }}>
-                            {isNext && <span style={{ background: "var(--bg-fef3c7)", color: "var(--fg-92400e)", padding: "2px 8px", borderRadius: 99, fontSize: 10, fontWeight: 700 }}>⏭ PROCHAIN FIFO</span>}
-                            {isClos && <span style={{ background: "var(--bg-f3f4f6)", color: "var(--fg-8a9ab8)", padding: "2px 8px", borderRadius: 99, fontSize: 10, fontWeight: 700 }}>✅ ÉPUISÉ</span>}
-                            <span style={{ fontFamily: "monospace", fontSize: 12, color: "var(--fg-6b7280)" }}>📅 {dateLot(lot)}</span>
+                            {isNext && <span style={{ background: "var(--bg-fef3c7)", color: "var(--fg-92400e)", padding: "2px 8px", borderRadius: 99, fontSize: 10, fontWeight: 700 }}>PROCHAIN FIFO</span>}
+                            {isClos && <span style={{ background: "var(--bg-f3f4f6)", color: "var(--fg-8a9ab8)", padding: "2px 8px", borderRadius: 99, fontSize: 10, fontWeight: 700 }}>ÉPUISÉ</span>}
+                            <span style={{ fontFamily: "monospace", fontSize: 12, color: "var(--fg-6b7280)" }}>{dateLot(lot)}</span>
                           </div>
                           <div style={{ fontSize: 13, color: "var(--fg-555555)" }}>
-                            {lot.fournisseur && <span>🏭 {lot.fournisseur}</span>}
-                            {lot.reference_bon && <span style={{ marginLeft: 8 }}>📄 {lot.reference_bon}</span>}
+                            {lot.fournisseur && <span>{lot.fournisseur}</span>}
+                            {lot.reference_bon && <span style={{ marginLeft: 8 }}>{lot.reference_bon}</span>}
                           </div>
                           {lot.notes && <div style={{ fontSize: 12, color: "var(--fg-8a9ab8)", marginTop: 2, fontStyle: "italic" }}>{lot.notes}</div>}
                         </div>
@@ -837,7 +837,7 @@ function GestionFIFO({ products, siteId, stockOverrides }) {
       {/* TOUS LES LOTS */}
       {onglet === "global" && (
         <div>
-          <input value={filterSearch} onChange={e => setFilterSearch(e.target.value)} placeholder="🔍 Rechercher article, fournisseur…"
+          <input value={filterSearch} onChange={e => setFilterSearch(e.target.value)} placeholder="Rechercher article, fournisseur…"
             style={{ width: "100%", padding: "10px 16px", border: "1px solid var(--bd-e0e0d8)", borderRadius: 10, fontSize: 13, outline: "none", marginBottom: 14 }} />
           <div style={{ background: "var(--bg-ffffff)", borderRadius: 14, border: "1px solid var(--bd-e0e0d8)", overflow: "hidden" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -866,7 +866,7 @@ function GestionFIFO({ products, siteId, stockOverrides }) {
                       <td style={{ padding: "10px 13px", textAlign: "right", fontWeight: 600, color: "var(--fg-7c3aed)" }}>{formatPrix(valeur)}</td>
                       <td style={{ padding: "10px 13px" }}>
                         <span style={{ background: isClos ? "var(--bg-f3f4f6)" : "var(--bg-d1fae5)", color: isClos ? "var(--fg-8a9ab8)" : "var(--fg-065f46)", padding: "2px 8px", borderRadius: 99, fontSize: 10, fontWeight: 700 }}>
-                          {isClos ? "✅ Épuisé" : "🟢 Ouvert"}
+                          {isClos ? "Épuisé" : "Ouvert"}
                         </span>
                       </td>
                     </tr>
@@ -884,11 +884,11 @@ function GestionFIFO({ products, siteId, stockOverrides }) {
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, backdropFilter: "blur(2px)" }}>
           <div style={{ background: "var(--bg-ffffff)", borderRadius: 20, padding: 30, width: "min(96vw,480px)", boxShadow: "0 20px 60px rgba(0,0,0,0.2)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-              <h2 style={{ fontSize: 17, fontWeight: 800, color: "var(--fg-1a1a1a)", margin: 0 }}>🏷️ Nouveau lot d'achat</h2>
+              <h2 style={{ fontSize: 17, fontWeight: 800, color: "var(--fg-1a1a1a)", margin: 0 }}>Nouveau lot d'achat</h2>
               <button onClick={() => setShowForm(false)} style={{ background: "var(--bg-f3f4f6)", border: "none", borderRadius: 8, padding: "6px 12px", cursor: "pointer", fontSize: 15 }}>✕</button>
             </div>
             <div style={{ background: "var(--bg-f0fdf4)", borderRadius: 10, padding: "10px 14px", marginBottom: 16, fontSize: 13, color: "var(--fg-065f46)", fontWeight: 600 }}>
-              📦 {selectedArticle?.name}
+              {selectedArticle?.name}
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
@@ -909,7 +909,7 @@ function GestionFIFO({ products, siteId, stockOverrides }) {
                   style={{ width: "100%", padding: "12px 13px", border: "1px solid var(--bd-e0e0d8)", borderRadius: 10, fontSize: 18, fontWeight: 900, color: "var(--fg-3b82f6)", outline: "none", boxSizing: "border-box" }} />
                 {form.qty && form.prixUnitaire && (
                   <div style={{ marginTop: 5, fontSize: 12, color: "var(--fg-059669)", fontWeight: 600 }}>
-                    💶 Valeur totale du lot : {formatDecimal(lireQuantite(form.qty) * parseFloat(form.prixUnitaire || 0), 2)} €
+                    Valeur totale du lot : {formatDecimal(lireQuantite(form.qty) * parseFloat(form.prixUnitaire || 0), 2)} €
                   </div>
                 )}
               </div>
@@ -934,7 +934,7 @@ function GestionFIFO({ products, siteId, stockOverrides }) {
                 <button onClick={() => setShowForm(false)} style={{ flex: 1, padding: "12px", background: "var(--bg-f3f4f6)", border: "none", borderRadius: 10, fontWeight: 600, cursor: "pointer" }}>Annuler</button>
                 <button onClick={handleAddLot} disabled={saving || !form.qty || !form.prixUnitaire || !form.dateAchat}
                   style={{ flex: 2, padding: "12px", background: form.qty && form.prixUnitaire ? "var(--bg-1e2330)" : "var(--bg-e0e0d8)", color: form.qty && form.prixUnitaire ? "var(--fg-ffffff)" : "var(--fg-8a9ab8)", border: "none", borderRadius: 10, fontWeight: 700, cursor: form.qty && form.prixUnitaire ? "pointer" : "not-allowed", fontSize: 14 }}>
-                  {saving ? "⏳ Enregistrement…" : "🏷️ Ajouter ce lot"}
+                  {saving ? "Enregistrement…" : "Ajouter ce lot"}
                 </button>
               </div>
             </div>
@@ -1070,14 +1070,14 @@ function GestionPrix({ prixFournisseurs, setPrixFournisseurs, historiquePrix, se
           <p style={{color:"var(--fg-6b7280)",fontSize:13,margin:"4px 0 0"}}>{totalPrix} prix enregistrés · {articlesAvecMultiPrix} articles avec plusieurs fournisseurs</p>
         </div>
         <div style={{display:"flex",gap:8}}>
-          <button onClick={()=>setShowImport(true)} style={{padding:"9px 16px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer",fontSize:13,color:"var(--fg-555555)"}}>📊 Import Excel</button>
-          <button onClick={handleExportExcel} disabled={prixFournisseurs.length===0} style={{padding:"9px 16px",background:"var(--bg-f0fdf4)",border:"1px solid var(--bd-bbf7d0)",borderRadius:10,fontWeight:600,cursor:prixFournisseurs.length===0?"not-allowed":"pointer",fontSize:13,color:"var(--fg-065f46)",opacity:prixFournisseurs.length===0?0.5:1}}>⬇️ Export Excel</button>
+          <button onClick={()=>setShowImport(true)} style={{padding:"9px 16px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer",fontSize:13,color:"var(--fg-555555)"}}>Import Excel</button>
+          <button onClick={handleExportExcel} disabled={prixFournisseurs.length===0} style={{padding:"9px 16px",background:"var(--bg-f0fdf4)",border:"1px solid var(--bd-bbf7d0)",borderRadius:10,fontWeight:600,cursor:prixFournisseurs.length===0?"not-allowed":"pointer",fontSize:13,color:"var(--fg-065f46)",opacity:prixFournisseurs.length===0?0.5:1}}>Export Excel</button>
           <button onClick={()=>setShowForm(true)} style={{background:"var(--bg-1e2330)",color:"var(--fg-ffffff)",border:"none",borderRadius:10,padding:"9px 18px",fontWeight:700,cursor:"pointer",fontSize:13}}>+ Ajouter un prix</button>
         </div>
       </div>
 
       {/* KPIs */}
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(160px,1fr))",gap:12}}>
+      <div className="pc-compteurs" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(160px,1fr))",gap:12}}>
         {[
           {label:"Prix enregistrés",value:totalPrix,icon:"💶",color:"var(--fg-1a1a1a)"},
           {label:"Articles multi-fourn.",value:articlesAvecMultiPrix,icon:"🏭",color:"var(--fg-3b82f6)"},
@@ -1094,12 +1094,12 @@ function GestionPrix({ prixFournisseurs, setPrixFournisseurs, historiquePrix, se
 
       {/* Onglets */}
       <div style={{display:"flex",gap:8,borderBottom:"2px solid var(--bd-e0e0d8)",paddingBottom:0}}>
-        {[{v:"comparaison",l:"🏭 Comparaison fournisseurs"},{v:"historique",l:"📈 Historique des prix"}].map(t=>(
+        {[{v:"comparaison",l:"Comparaison fournisseurs"},{v:"historique",l:"Historique des prix"}].map(t=>(
           <button key={t.v} onClick={()=>setOnglet(t.v)} style={{padding:"10px 18px",borderRadius:"10px 10px 0 0",border:"none",background:onglet===t.v?"var(--bg-1e2330)":"transparent",color:onglet===t.v?"var(--fg-ffffff)":"var(--fg-6b7280)",fontWeight:onglet===t.v?700:500,cursor:"pointer",fontSize:13,marginBottom:-2,borderBottom:onglet===t.v?"2px solid var(--bd-1e2330)":"none"}}>{t.l}</button>
         ))}
       </div>
 
-      <input value={filterSearch} onChange={e=>setFilterSearch(e.target.value)} placeholder="🔍  Rechercher article, fournisseur…" style={{padding:"10px 16px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:13,outline:"none"}}/>
+      <input value={filterSearch} onChange={e=>setFilterSearch(e.target.value)} placeholder="Rechercher article, fournisseur…" style={{padding:"10px 16px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:13,outline:"none"}}/>
 
       {/* Comparaison fournisseurs */}
       {onglet==="comparaison"&&(
@@ -1141,8 +1141,8 @@ function GestionPrix({ prixFournisseurs, setPrixFournisseurs, historiquePrix, se
                         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
                           <div style={{display:"flex",alignItems:"center",gap:10}}>
                             <div style={{fontWeight:700,fontSize:13,color:"var(--fg-1a1a1a)"}}>{p.fournisseur}</div>
-                            {isBest&&<span style={{background:"var(--bg-d1fae5)",color:"var(--fg-065f46)",padding:"2px 8px",borderRadius:99,fontSize:10,fontWeight:700}}>✅ Meilleur prix</span>}
-                            {isWorst&&g.prix.length>1&&<span style={{background:"var(--bg-fee2e2)",color:"var(--fg-991b1b)",padding:"2px 8px",borderRadius:99,fontSize:10,fontWeight:700}}>⚠️ Plus cher</span>}
+                            {isBest&&<span style={{background:"var(--bg-d1fae5)",color:"var(--fg-065f46)",padding:"2px 8px",borderRadius:99,fontSize:10,fontWeight:700}}>Meilleur prix</span>}
+                            {isWorst&&g.prix.length>1&&<span style={{background:"var(--bg-fee2e2)",color:"var(--fg-991b1b)",padding:"2px 8px",borderRadius:99,fontSize:10,fontWeight:700}}>Plus cher</span>}
                           </div>
                           <div style={{display:"flex",alignItems:"center",gap:12}}>
                             <div style={{textAlign:"right"}}>
@@ -1156,9 +1156,9 @@ function GestionPrix({ prixFournisseurs, setPrixFournisseurs, historiquePrix, se
                           <div style={{width:`${barPct}%`,height:"100%",borderRadius:99,background:isBest?"var(--bg-059669)":isWorst?"var(--bg-dc2626)":"var(--bg-3b82f6)",transition:"width 0.5s"}}/>
                         </div>
                         <div style={{display:"flex",gap:16,marginTop:6,fontSize:11,color:"var(--fg-8a9ab8)"}}>
-                          {p.delai_livraison>0&&<span>🚚 Délai : {p.delai_livraison} j</span>}
-                          {p.quantite_min>1&&<span>📦 Min : {p.quantite_min} unités</span>}
-                          {p.notes&&<span>💬 {p.notes}</span>}
+                          {p.delai_livraison>0&&<span>Délai : {p.delai_livraison} j</span>}
+                          {p.quantite_min>1&&<span>Min : {p.quantite_min} unités</span>}
+                          {p.notes&&<span>{p.notes}</span>}
                           <span>Mis à jour : {new Date(p.created_at).toLocaleDateString("fr-FR")}</span>
                         </div>
                       </div>
@@ -1167,7 +1167,7 @@ function GestionPrix({ prixFournisseurs, setPrixFournisseurs, historiquePrix, se
                 </div>
                 {g.prix.length>1&&ecart>0&&(
                   <div style={{marginTop:10,padding:"8px 12px",background:"var(--bg-eff6ff)",borderRadius:8,fontSize:12,color:"var(--fg-1e40af)"}}>
-                    💡 Économie potentielle en choisissant le meilleur fournisseur : <strong>{formatDecimal(ecart, 2)} €</strong> par unité
+                    Économie potentielle en choisissant le meilleur fournisseur : <strong>{formatDecimal(ecart, 2)} €</strong> par unité
                   </div>
                 )}
               </div>
@@ -1228,7 +1228,7 @@ function GestionPrix({ prixFournisseurs, setPrixFournisseurs, historiquePrix, se
         <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,backdropFilter:"blur(2px)"}}>
           <div style={{background:"var(--bg-ffffff)",borderRadius:20,padding:32,width:"min(96vw,520px)",maxHeight:"90vh",overflowY:"auto",boxShadow:"0 20px 60px rgba(0,0,0,0.2)"}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:22}}>
-              <h2 style={{fontSize:18,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>💶 Ajouter / modifier un prix</h2>
+              <h2 style={{fontSize:18,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>Ajouter / modifier un prix</h2>
               <button onClick={()=>setShowForm(false)} style={{background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:16}}>✕</button>
             </div>
             <div style={{display:"flex",flexDirection:"column",gap:14}}>
@@ -1251,7 +1251,7 @@ function GestionPrix({ prixFournisseurs, setPrixFournisseurs, historiquePrix, se
                     </div>
                   )}
                 </div>
-                {selectedArticle&&<div style={{marginTop:8,padding:"8px 12px",background:"var(--bg-f0fdf4)",borderRadius:8,fontSize:12,color:"var(--fg-065f46)"}}>✅ {selectedArticle.name} · Prix catalogue : {selectedArticle.prix>0?formatDecimal(selectedArticle.prix, 2)+" €":SANS_PRIX}</div>}
+                {selectedArticle&&<div style={{marginTop:8,padding:"8px 12px",background:"var(--bg-f0fdf4)",borderRadius:8,fontSize:12,color:"var(--fg-065f46)"}}>{selectedArticle.name} · Prix catalogue : {selectedArticle.prix>0?formatDecimal(selectedArticle.prix, 2)+" €":SANS_PRIX}</div>}
               </div>
               {/* Fournisseur */}
               <div>
@@ -1296,7 +1296,7 @@ function GestionPrix({ prixFournisseurs, setPrixFournisseurs, historiquePrix, se
                 <button onClick={()=>setShowForm(false)} style={{flex:1,padding:"12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer"}}>Annuler</button>
                 <button onClick={handleAddPrix} disabled={!selectedArticle||!form.fournisseur||!form.prixHT||saving}
                   style={{flex:2,padding:"12px",background:selectedArticle&&form.fournisseur&&form.prixHT?"var(--bg-1e2330)":"var(--bg-e0e0d8)",color:selectedArticle&&form.fournisseur&&form.prixHT?"var(--fg-ffffff)":"var(--fg-8a9ab8)",border:"none",borderRadius:10,fontWeight:700,cursor:selectedArticle&&form.fournisseur&&form.prixHT?"pointer":"not-allowed",fontSize:14}}>
-                  {saving?"⏳ Enregistrement…":"💾 Enregistrer le prix"}
+                  {saving?"Enregistrement…":"Enregistrer le prix"}
                 </button>
               </div>
             </div>
@@ -1309,7 +1309,7 @@ function GestionPrix({ prixFournisseurs, setPrixFournisseurs, historiquePrix, se
         <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000}}>
           <div style={{background:"var(--bg-ffffff)",borderRadius:20,padding:32,width:"min(96vw,480px)",boxShadow:"0 20px 60px rgba(0,0,0,0.2)"}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:22}}>
-              <h2 style={{fontSize:18,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>📊 Import Excel</h2>
+              <h2 style={{fontSize:18,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>Import Excel</h2>
               <button onClick={()=>setShowImport(false)} style={{background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:16}}>✕</button>
             </div>
             <div style={{background:"var(--bg-f9fafb)",borderRadius:12,padding:16,marginBottom:20,fontSize:13}}>
@@ -1322,7 +1322,7 @@ function GestionPrix({ prixFournisseurs, setPrixFournisseurs, historiquePrix, se
               <div style={{marginTop:10,fontSize:12,color:"var(--fg-6b7280)"}}>* Colonnes obligatoires. Le SKU doit correspondre à votre catalogue.</div>
             </div>
             <label style={{display:"block",padding:"16px",background:"var(--bg-eff6ff)",border:"2px dashed var(--bd-3b82f6)",borderRadius:12,textAlign:"center",cursor:"pointer",color:"var(--fg-1e40af)",fontWeight:600,fontSize:14}}>
-              📁 Cliquez pour sélectionner votre fichier Excel
+              Cliquez pour sélectionner votre fichier Excel
               <input type="file" accept=".xlsx,.xls,.csv" onChange={handleImportExcel} style={{display:"none"}}/>
             </label>
             <div style={{marginTop:12,textAlign:"center"}}>
@@ -1377,18 +1377,18 @@ function Equivalences({ equivalences, setEquivalences, products }) {
     <div style={{display:"flex",flexDirection:"column",gap:20}}>
       <div>
         <h1 style={{fontSize:22,fontWeight:900,color:"var(--fg-1a1a1a)",margin:0}}>Références équivalentes</h1>
-        <p style={{color:"var(--fg-6b7280)",fontSize:13,margin:"4px 0 0"}}>{totalGroupes} article{totalGroupes!==1?"s":""} avec équivalences · synchronisé Supabase 🔄</p>
+        <p style={{color:"var(--fg-6b7280)",fontSize:13,margin:"4px 0 0"}}>{totalGroupes} article{totalGroupes!==1?"s":""} avec équivalences</p>
       </div>
 
       <div style={{background:"var(--bg-dbeafe)",borderRadius:12,padding:"14px 18px",fontSize:13,color:"var(--fg-1e40af)"}}>
-        💡 Recherchez un article, puis ajoutez ses équivalents. En cas de rupture, le logiciel suggère automatiquement les équivalents disponibles.
+        Recherchez un article, puis ajoutez ses équivalents. En cas de rupture, le logiciel suggère automatiquement les équivalents disponibles.
       </div>
       <MessageErreur message={erreurEq}/>
 
       <div style={{display:"grid",gridTemplateColumns:"360px 1fr",gap:20,alignItems:"start"}}>
         {/* Recherche article */}
         <div style={{background:"var(--bg-ffffff)",borderRadius:16,border:"1px solid var(--bd-e0e0d8)",padding:22}}>
-          <h3 style={{fontSize:15,fontWeight:800,color:"var(--fg-1a1a1a)",marginBottom:14}}>🔍 Sélectionner un article</h3>
+          <h3 style={{fontSize:15,fontWeight:800,color:"var(--fg-1a1a1a)",marginBottom:14}}>Sélectionner un article</h3>
           <div style={{position:"relative",marginBottom:16}}>
             <input value={search} onChange={e=>handleSearchArticle(e.target.value)}
               placeholder="Rechercher par nom, SKU…"
@@ -1417,7 +1417,7 @@ function Equivalences({ equivalences, setEquivalences, products }) {
                 </div>
               </div>
 
-              <h3 style={{fontSize:14,fontWeight:700,color:"var(--fg-1a1a1a)",marginBottom:10}}>➕ Ajouter un équivalent</h3>
+              <h3 style={{fontSize:14,fontWeight:700,color:"var(--fg-1a1a1a)",marginBottom:10}}>Ajouter un équivalent</h3>
               <div style={{position:"relative"}}>
                 <input value={searchEq} onChange={e=>handleSearchEq(e.target.value)}
                   placeholder="Rechercher l'article équivalent…"
@@ -1470,7 +1470,7 @@ function Equivalences({ equivalences, setEquivalences, products }) {
                           <div style={{fontWeight:800,fontSize:18,color:p.stock===0?"var(--fg-dc2626)":"var(--fg-059669)"}}>{formatQuantite(p.stock)}</div>
                           <div style={{fontSize:10,color:"var(--fg-8a9ab8)"}}>en stock</div>
                         </div>
-                        <button onClick={()=>handleRemove(selectedArticle.id,p.id)} style={{padding:"5px 10px",background:"var(--bg-fee2e2)",border:"none",borderRadius:8,cursor:"pointer",color:"var(--fg-dc2626)",fontSize:12,fontWeight:600}}>✕ Retirer</button>
+                        <button onClick={()=>handleRemove(selectedArticle.id,p.id)} style={{padding:"5px 10px",background:"var(--bg-fee2e2)",border:"none",borderRadius:8,cursor:"pointer",color:"var(--fg-dc2626)",fontSize:12,fontWeight:600}}>Retirer</button>
                       </div>
                     </div>
                   ))}
@@ -1796,13 +1796,13 @@ function OrdresReparation({ ouverture, ordres, setOrdres, mouvements, setMouveme
             <h3 style={{fontSize:17,fontWeight:800,color:"var(--fg-1a1a1a)",marginBottom:8}}>Supprimer cet OR ?</h3>
             <div style={{background:"var(--bg-f9fafb)",borderRadius:10,padding:"10px 14px",marginBottom:16,fontSize:13}}>
               <div style={{fontWeight:700,color:"var(--fg-1a1a1a)",fontFamily:"monospace"}}>{confirmDeleteOR.numero}</div>
-              <div style={{color:"var(--fg-6b7280)",marginTop:3}}>🚗 {confirmDeleteOR.machine}</div>
+              <div style={{color:"var(--fg-6b7280)",marginTop:3}}>{confirmDeleteOR.machine}</div>
               <div style={{color:"var(--fg-8a9ab8)",fontSize:11,marginTop:2}}>{confirmDeleteOR.typePanne}</div>
             </div>
-            <p style={{fontSize:12,color:"var(--fg-8a9ab8)",marginBottom:20}}>⚠️ Cette action est irréversible.</p>
+            <p style={{fontSize:12,color:"var(--fg-8a9ab8)",marginBottom:20}}>Cette action est irréversible.</p>
             <div style={{display:"flex",gap:10}}>
               <button onClick={()=>setConfirmDeleteOR(null)} style={{flex:1,padding:"12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer"}}>Annuler</button>
-              <button onClick={async()=>{await handleDelete(confirmDeleteOR.id);setConfirmDeleteOR(null);}} style={{flex:1,padding:"12px",background:"var(--bg-dc2626)",color:"var(--fg-ffffff)",border:"none",borderRadius:10,fontWeight:700,cursor:"pointer"}}>🗑 Supprimer</button>
+              <button onClick={async()=>{await handleDelete(confirmDeleteOR.id);setConfirmDeleteOR(null);}} style={{flex:1,padding:"12px",background:"var(--bg-dc2626)",color:"var(--fg-ffffff)",border:"none",borderRadius:10,fontWeight:700,cursor:"pointer"}}>Supprimer</button>
             </div>
           </div>
         </div>
@@ -1813,7 +1813,7 @@ function OrdresReparation({ ouverture, ordres, setOrdres, mouvements, setMouveme
         <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000}}>
           <div style={{background:"var(--bg-ffffff)",borderRadius:20,padding:32,width:"min(96vw,500px)",maxHeight:"90vh",overflowY:"auto",boxShadow:"0 20px 60px rgba(0,0,0,0.2)"}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:22}}>
-              <h2 style={{fontSize:18,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>🔧 Nouvel OR</h2>
+              <h2 style={{fontSize:18,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>Nouvel OR</h2>
               <button onClick={()=>{setShowForm(false);setErreurCreation("");}} style={{background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:16}}>✕</button>
             </div>
             <div style={{display:"flex",flexDirection:"column",gap:12}}>
@@ -1822,7 +1822,7 @@ function OrdresReparation({ ouverture, ordres, setOrdres, mouvements, setMouveme
                 <label style={{fontSize:12,fontWeight:600,color:"var(--fg-555555)",display:"block",marginBottom:5}}>Véhicule / Engin *</label>
                 <div ref={parcDropRef} style={{position:"relative"}}>
                   <input value={parcSearch} onChange={e=>handleParcSearch(e.target.value)}
-                    placeholder="🔍 Désignation, code véhicule ou engin…"
+                    placeholder="Désignation, code véhicule ou engin…"
                     style={{width:"100%",padding:"10px 13px",border:`1px solid ${selectedVehicle?"var(--bd-10b981)":"var(--bd-e0e0d8)"}`,borderRadius:10,fontSize:13,outline:"none",boxSizing:"border-box"}}/>
                   {parcDropOpen&&(
                     <div style={{position:"absolute",top:"100%",left:0,right:0,background:"var(--bg-ffffff)",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,boxShadow:"0 8px 24px rgba(0,0,0,0.15)",zIndex:500,marginTop:4,maxHeight:280,overflowY:"auto"}}>
@@ -1873,7 +1873,7 @@ function OrdresReparation({ ouverture, ordres, setOrdres, mouvements, setMouveme
               <ChampsTechniciens form={form} setForm={setForm} comptes={siteTechniciens} ordres={ordresDuSite} erreurNoms={erreurNoms}/>
               <div><label style={{fontSize:12,fontWeight:600,color:"var(--fg-555555)",display:"block",marginBottom:5}}>Priorité</label>
                 <div style={{display:"flex",gap:8}}>
-                  {[{v:"urgente",l:"🔴 Urgente"},{v:"haute",l:"🟡 Haute"},{v:"normale",l:"⚪ Normale"}].map(p=>(
+                  {[{v:"urgente",l:"Urgente"},{v:"haute",l:"Haute"},{v:"normale",l:"Normale"}].map(p=>(
                     <button key={p.v} onClick={()=>setForm(f=>({...f,priorite:p.v}))} style={{flex:1,padding:"9px",borderRadius:9,border:`2px solid ${form.priorite===p.v?"var(--bd-1e2330)":"var(--bd-e0e0d8)"}`,background:form.priorite===p.v?"var(--bg-1e2330)":"var(--bg-ffffff)",color:form.priorite===p.v?"var(--fg-ffffff)":"var(--fg-555555)",fontWeight:600,cursor:"pointer",fontSize:12}}>{p.l}</button>
                   ))}
                 </div>
@@ -1884,7 +1884,7 @@ function OrdresReparation({ ouverture, ordres, setOrdres, mouvements, setMouveme
               <div style={{display:"flex",gap:10,marginTop:6}}>
                 <button onClick={()=>{setShowForm(false);setErreurCreation("");}} style={{flex:1,padding:"12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer"}}>Annuler</button>
                 <button onClick={handleCreate} disabled={!form.machine||!form.typePanne||saving} style={{flex:2,padding:"12px",background:form.machine&&form.typePanne?"var(--bg-1e2330)":"var(--bg-e0e0d8)",color:form.machine&&form.typePanne?"var(--fg-ffffff)":"var(--fg-8a9ab8)",border:"none",borderRadius:10,fontWeight:700,cursor:form.machine&&form.typePanne?"pointer":"not-allowed",fontSize:14}}>
-                  {saving?"⏳ Création…":"🔧 Créer l'OR"}
+                  {saving?"Création…":"Créer l'OR"}
                 </button>
               </div>
             </div>
@@ -2116,18 +2116,18 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
             <div style={{color:"var(--fg-8a9ab8)",fontSize:11,fontWeight:600,marginBottom:4,letterSpacing:"0.08em"}}>ORDRE DE RÉPARATION</div>
             <div style={{color:"var(--fg-ffffff)",fontWeight:900,fontSize:28,fontFamily:"monospace",letterSpacing:"0.04em"}}>{ordre.numero}</div>
             <div style={{marginTop:6}}>
-              <div style={{color:"var(--fg-f3f4f6)",fontSize:14,fontWeight:700}}>🚗 {ordre.machine}{ordre.immat?` — ${ordre.immat}`:""}</div>
-              {ordre.typePanne&&<div style={{color:"var(--fg-8a9ab8)",fontSize:12,marginTop:2}}>🔧 {ordre.typePanne}</div>}
+              <div style={{color:"var(--fg-f3f4f6)",fontSize:14,fontWeight:700}}>{ordre.machine}{ordre.immat?` — ${ordre.immat}`:""}</div>
+              {ordre.typePanne&&<div style={{color:"var(--fg-8a9ab8)",fontSize:12,marginTop:2}}>{ordre.typePanne}</div>}
             </div>
             <div style={{display:"flex",gap:12,marginTop:6,flexWrap:"wrap"}}>
-              {equipeOrdre(ordre).length>0&&<span style={{color:"var(--fg-d1d5db)",fontSize:12}}>👤 {texteEquipe(ordre)}</span>}
+              {equipeOrdre(ordre).length>0&&<span style={{color:"var(--fg-d1d5db)",fontSize:12}}>{texteEquipe(ordre)}</span>}
               {ordre.priorite&&(()=>{const p=OR_PRIORITES[ordre.priorite];return <span style={{background:p?.bg,color:p?.text,padding:"1px 8px",borderRadius:99,fontSize:11,fontWeight:700}}>{ordre.priorite.charAt(0).toUpperCase()+ordre.priorite.slice(1)}</span>;})()}
             </div>
           </div>
           <div style={{display:"flex",gap:8,alignItems:"center",flexShrink:0}}>
             <Badge status={ordre.statut} map={OR_STATUTS}/>
-            <button onClick={exportFichePDF} title="Exporter en PDF" style={{background:"rgba(255,255,255,0.12)",border:"1px solid rgba(255,255,255,0.2)",borderRadius:8,padding:"5px 11px",cursor:"pointer",fontSize:12,fontWeight:600,color:"var(--fg-ffffff)"}}>💾 PDF</button>
-            <button onClick={exportFicheExcel} title="Exporter en Excel" style={{background:"rgba(255,255,255,0.12)",border:"1px solid rgba(255,255,255,0.2)",borderRadius:8,padding:"5px 11px",cursor:"pointer",fontSize:12,fontWeight:600,color:"var(--fg-ffffff)"}}>📊 Excel</button>
+            <button onClick={exportFichePDF} title="Exporter en PDF" style={{background:"rgba(255,255,255,0.12)",border:"1px solid rgba(255,255,255,0.2)",borderRadius:8,padding:"5px 11px",cursor:"pointer",fontSize:12,fontWeight:600,color:"var(--fg-ffffff)"}}>PDF</button>
+            <button onClick={exportFicheExcel} title="Exporter en Excel" style={{background:"rgba(255,255,255,0.12)",border:"1px solid rgba(255,255,255,0.2)",borderRadius:8,padding:"5px 11px",cursor:"pointer",fontSize:12,fontWeight:600,color:"var(--fg-ffffff)"}}>Excel</button>
             <button onClick={onClose} style={{background:"rgba(255,255,255,0.1)",border:"none",borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:16,color:"var(--fg-ffffff)"}}>✕</button>
           </div>
         </div>
@@ -2137,7 +2137,7 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
         {/* Onglets */}
         <AvisChrono message={temps.message} panne={temps.panneLecture} onFermer={()=>temps.setMessage(null)}/>
         <div style={{display:"flex",borderBottom:"2px solid var(--bd-e0e0d8)",background:"var(--bg-f9fafb)"}}>
-          {[{v:"fiche",l:"📋 Fiche OR"},{v:"temps",l:"⏱️ Temps passé"}].map(t=>(
+          {[{v:"fiche",l:"Fiche OR"},{v:"temps",l:"Temps passé"}].map(t=>(
             <button key={t.v} onClick={()=>setTabFiche(t.v)}
               style={{padding:"13px 22px",background:"none",border:"none",borderBottom:`3px solid ${tabFiche===t.v?"var(--bd-1e2330)":"transparent"}`,marginBottom:-2,cursor:"pointer",fontWeight:tabFiche===t.v?700:500,fontSize:13,color:tabFiche===t.v?"var(--fg-1e2330)":"var(--fg-6b7280)",whiteSpace:"nowrap"}}>
               {t.l}
@@ -2154,14 +2154,14 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
             ))}
           </div>
           <div>
-            <h3 style={{fontWeight:800,fontSize:15,color:"var(--fg-1a1a1a)",margin:"0 0 8px"}}>🚗 Machine / Immatriculation</h3>
+            <h3 style={{fontWeight:800,fontSize:15,color:"var(--fg-1a1a1a)",margin:"0 0 8px"}}>Machine / Immatriculation</h3>
             <div style={{display:"grid",gridTemplateColumns:"1fr auto",gap:8,marginBottom:8}}>
               <input value={editMachine} onChange={e=>setEditMachine(e.target.value)} placeholder="Désignation de la machine" style={{padding:"9px 12px",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,fontSize:13,outline:"none"}}/>
               <input value={editImmat} onChange={e=>setEditImmat(e.target.value)} placeholder="Immat." style={{padding:"9px 12px",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,fontSize:13,outline:"none",width:120,fontFamily:"monospace"}}/>
             </div>
             <div style={{display:"flex",gap:8,alignItems:"center"}}>
               <div style={{display:"flex",borderRadius:8,overflow:"hidden",border:"1px solid var(--bd-e0e0d8)",flexShrink:0}}>
-                {[{v:"km",l:"📏 km"},{v:"h",l:"⏱ h moteur"}].map(opt=>(
+                {[{v:"km",l:"km"},{v:"h",l:"h moteur"}].map(opt=>(
                   <button key={opt.v} onClick={()=>setEditCompteurType(opt.v)}
                     style={{padding:"8px 12px",border:"none",background:editCompteurType===opt.v?"var(--bg-1e2330)":"var(--bg-ffffff)",color:editCompteurType===opt.v?"var(--fg-ffffff)":"var(--fg-555555)",fontWeight:600,cursor:"pointer",fontSize:12}}>
                     {opt.l}
@@ -2176,35 +2176,35 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
               }
             </div>
             <button onClick={()=>onUpdate({...ordre,machine:editMachine,immat:editImmat,type_compteur:editCompteurType,kilometrage:editKm?parseInt(editKm):null,heures_moteur:editHm?parseFloat(editHm):null})}
-              style={{marginTop:7,padding:"7px 16px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,cursor:"pointer",fontWeight:600,fontSize:13}}>💾 Sauvegarder</button>
+              style={{marginTop:7,padding:"7px 16px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,cursor:"pointer",fontWeight:600,fontSize:13}}>Sauvegarder</button>
           </div>
 
           <div>
-            <h3 style={{fontWeight:800,fontSize:15,color:"var(--fg-1a1a1a)",margin:"0 0 8px"}}>🔧 Type de panne</h3>
+            <h3 style={{fontWeight:800,fontSize:15,color:"var(--fg-1a1a1a)",margin:"0 0 8px"}}>Type de panne</h3>
             <select value={editPanneSelect} onChange={e=>{const v=e.target.value;setEditPanneSelect(v);if(v!=="Autre")setEditTypePanne(v);else setEditTypePanne("");}} style={{width:"100%",padding:"9px 12px",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,fontSize:13,outline:"none",background:"var(--bg-ffffff)"}}>
               <option value="">— Sélectionner —</option>
               {PANNE_OPTIONS.map(o=><option key={o}>{o}</option>)}
               <option>Autre</option>
             </select>
             {editPanneSelect==="Autre"&&<input value={editTypePanne} onChange={e=>setEditTypePanne(e.target.value)} placeholder="Préciser…" style={{width:"100%",padding:"9px 12px",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,fontSize:13,outline:"none",marginTop:6,boxSizing:"border-box"}}/>}
-            <button onClick={()=>onUpdate({...ordre,typePanne:editTypePanne||editPanneSelect})} disabled={!editTypePanne&&!editPanneSelect} style={{marginTop:7,padding:"7px 16px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,cursor:"pointer",fontWeight:600,fontSize:13}}>💾 Sauvegarder</button>
+            <button onClick={()=>onUpdate({...ordre,typePanne:editTypePanne||editPanneSelect})} disabled={!editTypePanne&&!editPanneSelect} style={{marginTop:7,padding:"7px 16px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,cursor:"pointer",fontWeight:600,fontSize:13}}>Sauvegarder</button>
           </div>
 
           <div>
-            <h3 style={{fontWeight:800,fontSize:15,color:"var(--fg-1a1a1a)",margin:"0 0 8px"}}>📋 Description</h3>
+            <h3 style={{fontWeight:800,fontSize:15,color:"var(--fg-1a1a1a)",margin:"0 0 8px"}}>Description</h3>
             <textarea value={editDesc} onChange={e=>setEditDesc(e.target.value)} rows={2} placeholder="Décrivez le problème…" style={{width:"100%",padding:"10px 14px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:13,outline:"none",resize:"vertical",boxSizing:"border-box",fontFamily:"inherit"}}/>
-            <button onClick={()=>onUpdate({...ordre,description:editDesc})} style={{marginTop:7,padding:"7px 16px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,cursor:"pointer",fontWeight:600,fontSize:13}}>💾 Sauvegarder</button>
+            <button onClick={()=>onUpdate({...ordre,description:editDesc})} style={{marginTop:7,padding:"7px 16px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,cursor:"pointer",fontWeight:600,fontSize:13}}>Sauvegarder</button>
           </div>
 
           <div>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:filtresActive&&showFiltresMenu?6:10}}>
-              <h3 style={{fontWeight:800,fontSize:15,color:"var(--fg-1a1a1a)",margin:0}}>🔧 Pièces nécessaires</h3>
+              <h3 style={{fontWeight:800,fontSize:15,color:"var(--fg-1a1a1a)",margin:0}}>Pièces nécessaires</h3>
               <div style={{display:"flex",gap:8,alignItems:"center"}}>
                 {(totalCout>0||noteCout)&&<div style={{fontSize:13,fontWeight:700,color:"var(--fg-3b82f6)"}}>Total : {formatTotal(coutPieces,"pièce")}</div>}
                 {filtresActive&&(
                   <button onClick={()=>setShowFiltresMenu(v=>!v)}
                     style={{padding:"5px 12px",background:showFiltresMenu?"var(--bg-1e2330)":"var(--bg-f1f5f9)",color:showFiltresMenu?"var(--fg-ffffff)":"var(--fg-555555)",border:"none",borderRadius:8,fontWeight:600,cursor:"pointer",fontSize:12}}>
-                    🔩 Filtres {isVehLeger?"véhicule":"engin"} {showFiltresMenu?"▲":"▼"}
+                    Filtres {isVehLeger?"véhicule":"engin"} {showFiltresMenu?"▲":"▼"}
                   </button>
                 )}
               </div>
@@ -2228,7 +2228,7 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
                   <button onClick={handleAddFiltresOR}
                     disabled={!Object.values(filtresChecked).some(Boolean)}
                     style={{flex:1,padding:"8px",background:Object.values(filtresChecked).some(Boolean)?"var(--bg-1e2330)":"var(--bg-e0e0d8)",color:Object.values(filtresChecked).some(Boolean)?"var(--fg-ffffff)":"var(--fg-8a9ab8)",border:"none",borderRadius:8,fontWeight:700,cursor:"pointer",fontSize:12}}>
-                    ➕ Ajouter à l'OR
+                    Ajouter à l'OR
                   </button>
                   <button onClick={()=>setShowFiltresMenu(false)} style={{padding:"8px 14px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,fontWeight:600,cursor:"pointer",fontSize:12}}>Fermer</button>
                 </div>
@@ -2258,8 +2258,8 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
                       <div style={{display:"flex",alignItems:"center",gap:8}}>
                         <ChampQuantite valeur={p.qte} onValeur={qte=>updateQte(p.id,qte)} disabled={p.sortie} style={{width:55,padding:"5px 7px",border:"1px solid var(--bd-e0e0d8)",borderRadius:7,fontSize:13,fontWeight:700,textAlign:"center",outline:"none"}}/>
                         {p.sortie
-                          ? <span style={{background:"var(--bg-d1fae5)",color:"var(--fg-065f46)",padding:"5px 10px",borderRadius:8,fontSize:11,fontWeight:700}}>✅ Sorti</span>
-                          : <button onClick={()=>onSortir(ordre,p)} disabled={sortieEnCours||(!svc&&stock<p.qte)} style={{padding:"6px 12px",background:!stockOk?"var(--bg-f3f4f6)":"var(--bg-1e2330)",color:!stockOk?"var(--fg-8a9ab8)":"var(--fg-ffffff)",border:"none",borderRadius:8,cursor:!stockOk?"not-allowed":"pointer",fontSize:12,fontWeight:600}}>{sortieEnCours?"⏳ Sortie…":!stockOk?"Stock insuf.":"📤 Sortir"}</button>
+                          ? <span style={{background:"var(--bg-d1fae5)",color:"var(--fg-065f46)",padding:"5px 10px",borderRadius:8,fontSize:11,fontWeight:700}}>Sorti</span>
+                          : <button onClick={()=>onSortir(ordre,p)} disabled={sortieEnCours||(!svc&&stock<p.qte)} style={{padding:"6px 12px",background:!stockOk?"var(--bg-f3f4f6)":"var(--bg-1e2330)",color:!stockOk?"var(--fg-8a9ab8)":"var(--fg-ffffff)",border:"none",borderRadius:8,cursor:!stockOk?"not-allowed":"pointer",fontSize:12,fontWeight:600}}>{sortieEnCours?"Sortie…":!stockOk?"Stock insuf.":"Sortir"}</button>
                         }
                         {!p.sortie&&<button onClick={()=>removePiece(p.id)} style={{padding:"5px 8px",background:"var(--bg-fee2e2)",border:"none",borderRadius:7,cursor:"pointer",color:"var(--fg-dc2626)",fontSize:12}}>✕</button>}
                       </div>
@@ -2280,7 +2280,7 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
               return(
                 <div style={{marginBottom:12,background:"var(--bg-f0f9ff)",border:"1px solid var(--bd-bae6fd)",borderRadius:12,padding:"12px 14px"}}>
                   <div style={{fontSize:12,fontWeight:700,color:"var(--fg-0c4a6e)",marginBottom:8,display:"flex",alignItems:"center",gap:6}}>
-                    🛞 {isPneuRemplacement?"Pneu recommandé":"Réparation pneu"}
+                    {isPneuRemplacement?"Pneu recommandé":"Réparation pneu"}
                     <span style={{marginLeft:"auto",display:"flex",alignItems:"center",gap:5,fontSize:11,fontWeight:500,color:"var(--fg-555555)"}}>
                       Nb roues :
                       <button onClick={()=>setNbreRoues(n=>Math.max(1,n-1))} style={{width:20,height:20,border:"1px solid var(--bd-d1d5db)",borderRadius:4,background:"var(--bg-ffffff)",cursor:"pointer",fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,padding:0}}>−</button>
@@ -2298,7 +2298,7 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
                       <div style={{display:"flex",gap:6,alignItems:"center"}}>
                         {pneuProduit?(
                           getStock(pneuProduit)>0
-                            ?<><span style={badgeGreen}>En stock : {formatQuantite(getStock(pneuProduit))}</span>{!pneuAdded&&<span style={btnAdd} onClick={()=>addPieceQte(pneuProduit,nbreRoues)}>+ Ajouter ×{nbreRoues}</span>}{pneuAdded&&<span style={btnAdded}>✅ Ajouté</span>}</>
+                            ?<><span style={badgeGreen}>En stock : {formatQuantite(getStock(pneuProduit))}</span>{!pneuAdded&&<span style={btnAdd} onClick={()=>addPieceQte(pneuProduit,nbreRoues)}>+ Ajouter ×{nbreRoues}</span>}{pneuAdded&&<span style={btnAdded}>Ajouté</span>}</>
                             :<span style={badgeRed}>Non en stock</span>
                         ):<span style={{fontSize:11,color:"var(--fg-6b7280)",fontStyle:"italic"}}>Non référencé dans le catalogue</span>}
                       </div>
@@ -2313,7 +2313,7 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
                       </div>
                       <div style={{display:"flex",gap:6,alignItems:"center"}}>
                         {!repAdded&&<span style={btnAdd} onClick={()=>addPiece(svcReparation)}>+ Ajouter</span>}
-                        {repAdded&&<span style={btnAdded}>✅ Ajouté</span>}
+                        {repAdded&&<span style={btnAdded}>Ajouté</span>}
                       </div>
                     </div>
                   )}
@@ -2325,7 +2325,7 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
                     </div>
                     <div style={{display:"flex",gap:6,alignItems:"center"}}>
                       {!montageAdded&&<span style={btnAdd} onClick={()=>addPieceQte(svcMontage,nbreRoues)}>+ Ajouter</span>}
-                      {montageAdded&&<span style={btnAdded}>✅ Ajouté</span>}
+                      {montageAdded&&<span style={btnAdded}>Ajouté</span>}
                     </div>
                   </div>
                 </div>
@@ -2333,7 +2333,7 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
             })()}
             {filtresDisponibles.length>0&&(
               <div style={{marginBottom:12}}>
-                <div style={{fontSize:12,fontWeight:700,color:"var(--fg-065f46)",marginBottom:6,display:"flex",alignItems:"center",gap:5}}>🔧 Filtres disponibles en stock</div>
+                <div style={{fontSize:12,fontWeight:700,color:"var(--fg-065f46)",marginBottom:6,display:"flex",alignItems:"center",gap:5}}>Filtres disponibles en stock</div>
                 <div style={{display:"flex",flexDirection:"column",gap:5}}>
                   {filtresDisponibles.map((item,i)=>{
                     const alreadyAdded=ordre.pieces.some(p=>p.id===item.product.id);
@@ -2351,7 +2351,7 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
                         <div style={{display:"flex",gap:6,alignItems:"center"}}>
                           {item.isEquivalent&&<span style={{background:"var(--bg-fef3c7)",color:"var(--fg-92400e)",padding:"2px 7px",borderRadius:99,fontSize:10,fontWeight:700}}>Équivalent</span>}
                           <span style={{background:"var(--bg-dcfce7)",color:"var(--fg-15803d)",padding:"2px 8px",borderRadius:99,fontSize:10,fontWeight:700}}>En stock : {formatQuantite(item.stock)}</span>
-                          {alreadyAdded?<span style={{fontSize:11,color:"var(--fg-10b981)",fontWeight:600}}>✅ Ajouté</span>:<span style={{color:"var(--fg-3b82f6)",fontSize:12,fontWeight:600}}>+ Ajouter</span>}
+                          {alreadyAdded?<span style={{fontSize:11,color:"var(--fg-10b981)",fontWeight:600}}>Ajouté</span>:<span style={{color:"var(--fg-3b82f6)",fontSize:12,fontWeight:600}}>+ Ajouter</span>}
                         </div>
                       </div>
                     );
@@ -2360,7 +2360,7 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
               </div>
             )}
             <div style={{position:"relative"}}>
-              <input value={searchPiece} onChange={e=>handleSearchPiece(e.target.value)} placeholder="🔍  Ajouter une pièce…" style={{width:"100%",padding:"10px 14px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:13,outline:"none",boxSizing:"border-box"}}/>
+              <input value={searchPiece} onChange={e=>handleSearchPiece(e.target.value)} placeholder="Ajouter une pièce…" style={{width:"100%",padding:"10px 14px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:13,outline:"none",boxSizing:"border-box"}}/>
               {(suggPieces.length>0||suggEquivalents.length>0)&&(
                 <div style={{position:"absolute",top:"100%",left:0,right:0,background:"var(--bg-ffffff)",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,boxShadow:"0 8px 24px rgba(0,0,0,0.1)",zIndex:100,overflow:"hidden",marginTop:4}}>
                   <EquivalentsProposes propositions={suggEquivalents} onChoisir={addPiece}/>
@@ -2398,7 +2398,7 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
             const totalMO=sessTerminees.reduce((a,s)=>a+Number(s.duree_heures)*(tarifsMap[s.technicien]||0),0);
             return(
               <div>
-                <h3 style={{fontWeight:800,fontSize:15,color:"var(--fg-1a1a1a)",margin:"0 0 10px"}}>👷 Main d'œuvre</h3>
+                <h3 style={{fontWeight:800,fontSize:15,color:"var(--fg-1a1a1a)",margin:"0 0 10px"}}>Main d'œuvre</h3>
                 <div style={{display:"flex",flexDirection:"column",gap:6}}>
                   {sessTerminees.map(s=>{
                     const dur=Number(s.duree_heures)||0;
@@ -2430,9 +2430,9 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
           })()}
 
           <div>
-            <h3 style={{fontWeight:800,fontSize:15,color:"var(--fg-1a1a1a)",margin:"0 0 8px"}}>📝 Notes technicien</h3>
+            <h3 style={{fontWeight:800,fontSize:15,color:"var(--fg-1a1a1a)",margin:"0 0 8px"}}>Notes technicien</h3>
             <textarea value={note} onChange={e=>setNote(e.target.value)} rows={3} placeholder="Observations, travaux effectués…" style={{width:"100%",padding:"10px 14px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:13,outline:"none",resize:"vertical",boxSizing:"border-box",fontFamily:"inherit"}}/>
-            <button onClick={()=>onUpdate({...ordre,notes:note})} style={{marginTop:7,padding:"7px 16px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,cursor:"pointer",fontWeight:600,fontSize:13}}>💾 Sauvegarder</button>
+            <button onClick={()=>onUpdate({...ordre,notes:note})} style={{marginTop:7,padding:"7px 16px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,cursor:"pointer",fontWeight:600,fontSize:13}}>Sauvegarder</button>
           </div>
 
           {(()=>{
@@ -2444,16 +2444,16 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
               <div style={{background:"var(--bg-f8fafc)",borderRadius:12,border:"1px solid var(--bd-e2e8f0)",padding:"12px 16px",display:"flex",flexDirection:"column",gap:6}}>
                 {(totalCout>0||noteCout)&&(
                   <div style={{display:"flex",justifyContent:"space-between",fontSize:13,color:"var(--fg-6b7280)"}}>
-                    <span>🔩 Total Pièces</span><span>{formatTotal(coutPieces,"pièce")}</span>
+                    <span>Total Pièces</span><span>{formatTotal(coutPieces,"pièce")}</span>
                   </div>
                 )}
                 {totalMO>0&&(
                   <div style={{display:"flex",justifyContent:"space-between",fontSize:13,color:"var(--fg-6b7280)"}}>
-                    <span>👷 Total MO</span><span>{formatDecimal(totalMO, 2)} €</span>
+                    <span>Total MO</span><span>{formatDecimal(totalMO, 2)} €</span>
                   </div>
                 )}
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",paddingTop:6,borderTop:"1px solid var(--bd-e2e8f0)",marginTop:2}}>
-                  <div style={{fontSize:14,color:"var(--fg-555555)",fontWeight:700}}>💶 TOTAL OR{noteCout}</div>
+                  <div style={{fontSize:14,color:"var(--fg-555555)",fontWeight:700}}>TOTAL OR{noteCout}</div>
                   <div style={{fontSize:22,fontWeight:900,color:"var(--fg-1a1a1a)"}}>{formatDecimal(totalOR, 2)} €</div>
                 </div>
               </div>
@@ -2469,7 +2469,7 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
 
           <div style={{display:"flex",gap:8,flexWrap:"wrap",paddingTop:8,borderTop:"1px solid var(--bd-e0e0d8)"}}>
             <div style={{fontSize:13,fontWeight:600,color:"var(--fg-555555)",alignSelf:"center"}}>Priorité :</div>
-            {[{k:"urgente",l:"🔴 Urgente"},{k:"haute",l:"🟡 Haute"},{k:"normale",l:"⚪ Normale"}].map(({k,l})=>{
+            {[{k:"urgente",l:"Urgente"},{k:"haute",l:"Haute"},{k:"normale",l:"Normale"}].map(({k,l})=>{
               const v=OR_PRIORITES[k];
               return <button key={k} onClick={()=>onUpdate({...ordre,priorite:k})} style={{padding:"7px 14px",borderRadius:9,border:`2px solid ${ordre.priorite===k?"var(--bd-1e2330)":"var(--bd-e0e0d8)"}`,background:ordre.priorite===k?v.bg:"var(--bg-ffffff)",color:ordre.priorite===k?v.text:"var(--fg-6b7280)",fontWeight:600,cursor:"pointer",fontSize:12}}>{l}</button>;
             })}
@@ -2477,7 +2477,7 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
 
           {allSorties&&ordre.statut!=="termine"&&(
             <div style={{background:"var(--bg-d1fae5)",borderRadius:10,padding:"12px 16px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-              <div style={{fontSize:13,color:"var(--fg-065f46)",fontWeight:600}}>✅ Toutes les pièces ont été sorties du stock !</div>
+              <div style={{fontSize:13,color:"var(--fg-065f46)",fontWeight:600}}>Toutes les pièces ont été sorties du stock !</div>
               <button onClick={()=>handleChangeStatut("termine")} style={{padding:"8px 16px",background:"var(--bg-059669)",color:"var(--fg-ffffff)",border:"none",borderRadius:9,fontWeight:700,cursor:"pointer",fontSize:13}}>Clôturer l'OR</button>
             </div>
           )}
@@ -2691,12 +2691,12 @@ function GenerateurCodebarres({ products, stockOverrides }) {
     <div style={{display:"flex",flexDirection:"column",gap:20}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:10}}>
         <div>
-          <h1 style={{fontSize:22,fontWeight:900,color:"#1a1a1a",margin:0}}>🔲 Codes-barres</h1>
+          <h1 style={{fontSize:22,fontWeight:900,color:"#1a1a1a",margin:0}}>Codes-barres</h1>
           <p style={{color:"#6b7280",fontSize:13,margin:"4px 0 0"}}>{selected.length} article{selected.length>1?"s":""} sélectionné{selected.length>1?"s":""}</p>
         </div>
         {selected.length>0&&(
           <button onClick={handlePrint} style={{background:"#1e2330",color:"#fff",border:"none",borderRadius:10,padding:"11px 22px",fontWeight:700,cursor:"pointer",fontSize:14}}>
-            🖨️ Imprimer {selected.length*(parseInt(qtyParEtiquette)||1)} étiquette{selected.length*(parseInt(qtyParEtiquette)||1)>1?"s":""}
+            Imprimer {selected.length*(parseInt(qtyParEtiquette)||1)} étiquette{selected.length*(parseInt(qtyParEtiquette)||1)>1?"s":""}
           </button>
         )}
       </div>
@@ -2708,7 +2708,7 @@ function GenerateurCodebarres({ products, stockOverrides }) {
 
           {/* Recherche */}
           <div style={{background:"#fff",borderRadius:14,border:"1px solid #e0e0d8",padding:18}}>
-            <h3 style={{fontSize:14,fontWeight:800,color:"#1a1a1a",marginBottom:12}}>🔍 Sélectionner des articles</h3>
+            <h3 style={{fontSize:14,fontWeight:800,color:"#1a1a1a",marginBottom:12}}>Sélectionner des articles</h3>
             <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher SKU, nom…"
               style={{width:"100%",padding:"10px 14px",border:"1px solid #e0e0d8",borderRadius:10,fontSize:13,outline:"none",boxSizing:"border-box",marginBottom:10}}/>
             {search.length>=2&&filtered.length===0&&<div style={{fontSize:12,color:"#8a9ab8",textAlign:"center",padding:"10px 0"}}>Aucun article trouvé</div>}
@@ -2723,12 +2723,12 @@ function GenerateurCodebarres({ products, stockOverrides }) {
                 </div>
               </div>
             ))}
-            {selected.length>0&&<button onClick={()=>setSelected([])} style={{width:"100%",marginTop:8,padding:"7px",background:"#fee2e2",border:"none",borderRadius:8,cursor:"pointer",fontSize:12,fontWeight:600,color:"#dc2626"}}>✕ Tout désélectionner</button>}
+            {selected.length>0&&<button onClick={()=>setSelected([])} style={{width:"100%",marginTop:8,padding:"7px",background:"#fee2e2",border:"none",borderRadius:8,cursor:"pointer",fontSize:12,fontWeight:600,color:"#dc2626"}}>Tout désélectionner</button>}
           </div>
 
           {/* Options */}
           <div style={{background:"#fff",borderRadius:14,border:"1px solid #e0e0d8",padding:18}}>
-            <h3 style={{fontSize:14,fontWeight:800,color:"#1a1a1a",marginBottom:14}}>⚙️ Options</h3>
+            <h3 style={{fontSize:14,fontWeight:800,color:"#1a1a1a",marginBottom:14}}>Options</h3>
 
             <div style={{marginBottom:14}}>
               <label style={{fontSize:12,fontWeight:600,color:"#555",display:"block",marginBottom:6}}>Quantité par article</label>
@@ -2783,7 +2783,7 @@ function GenerateurCodebarres({ products, stockOverrides }) {
                     <button onClick={()=>toggleSelect(p)} style={{position:"absolute",top:4,right:4,width:18,height:18,background:"#fee2e2",border:"none",borderRadius:4,cursor:"pointer",fontSize:10,color:"#dc2626",lineHeight:"18px",fontWeight:700}}>✕</button>
                     <BarcodeDisplay value={p.id} width={t.w} height={t.h} fontSize={t.fs}/>
                     {showName&&<div style={{fontSize:t.fs-1,fontWeight:600,color:"#1a1a1a",marginTop:4,maxWidth:t.w,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.name}</div>}
-                    {showLocation&&p.location&&<div style={{fontSize:t.fs-2,color:"#6b7280",marginTop:2}}>📍 {p.location}</div>}
+                    {showLocation&&p.location&&<div style={{fontSize:t.fs-2,color:"#6b7280",marginTop:2}}>{p.location}</div>}
                     {showPrice&&p.prix>0&&<div style={{fontSize:t.fs-1,fontWeight:700,color:"#1e40af",marginTop:2}}>{formatDecimal(p.prix, 2)} €</div>}
                     {qtyParEtiquette>1&&<div style={{fontSize:10,color:"#8a9ab8",marginTop:4,fontStyle:"italic"}}>×{qtyParEtiquette} exemplaires</div>}
                   </div>
@@ -3178,12 +3178,12 @@ function LocationMateriel({ locations, setLocations, siteId, products, parc=[] }
     <div style={{display:"flex",flexDirection:"column",gap:20}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:10}}>
         <div>
-          <h1 style={{fontSize:22,fontWeight:900,color:"var(--fg-1a1a1a)",margin:0}}>🔑 Location de matériel</h1>
+          <h1 style={{fontSize:22,fontWeight:900,color:"var(--fg-1a1a1a)",margin:0}}>Location de matériel</h1>
           <p style={{color:"var(--fg-6b7280)",fontSize:13,margin:"4px 0 0"}}>{locations.length} location{locations.length!==1?"s":""} · CA total : <strong style={{color:"var(--fg-059669)"}}>{totalCA.toLocaleString("fr-FR",{minimumFractionDigits:2})} €</strong></p>
         </div>
         <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
           <label style={{background:"var(--bg-f0fdf4)",border:"1px solid var(--bd-bbf7d0)",color:"var(--fg-065f46)",borderRadius:10,padding:"10px 16px",fontWeight:700,cursor:"pointer",fontSize:13,display:"flex",alignItems:"center",gap:6}}>
-            {importing?"⏳ Import…":"📊 Importer Excel"}
+            {importing?"Import…":"Importer Excel"}
             <input type="file" accept=".xlsx,.xls" onChange={handleImportExcelLoc} style={{display:"none"}} disabled={importing}/>
           </label>
           <button onClick={openAdd} style={{background:"var(--bg-1e2330)",color:"var(--fg-ffffff)",border:"none",borderRadius:10,padding:"10px 20px",fontWeight:700,cursor:"pointer",fontSize:13}}>+ Nouvelle location</button>
@@ -3198,7 +3198,7 @@ function LocationMateriel({ locations, setLocations, siteId, products, parc=[] }
         </div>
       )}
       {/* KPIs */}
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(130px,1fr))",gap:12}}>
+      <div className="pc-compteurs" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(130px,1fr))",gap:12}}>
         {Object.entries(STATUTS_LOC).map(([s,c])=>(
           <div key={s} onClick={()=>setFilterStatut(s===filterStatut?"tous":s)} style={{background:filterStatut===s?c.bg:"var(--bg-ffffff)",borderRadius:14,padding:"14px 16px",border:`2px solid ${filterStatut===s?c.color:"var(--fg-e0e0d8)"}`,cursor:"pointer",transition:"all 0.15s"}}>
             <div style={{fontSize:20,marginBottom:4}}>{c.icon}</div>
@@ -3224,25 +3224,25 @@ function LocationMateriel({ locations, setLocations, siteId, products, parc=[] }
             <div key={loc.id} style={{background:"var(--bg-ffffff)",borderRadius:14,border:`2px solid ${st==="en_retard"?"var(--bd-fca5a5)":st==="en_cours"?"var(--bd-93c5fd)":"var(--bd-e0e0d8)"}`,padding:18,display:"flex",gap:16,flexWrap:"wrap",alignItems:"flex-start"}}>
               <div style={{flex:1,minWidth:240}}>
                 <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}>
-                  <span style={{background:conf.bg,color:conf.color,padding:"3px 10px",borderRadius:99,fontSize:11,fontWeight:700}}>{conf.icon} {conf.label}</span>
-                  <span style={{background:loc.type==="vehicule"?"var(--bg-f3e8ff)":"var(--bg-dbeafe)",color:loc.type==="vehicule"?"var(--fg-7c3aed)":"var(--fg-1e40af)",padding:"3px 10px",borderRadius:99,fontSize:11,fontWeight:700}}>{loc.type==="vehicule"?"🚗 Véhicule":"📦 Article"}</span>
+                  <span style={{background:conf.bg,color:conf.color,padding:"3px 10px",borderRadius:99,fontSize:11,fontWeight:700}}>{conf.label}</span>
+                  <span style={{background:loc.type==="vehicule"?"var(--bg-f3e8ff)":"var(--bg-dbeafe)",color:loc.type==="vehicule"?"var(--fg-7c3aed)":"var(--fg-1e40af)",padding:"3px 10px",borderRadius:99,fontSize:11,fontWeight:700}}>{loc.type==="vehicule"?"Véhicule":"Article"}</span>
                 </div>
                 <div style={{fontWeight:800,fontSize:16,color:"var(--fg-1a1a1a)",marginBottom:4}}>{loc.materiel_nom}</div>
                 {loc.materiel_id&&<div style={{fontSize:11,color:"var(--fg-8a9ab8)",fontFamily:"monospace",marginBottom:8}}>ID: {loc.materiel_id}</div>}
-                <div style={{fontSize:13,color:"var(--fg-555555)"}}><strong>👤 {loc.locataire_nom}</strong>{loc.locataire_entreprise?` — ${loc.locataire_entreprise}`:""}</div>
-                {loc.locataire_tel&&<div style={{fontSize:12,color:"var(--fg-6b7280)",marginTop:2}}>📞 {loc.locataire_tel}</div>}
+                <div style={{fontSize:13,color:"var(--fg-555555)"}}><strong>{loc.locataire_nom}</strong>{loc.locataire_entreprise?` — ${loc.locataire_entreprise}`:""}</div>
+                {loc.locataire_tel&&<div style={{fontSize:12,color:"var(--fg-6b7280)",marginTop:2}}>{loc.locataire_tel}</div>}
               </div>
               <div style={{display:"flex",flexDirection:"column",gap:6,minWidth:160}}>
-                <div style={{fontSize:12,color:"var(--fg-6b7280)"}}>📅 Du <strong>{new Date(loc.date_debut).toLocaleDateString("fr-FR")}</strong></div>
-                <div style={{fontSize:12,color:"var(--fg-6b7280)"}}>📅 Au <strong>{new Date(loc.date_fin_prevue).toLocaleDateString("fr-FR")}</strong></div>
+                <div style={{fontSize:12,color:"var(--fg-6b7280)"}}>Du <strong>{new Date(loc.date_debut).toLocaleDateString("fr-FR")}</strong></div>
+                <div style={{fontSize:12,color:"var(--fg-6b7280)"}}>Au <strong>{new Date(loc.date_fin_prevue).toLocaleDateString("fr-FR")}</strong></div>
                 <div style={{fontSize:12,color:"var(--fg-6b7280)"}}>⏱️ <strong>{nbJours}</strong> jour{nbJours>1?"s":""}</div>
-                {loc.prix_jour>0&&<div style={{fontSize:13,fontWeight:700,color:"var(--fg-059669)"}}>💶 {formatMontant(loc.prix_jour)}/j · Total : {formatMontant(loc.prix_total||0)}</div>}
-                {loc.caution>0&&<div style={{fontSize:12,color:"var(--fg-d97706)"}}>🔒 Caution : {formatMontant(loc.caution)}</div>}
+                {loc.prix_jour>0&&<div style={{fontSize:13,fontWeight:700,color:"var(--fg-059669)"}}>{formatMontant(loc.prix_jour)}/j · Total : {formatMontant(loc.prix_total||0)}</div>}
+                {loc.caution>0&&<div style={{fontSize:12,color:"var(--fg-d97706)"}}>Caution : {formatMontant(loc.caution)}</div>}
               </div>
               <div style={{display:"flex",flexDirection:"column",gap:6}}>
-                {loc.statut==="en_cours"&&<button onClick={()=>handleRetour(loc)} style={{padding:"7px 14px",background:"var(--bg-d1fae5)",border:"1px solid var(--bd-6ee7b7)",borderRadius:9,cursor:"pointer",fontSize:12,fontWeight:700,color:"var(--fg-065f46)"}}>✅ Retour</button>}
-                <button onClick={()=>openEdit(loc)} style={{padding:"7px 14px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:9,cursor:"pointer",fontSize:12,fontWeight:600}}>✏️ Modifier</button>
-                <button onClick={()=>handleDelete(loc.id)} style={{padding:"7px 14px",background:"var(--bg-fee2e2)",border:"none",borderRadius:9,cursor:"pointer",fontSize:12,color:"var(--fg-dc2626)",fontWeight:600}}>🗑 Supprimer</button>
+                {loc.statut==="en_cours"&&<button onClick={()=>handleRetour(loc)} style={{padding:"7px 14px",background:"var(--bg-d1fae5)",border:"1px solid var(--bd-6ee7b7)",borderRadius:9,cursor:"pointer",fontSize:12,fontWeight:700,color:"var(--fg-065f46)"}}>Retour</button>}
+                <button onClick={()=>openEdit(loc)} style={{padding:"7px 14px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:9,cursor:"pointer",fontSize:12,fontWeight:600}}>Modifier</button>
+                <button onClick={()=>handleDelete(loc.id)} style={{padding:"7px 14px",background:"var(--bg-fee2e2)",border:"none",borderRadius:9,cursor:"pointer",fontSize:12,color:"var(--fg-dc2626)",fontWeight:600}}>Supprimer</button>
               </div>
             </div>
           );
@@ -3254,7 +3254,7 @@ function LocationMateriel({ locations, setLocations, siteId, products, parc=[] }
         <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,padding:16}}>
           <div style={{background:"var(--bg-ffffff)",borderRadius:20,padding:28,width:"min(96vw,560px)",maxHeight:"90vh",overflowY:"auto",boxShadow:"0 20px 60px rgba(0,0,0,0.2)"}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
-              <h2 style={{fontSize:17,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>{editLoc?"✏️ Modifier":"🔑 Nouvelle location"}</h2>
+              <h2 style={{fontSize:17,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>{editLoc?"Modifier":"Nouvelle location"}</h2>
               <button onClick={()=>setShowForm(false)} style={{background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:15}}>✕</button>
             </div>
 
@@ -3262,7 +3262,7 @@ function LocationMateriel({ locations, setLocations, siteId, products, parc=[] }
             <div style={{marginBottom:14}}>
               <label style={{fontSize:12,fontWeight:600,color:"var(--fg-555555)",display:"block",marginBottom:6}}>Type de matériel</label>
               <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-                {[{v:"vehicule",l:"🚗 Véhicule/Engin"},{v:"article",l:"📦 Article stock"},{v:"equipement",l:"🔧 Équipement ONE-KEY"}].map(t=>(
+                {[{v:"vehicule",l:"Véhicule/Engin"},{v:"article",l:"Article stock"},{v:"equipement",l:"Équipement ONE-KEY"}].map(t=>(
                   <button key={t.v} onClick={()=>{setForm(f=>({...f,type:t.v,materiel_id:"",materiel_nom:""}));setParcSearch("");setArticleSearch("");setEquipSearch("");setEquipSugg([]);}} style={{flex:1,minWidth:120,padding:"10px",borderRadius:10,border:`2px solid ${form.type===t.v?"var(--bd-1e2330)":"var(--bd-e0e0d8)"}`,background:form.type===t.v?"var(--bg-1e2330)":"var(--bg-ffffff)",color:form.type===t.v?"var(--fg-ffffff)":"var(--fg-555555)",fontWeight:600,cursor:"pointer",fontSize:12}}>{t.l}</button>
                 ))}
               </div>
@@ -3293,7 +3293,7 @@ function LocationMateriel({ locations, setLocations, siteId, products, parc=[] }
                       <div style={{fontSize:11,color:"var(--fg-8a9ab8)"}}>{eq.fabricant}</div>
                     </div>)}
                   </div>}
-                  {equipements.length===0&&<div style={{marginTop:6,padding:"8px 12px",background:"var(--bg-fef3c7)",borderRadius:8,fontSize:12,color:"var(--fg-92400e)"}}>⚠️ Aucun équipement disponible</div>}
+                  {equipements.length===0&&<div style={{marginTop:6,padding:"8px 12px",background:"var(--bg-fef3c7)",borderRadius:8,fontSize:12,color:"var(--fg-92400e)"}}>Aucun équipement disponible</div>}
                 </>
               ) : (
                 <>
@@ -3306,12 +3306,12 @@ function LocationMateriel({ locations, setLocations, siteId, products, parc=[] }
                   </div>}
                 </>
               )}
-              {form.materiel_nom&&<div style={{marginTop:6,padding:"8px 12px",background:"var(--bg-dbeafe)",borderRadius:8,fontSize:12,color:"var(--fg-1e40af)",fontWeight:600}}>✓ {form.materiel_nom}</div>}
+              {form.materiel_nom&&<div style={{marginTop:6,padding:"8px 12px",background:"var(--bg-dbeafe)",borderRadius:8,fontSize:12,color:"var(--fg-1e40af)",fontWeight:600}}>{form.materiel_nom}</div>}
             </div>
 
             {/* Locataire */}
             <div style={{background:"var(--bg-f9fafb)",borderRadius:12,padding:14,marginBottom:14}}>
-              <div style={{fontSize:12,fontWeight:700,color:"var(--fg-555555)",marginBottom:10}}>👤 Informations locataire</div>
+              <div style={{fontSize:12,fontWeight:700,color:"var(--fg-555555)",marginBottom:10}}>Informations locataire</div>
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
                 {[{l:"Nom *",k:"locataire_nom",ph:"Dupont Jean"},{l:"Entreprise",k:"locataire_entreprise",ph:"SARL..."},{l:"Téléphone",k:"locataire_tel",ph:"06 00 00 00 00"},{l:"Email",k:"locataire_email",ph:"contact@..."}].map(f=>(
                   <div key={f.k}>
@@ -3349,7 +3349,7 @@ function LocationMateriel({ locations, setLocations, siteId, products, parc=[] }
             <div style={{display:"flex",gap:10}}>
               <button onClick={()=>setShowForm(false)} style={{flex:1,padding:"12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer"}}>Annuler</button>
               <button onClick={handleSave} disabled={saving||!form.materiel_nom||!form.locataire_nom} style={{flex:2,padding:"12px",background:saving||!form.materiel_nom||!form.locataire_nom?"var(--bg-e0e0d8)":"var(--bg-1e2330)",color:saving||!form.materiel_nom||!form.locataire_nom?"var(--fg-8a9ab8)":"var(--fg-ffffff)",border:"none",borderRadius:10,fontWeight:700,cursor:"pointer",fontSize:14}}>
-                {saving?"⏳ Enregistrement…":"💾 Enregistrer"}
+                {saving?"Enregistrement…":"Enregistrer"}
               </button>
             </div>
           </div>
@@ -3511,12 +3511,12 @@ function PretMateriel({ prets, setPrets, siteId, products, parc=[] }) {
     <div style={{display:"flex",flexDirection:"column",gap:20}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:10}}>
         <div>
-          <h1 style={{fontSize:22,fontWeight:900,color:"var(--fg-1a1a1a)",margin:0}}>🤝 Prêt de matériels</h1>
+          <h1 style={{fontSize:22,fontWeight:900,color:"var(--fg-1a1a1a)",margin:0}}>Prêt de matériels</h1>
           <p style={{color:"var(--fg-6b7280)",fontSize:13,margin:"4px 0 0"}}>{prets.length} prêt{prets.length!==1?"s":""} enregistré{prets.length!==1?"s":""}</p>
         </div>
         <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
           <label style={{background:"var(--bg-f0fdf4)",border:"1px solid var(--bd-bbf7d0)",color:"var(--fg-065f46)",borderRadius:10,padding:"10px 16px",fontWeight:700,cursor:"pointer",fontSize:13,display:"flex",alignItems:"center",gap:6}}>
-            {importing?"⏳ Import…":"📊 Importer Excel"}
+            {importing?"Import…":"Importer Excel"}
             <input type="file" accept=".xlsx,.xls" onChange={handleImportExcelPret} style={{display:"none"}} disabled={importing}/>
           </label>
           <button onClick={openAdd} style={{background:"var(--bg-1e2330)",color:"var(--fg-ffffff)",border:"none",borderRadius:10,padding:"10px 20px",fontWeight:700,cursor:"pointer",fontSize:13}}>+ Nouveau prêt</button>
@@ -3524,7 +3524,7 @@ function PretMateriel({ prets, setPrets, siteId, products, parc=[] }) {
       </div>
 
       {/* KPIs */}
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(130px,1fr))",gap:12}}>
+      <div className="pc-compteurs" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(130px,1fr))",gap:12}}>
         {Object.entries(STATUTS_PRET).map(([s,c])=>(
           <div key={s} onClick={()=>setFilterStatut(s===filterStatut?"tous":s)} style={{background:filterStatut===s?c.bg:"var(--bg-ffffff)",borderRadius:14,padding:"14px 16px",border:`2px solid ${filterStatut===s?c.color:"var(--fg-e0e0d8)"}`,cursor:"pointer"}}>
             <div style={{fontSize:20,marginBottom:4}}>{c.icon}</div>
@@ -3550,25 +3550,25 @@ function PretMateriel({ prets, setPrets, siteId, products, parc=[] }) {
             <div key={p.id} style={{background:"var(--bg-ffffff)",borderRadius:14,border:`2px solid ${st==="en_retard"?"var(--bd-fca5a5)":st==="en_cours"?"var(--bd-93c5fd)":"var(--bd-e0e0d8)"}`,padding:18,display:"flex",gap:16,flexWrap:"wrap",alignItems:"flex-start"}}>
               <div style={{flex:1,minWidth:240}}>
                 <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}>
-                  <span style={{background:conf.bg,color:conf.color,padding:"3px 10px",borderRadius:99,fontSize:11,fontWeight:700}}>{conf.icon} {conf.label}</span>
-                  <span style={{background:p.type==="vehicule"?"var(--bg-f3e8ff)":"var(--bg-dbeafe)",color:p.type==="vehicule"?"var(--fg-7c3aed)":"var(--fg-1e40af)",padding:"3px 10px",borderRadius:99,fontSize:11,fontWeight:700}}>{p.type==="vehicule"?"🚗 Véhicule":"📦 Article"}</span>
+                  <span style={{background:conf.bg,color:conf.color,padding:"3px 10px",borderRadius:99,fontSize:11,fontWeight:700}}>{conf.label}</span>
+                  <span style={{background:p.type==="vehicule"?"var(--bg-f3e8ff)":"var(--bg-dbeafe)",color:p.type==="vehicule"?"var(--fg-7c3aed)":"var(--fg-1e40af)",padding:"3px 10px",borderRadius:99,fontSize:11,fontWeight:700}}>{p.type==="vehicule"?"Véhicule":"Article"}</span>
                 </div>
                 <div style={{fontWeight:800,fontSize:16,color:"var(--fg-1a1a1a)",marginBottom:4}}>{p.materiel_nom}</div>
                 {p.materiel_id&&<div style={{fontSize:11,color:"var(--fg-8a9ab8)",fontFamily:"monospace",marginBottom:8}}>{p.materiel_id}</div>}
-                <div style={{fontSize:13,color:"var(--fg-555555)"}}><strong>👤 {p.emprunteur_nom}</strong>{p.emprunteur_service?` — ${p.emprunteur_service}`:""}</div>
-                {p.emprunteur_tel&&<div style={{fontSize:12,color:"var(--fg-6b7280)",marginTop:2}}>📞 {p.emprunteur_tel}</div>}
+                <div style={{fontSize:13,color:"var(--fg-555555)"}}><strong>{p.emprunteur_nom}</strong>{p.emprunteur_service?` — ${p.emprunteur_service}`:""}</div>
+                {p.emprunteur_tel&&<div style={{fontSize:12,color:"var(--fg-6b7280)",marginTop:2}}>{p.emprunteur_tel}</div>}
               </div>
               <div style={{display:"flex",flexDirection:"column",gap:6,minWidth:160}}>
-                <div style={{fontSize:12,color:"var(--fg-6b7280)"}}>📅 Prêté le <strong>{new Date(p.date_pret).toLocaleDateString("fr-FR")}</strong></div>
-                <div style={{fontSize:12,color:st==="en_retard"?"var(--fg-dc2626)":"var(--fg-6b7280)"}}>📅 Retour prévu <strong>{new Date(p.date_retour_prevue).toLocaleDateString("fr-FR")}</strong></div>
-                {p.date_retour_reelle&&<div style={{fontSize:12,color:"var(--fg-059669)"}}>✅ Rendu le <strong>{new Date(p.date_retour_reelle).toLocaleDateString("fr-FR")}</strong></div>}
+                <div style={{fontSize:12,color:"var(--fg-6b7280)"}}>Prêté le <strong>{new Date(p.date_pret).toLocaleDateString("fr-FR")}</strong></div>
+                <div style={{fontSize:12,color:st==="en_retard"?"var(--fg-dc2626)":"var(--fg-6b7280)"}}>Retour prévu <strong>{new Date(p.date_retour_prevue).toLocaleDateString("fr-FR")}</strong></div>
+                {p.date_retour_reelle&&<div style={{fontSize:12,color:"var(--fg-059669)"}}>Rendu le <strong>{new Date(p.date_retour_reelle).toLocaleDateString("fr-FR")}</strong></div>}
                 <div style={{fontSize:12,color:"var(--fg-6b7280)"}}>⏱️ <strong>{nbJours}</strong> jour{nbJours>1?"s":""}</div>
-                {p.notes&&<div style={{fontSize:11,color:"var(--fg-6b7280)",fontStyle:"italic"}}>💬 {p.notes}</div>}
+                {p.notes&&<div style={{fontSize:11,color:"var(--fg-6b7280)",fontStyle:"italic"}}>{p.notes}</div>}
               </div>
               <div style={{display:"flex",flexDirection:"column",gap:6}}>
-                {p.statut==="en_cours"&&<button onClick={()=>handleRetour(p)} style={{padding:"7px 14px",background:"var(--bg-d1fae5)",border:"1px solid var(--bd-6ee7b7)",borderRadius:9,cursor:"pointer",fontSize:12,fontWeight:700,color:"var(--fg-065f46)"}}>✅ Retour</button>}
-                <button onClick={()=>openEdit(p)} style={{padding:"7px 14px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:9,cursor:"pointer",fontSize:12,fontWeight:600}}>✏️ Modifier</button>
-                <button onClick={()=>handleDelete(p.id)} style={{padding:"7px 14px",background:"var(--bg-fee2e2)",border:"none",borderRadius:9,cursor:"pointer",fontSize:12,color:"var(--fg-dc2626)",fontWeight:600}}>🗑 Supprimer</button>
+                {p.statut==="en_cours"&&<button onClick={()=>handleRetour(p)} style={{padding:"7px 14px",background:"var(--bg-d1fae5)",border:"1px solid var(--bd-6ee7b7)",borderRadius:9,cursor:"pointer",fontSize:12,fontWeight:700,color:"var(--fg-065f46)"}}>Retour</button>}
+                <button onClick={()=>openEdit(p)} style={{padding:"7px 14px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:9,cursor:"pointer",fontSize:12,fontWeight:600}}>Modifier</button>
+                <button onClick={()=>handleDelete(p.id)} style={{padding:"7px 14px",background:"var(--bg-fee2e2)",border:"none",borderRadius:9,cursor:"pointer",fontSize:12,color:"var(--fg-dc2626)",fontWeight:600}}>Supprimer</button>
               </div>
             </div>
           );
@@ -3580,14 +3580,14 @@ function PretMateriel({ prets, setPrets, siteId, products, parc=[] }) {
         <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,padding:16}}>
           <div style={{background:"var(--bg-ffffff)",borderRadius:20,padding:28,width:"min(96vw,520px)",maxHeight:"90vh",overflowY:"auto",boxShadow:"0 20px 60px rgba(0,0,0,0.2)"}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
-              <h2 style={{fontSize:17,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>{editPret?"✏️ Modifier":"🤝 Nouveau prêt"}</h2>
+              <h2 style={{fontSize:17,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>{editPret?"Modifier":"Nouveau prêt"}</h2>
               <button onClick={()=>setShowForm(false)} style={{background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:15}}>✕</button>
             </div>
 
             <div style={{marginBottom:14}}>
               <label style={{fontSize:12,fontWeight:600,color:"var(--fg-555555)",display:"block",marginBottom:6}}>Type de matériel</label>
               <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-                {[{v:"vehicule",l:"🚗 Véhicule/Engin"},{v:"article",l:"📦 Article stock"},{v:"equipement",l:"🔧 Équipement ONE-KEY"}].map(t=>(
+                {[{v:"vehicule",l:"Véhicule/Engin"},{v:"article",l:"Article stock"},{v:"equipement",l:"Équipement ONE-KEY"}].map(t=>(
                   <button key={t.v} onClick={()=>{setForm(f=>({...f,type:t.v,materiel_id:"",materiel_nom:""}));setParcSearch("");setArticleSearch("");setEquipSearch("");setEquipSugg([]);}} style={{flex:1,minWidth:120,padding:"10px",borderRadius:10,border:`2px solid ${form.type===t.v?"var(--bd-1e2330)":"var(--bd-e0e0d8)"}`,background:form.type===t.v?"var(--bg-1e2330)":"var(--bg-ffffff)",color:form.type===t.v?"var(--fg-ffffff)":"var(--fg-555555)",fontWeight:600,cursor:"pointer",fontSize:12}}>{t.l}</button>
                 ))}
               </div>
@@ -3611,13 +3611,13 @@ function PretMateriel({ prets, setPrets, siteId, products, parc=[] }) {
                     {equipSugg.map(eq=>{const nonDispo=eq.statut!=="Disponible";return(<div key={eq.id} onClick={()=>{setForm(f=>({...f,materiel_id:eq.id,materiel_nom:`${eq.code||""} — ${eq.fabricant||""} — ${eq.nom}`}));setEquipSearch("");setEquipSugg([]);}} style={{padding:"10px 14px",cursor:"pointer",fontSize:13,borderBottom:"1px solid var(--bd-f3f4f6)",background:nonDispo?"var(--bg-fffbeb)":"var(--bg-ffffff)"}} onMouseEnter={e=>e.currentTarget.style.background=nonDispo?"var(--bg-fef3c7)":"var(--bg-f9fafb)"} onMouseLeave={e=>e.currentTarget.style.background=nonDispo?"var(--bg-fffbeb)":"var(--bg-ffffff)"}>
                       <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:2}}>
                         <span style={{fontWeight:700,color:"var(--fg-7c3aed)",fontFamily:"monospace"}}>{eq.code||"—"}</span>
-                        {nonDispo&&<span style={{background:"var(--bg-f59e0b)",color:"var(--fg-ffffff)",fontSize:10,fontWeight:700,padding:"1px 7px",borderRadius:99}}>⚠️ Déjà assigné</span>}
+                        {nonDispo&&<span style={{background:"var(--bg-f59e0b)",color:"var(--fg-ffffff)",fontSize:10,fontWeight:700,padding:"1px 7px",borderRadius:99}}>Déjà assigné</span>}
                       </div>
                       <div style={{fontWeight:600,fontSize:13}}>{eq.nom}</div>
                       <div style={{fontSize:11,color:"var(--fg-6b7280)"}}>{eq.fabricant}{eq.assigne_a&&nonDispo?<span style={{color:"var(--fg-d97706)"}}> · {eq.assigne_a}</span>:""}</div>
                     </div>);})}
                   </div>}
-                  {equipements.length===0&&<div style={{marginTop:6,padding:"8px 12px",background:"var(--bg-fef3c7)",borderRadius:8,fontSize:12,color:"var(--fg-92400e)"}}>⚠️ Aucun équipement trouvé</div>}
+                  {equipements.length===0&&<div style={{marginTop:6,padding:"8px 12px",background:"var(--bg-fef3c7)",borderRadius:8,fontSize:12,color:"var(--fg-92400e)"}}>Aucun équipement trouvé</div>}
                 </>
               ) : (
                 <>
@@ -3627,11 +3627,11 @@ function PretMateriel({ prets, setPrets, siteId, products, parc=[] }) {
                   </div>}
                 </>
               )}
-              {form.materiel_nom&&<div style={{marginTop:6,padding:"8px 12px",background:"var(--bg-dbeafe)",borderRadius:8,fontSize:12,color:"var(--fg-1e40af)",fontWeight:600}}>✓ {form.materiel_nom}</div>}
+              {form.materiel_nom&&<div style={{marginTop:6,padding:"8px 12px",background:"var(--bg-dbeafe)",borderRadius:8,fontSize:12,color:"var(--fg-1e40af)",fontWeight:600}}>{form.materiel_nom}</div>}
             </div>
 
             <div style={{background:"var(--bg-f9fafb)",borderRadius:12,padding:14,marginBottom:14}}>
-              <div style={{fontSize:12,fontWeight:700,color:"var(--fg-555555)",marginBottom:10}}>👤 Emprunteur</div>
+              <div style={{fontSize:12,fontWeight:700,color:"var(--fg-555555)",marginBottom:10}}>Emprunteur</div>
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
                 {[{l:"Nom *",k:"emprunteur_nom",ph:"Dupont Jean"},{l:"Service / Entreprise",k:"emprunteur_service",ph:"Atelier..."},{l:"Téléphone",k:"emprunteur_tel",ph:"06 00 00 00 00"}].map(f=>(
                   <div key={f.k}>
@@ -3668,7 +3668,7 @@ function PretMateriel({ prets, setPrets, siteId, products, parc=[] }) {
             <div style={{display:"flex",gap:10}}>
               <button onClick={()=>setShowForm(false)} style={{flex:1,padding:"12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer"}}>Annuler</button>
               <button onClick={handleSave} disabled={saving||!form.materiel_nom||!form.emprunteur_nom} style={{flex:2,padding:"12px",background:saving||!form.materiel_nom||!form.emprunteur_nom?"var(--bg-e0e0d8)":"var(--bg-1e2330)",color:saving||!form.materiel_nom||!form.emprunteur_nom?"var(--fg-8a9ab8)":"var(--fg-ffffff)",border:"none",borderRadius:10,fontWeight:700,cursor:"pointer",fontSize:14}}>
-                {saving?"⏳ Enregistrement…":"💾 Enregistrer"}
+                {saving?"Enregistrement…":"Enregistrer"}
               </button>
             </div>
           </div>
@@ -3737,9 +3737,9 @@ function GestionCatalogue({ siteId, catalogue, setCatalogue, stockOverrides, use
         <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
           {boutonRemplacer}
           <button onClick={telechargerModele} style={{background:"var(--bg-f0fdf4)",border:"1px solid var(--bd-bbf7d0)",color:"var(--fg-065f46)",borderRadius:10,padding:"10px 16px",fontWeight:700,cursor:"pointer",fontSize:13}}>
-            📥 Modèle Excel
+            Modèle Excel
           </button>
-          <button onClick={()=>setShowImport(true)} style={{background:site.color,color:"var(--fg-ffffff)",border:"none",borderRadius:10,padding:"10px 18px",fontWeight:700,cursor:"pointer",fontSize:13}}>📊 Importer Excel</button>
+          <button onClick={()=>setShowImport(true)} style={{background:site.color,color:"var(--fg-ffffff)",border:"none",borderRadius:10,padding:"10px 18px",fontWeight:700,cursor:"pointer",fontSize:13}}>Importer Excel</button>
         </div>
       </div>
       {avisRemplacement}
@@ -3750,7 +3750,7 @@ function GestionCatalogue({ siteId, catalogue, setCatalogue, stockOverrides, use
 
       {catalogue.length > 0 && (
         <>
-          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="🔍 Rechercher…"
+          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher…"
             style={{padding:"10px 16px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:13,outline:"none"}}/>
           <div style={{background:"var(--bg-ffffff)",borderRadius:14,border:"1px solid var(--bd-e0e0d8)",overflow:"hidden"}}>
             <table style={{width:"100%",borderCollapse:"collapse"}}>
@@ -3784,7 +3784,7 @@ function GestionCatalogue({ siteId, catalogue, setCatalogue, stockOverrides, use
           <div style={{fontSize:48,marginBottom:14}}>{site.icon}</div>
           <div style={{fontWeight:700,fontSize:17,color:"var(--fg-555555)",marginBottom:8}}>Aucun article dans le catalogue</div>
           <div style={{color:"var(--fg-8a9ab8)",fontSize:13,marginBottom:24}}>Importez votre fichier Excel pour créer le catalogue de {site.label}</div>
-          <button onClick={()=>setShowImport(true)} style={{padding:"12px 24px",background:site.color,color:"var(--fg-ffffff)",border:"none",borderRadius:10,fontWeight:700,cursor:"pointer",fontSize:14}}>📊 Importer mon catalogue Excel</button>
+          <button onClick={()=>setShowImport(true)} style={{padding:"12px 24px",background:site.color,color:"var(--fg-ffffff)",border:"none",borderRadius:10,fontWeight:700,cursor:"pointer",fontSize:14}}>Importer mon catalogue Excel</button>
         </div>
       )}
 
@@ -3997,13 +3997,13 @@ function GestionUtilisateurs({ currentUser, siteId }) {
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:10}}>
         <div>
           <h1 style={{fontSize:22,fontWeight:900,color:"var(--fg-1a1a1a)",margin:0}}>Gestion des utilisateurs</h1>
-          <p style={{color:"var(--fg-6b7280)",fontSize:13,margin:"4px 0 0"}}>{site.icon} <span style={{color:site.color,fontWeight:700}}>{site.label}</span> · {users.length} compte{users.length!==1?"s":""}</p>
+          <p style={{color:"var(--fg-6b7280)",fontSize:13,margin:"4px 0 0"}}><span style={{color:site.color,fontWeight:700}}>{site.label}</span> · {users.length} compte{users.length!==1?"s":""}</p>
         </div>
         <button onClick={openAdd} style={{background:"var(--bg-1e2330)",color:"var(--fg-ffffff)",border:"none",borderRadius:10,padding:"10px 18px",fontWeight:700,cursor:"pointer",fontSize:13}}>+ Nouvel utilisateur</button>
       </div>
 
       {/* KPIs */}
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))",gap:12}}>
+      <div className="pc-compteurs" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))",gap:12}}>
         {Object.entries(ROLES).map(([role,conf])=>(
           <div key={role} style={{background:"var(--bg-ffffff)",borderRadius:14,padding:"16px 18px",border:"1px solid var(--bd-e0e0d8)"}}>
             <div style={{fontSize:22,marginBottom:6}}>{conf.icon}</div>
@@ -4053,14 +4053,14 @@ function GestionUtilisateurs({ currentUser, siteId }) {
                     </td>
                     <td style={{padding:"12px 14px",fontSize:13,color:"var(--fg-555555)"}}>{u.email}</td>
                     <td style={{padding:"12px 14px"}}>
-                      {SITES[u.site_id]&&<span style={{background:SITES[u.site_id].bg,color:SITES[u.site_id].color,padding:"3px 10px",borderRadius:99,fontSize:11,fontWeight:700,whiteSpace:"nowrap"}}>{SITES[u.site_id].icon} {SITES[u.site_id].label}</span>}
+                      {SITES[u.site_id]&&<span style={{background:SITES[u.site_id].bg,color:SITES[u.site_id].color,padding:"3px 10px",borderRadius:99,fontSize:11,fontWeight:700,whiteSpace:"nowrap"}}>{SITES[u.site_id].label}</span>}
                     </td>
                     <td style={{padding:"12px 14px"}}>
-                      <span style={{background:role.bg,color:role.color,padding:"3px 10px",borderRadius:99,fontSize:11,fontWeight:700}}>{role.icon} {role.label}</span>
+                      <span style={{background:role.bg,color:role.color,padding:"3px 10px",borderRadius:99,fontSize:11,fontWeight:700}}>{role.label}</span>
                     </td>
                     <td style={{padding:"12px 14px"}}>
                       <button onClick={()=>openPerms(u)} style={{display:"flex",alignItems:"center",gap:6,padding:"5px 10px",background:hasCustomPerms?"var(--bg-f3e8ff)":"var(--bg-f3f4f6)",border:`1px solid ${hasCustomPerms?"var(--bd-7c3aed)":"var(--bd-e0e0d8)"}`,borderRadius:8,cursor:"pointer",fontSize:11,fontWeight:600,color:hasCustomPerms?"var(--fg-7c3aed)":"var(--fg-555555)"}}>
-                        🔑 {u.role==="admin"?"Tous":`${nbAcces} module${nbAcces>1?"s":""}`}
+                        {u.role==="admin"?"Tous":`${nbAcces} module${nbAcces>1?"s":""}`}
                         {hasCustomPerms&&<span style={{background:"var(--bg-7c3aed)",color:"var(--fg-ffffff)",fontSize:9,padding:"1px 5px",borderRadius:99}}>Perso</span>}
                       </button>
                     </td>
@@ -4073,7 +4073,7 @@ function GestionUtilisateurs({ currentUser, siteId }) {
                     </td>
                     <td style={{padding:"12px 14px"}}>
                       <span style={{background:u.actif?"var(--bg-d1fae5)":"var(--bg-f3f4f6)",color:u.actif?"var(--fg-065f46)":"var(--fg-8a9ab8)",padding:"3px 10px",borderRadius:99,fontSize:11,fontWeight:700}}>
-                        {u.actif?"🟢 Actif":"⚫ Inactif"}
+                        {u.actif?"Actif":"Inactif"}
                       </span>
                     </td>
                     <td style={{padding:"12px 14px",fontSize:12,color:"var(--fg-6b7280)"}}>
@@ -4106,14 +4106,14 @@ function GestionUtilisateurs({ currentUser, siteId }) {
           <div style={{background:"var(--bg-ffffff)",borderRadius:16}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
               <div>
-                <h2 style={{fontSize:17,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>🔑 Accès personnalisés</h2>
+                <h2 style={{fontSize:17,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>Accès personnalisés</h2>
                 <div style={{fontSize:13,color:"var(--fg-6b7280)",marginTop:3}}>{showPerms.prenom} {showPerms.nom} · <span style={{color:ROLES[showPerms.role]?.color}}>{ROLES[showPerms.role]?.icon} {ROLES[showPerms.role]?.label}</span></div>
               </div>
               <button onClick={()=>setShowPerms(null)} style={{background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:15}}>✕</button>
             </div>
 
             <div style={{background:"var(--bg-f0f9ff)",borderRadius:10,padding:"10px 14px",marginBottom:16,fontSize:12,color:"var(--fg-0369a1)"}}>
-              💡 Cochez les modules auxquels cet utilisateur aura accès. Les modifications s'appliquent immédiatement à sa prochaine connexion.
+              Cochez les modules auxquels cet utilisateur aura accès. Les modifications s'appliquent immédiatement à sa prochaine connexion.
             </div>
 
             <div style={{display:"flex",flexDirection:"column",gap:8,marginBottom:18}}>
@@ -4133,14 +4133,14 @@ function GestionUtilisateurs({ currentUser, siteId }) {
             </div>
 
             <div style={{display:"flex",gap:8,marginBottom:8}}>
-              <button onClick={()=>setCustomPerms(MODULES_PERMISSIONS.map(m=>m.id))} style={{flex:1,padding:"9px",background:"var(--bg-f0fdf4)",border:"1px solid var(--bd-bbf7d0)",borderRadius:9,cursor:"pointer",fontWeight:600,fontSize:12,color:"var(--fg-065f46)"}}>✅ Tout cocher</button>
-              <button onClick={()=>setCustomPerms([])} style={{flex:1,padding:"9px",background:"var(--bg-fff1f2)",border:"1px solid var(--bd-fecaca)",borderRadius:9,cursor:"pointer",fontWeight:600,fontSize:12,color:"var(--fg-dc2626)"}}>❌ Tout décocher</button>
-              <button onClick={handleResetPerms} style={{flex:1,padding:"9px",background:"var(--bg-f9fafb)",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,cursor:"pointer",fontWeight:600,fontSize:12,color:"var(--fg-555555)"}}>🔄 Par défaut</button>
+              <button onClick={()=>setCustomPerms(MODULES_PERMISSIONS.map(m=>m.id))} style={{flex:1,padding:"9px",background:"var(--bg-f0fdf4)",border:"1px solid var(--bd-bbf7d0)",borderRadius:9,cursor:"pointer",fontWeight:600,fontSize:12,color:"var(--fg-065f46)"}}>Tout cocher</button>
+              <button onClick={()=>setCustomPerms([])} style={{flex:1,padding:"9px",background:"var(--bg-fff1f2)",border:"1px solid var(--bd-fecaca)",borderRadius:9,cursor:"pointer",fontWeight:600,fontSize:12,color:"var(--fg-dc2626)"}}>Tout décocher</button>
+              <button onClick={handleResetPerms} style={{flex:1,padding:"9px",background:"var(--bg-f9fafb)",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,cursor:"pointer",fontWeight:600,fontSize:12,color:"var(--fg-555555)"}}>Par défaut</button>
             </div>
             <div style={{display:"flex",gap:10,marginTop:4,alignItems:"center"}}>
-              <button onClick={()=>setShowPerms(null)} style={{flex:1,padding:"12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer",fontSize:13}}>✕ Fermer</button>
+              <button onClick={()=>setShowPerms(null)} style={{flex:1,padding:"12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer",fontSize:13}}>Fermer</button>
               <div style={{flex:2,padding:"12px",background:"var(--bg-d1fae5)",color:"var(--fg-065f46)",borderRadius:10,fontWeight:700,fontSize:12,textAlign:"center"}}>
-                ✅ Auto-sauvegarde active · {customPerms.length} module{customPerms.length!==1?"s":""}
+                Auto-sauvegarde active · {customPerms.length} module{customPerms.length!==1?"s":""}
               </div>
             </div>
           </div>
@@ -4152,7 +4152,7 @@ function GestionUtilisateurs({ currentUser, siteId }) {
         <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,backdropFilter:"blur(2px)"}}>
           <div style={{background:"var(--bg-ffffff)",borderRadius:20,padding:30,width:"min(96vw,460px)",boxShadow:"0 20px 60px rgba(0,0,0,0.2)"}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:22}}>
-              <h2 style={{fontSize:17,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>{editUser?"✏️ Modifier":"➕ Nouvel"} utilisateur</h2>
+              <h2 style={{fontSize:17,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>{editUser?"Modifier":"Nouvel"} utilisateur</h2>
               <button onClick={()=>setShowForm(false)} style={{background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:15}}>✕</button>
             </div>
             <div style={{display:"flex",flexDirection:"column",gap:13}}>
@@ -4224,12 +4224,12 @@ function GestionUtilisateurs({ currentUser, siteId }) {
                  form.role==="preparateur"?"Stocks, Scanner, OR, Location, Prêt, Équivalences":
                  form.role==="magasinier_preparateur"?"Stocks, Scanner, Entrées/Sorties, OR, Location, Prêt, Équivalences":
                  "Tableau de bord, Stocks, Scanner"}
-                 <br/><span style={{color:"var(--fg-3b82f6)"}}>💡 Vous pourrez personnaliser les accès après création.</span>
+                 <br/><span style={{color:"var(--fg-3b82f6)"}}>Vous pourrez personnaliser les accès après création.</span>
               </div>
               <div style={{display:"flex",gap:10,marginTop:4}}>
                 <button onClick={()=>setShowForm(false)} style={{flex:1,padding:"12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer"}}>Annuler</button>
                 <button onClick={handleSave} disabled={saving||!form.nom||!form.prenom||!form.email||(!editUser&&!form.password)} style={{flex:2,padding:"12px",background:(form.nom&&form.prenom&&form.email&&(editUser||form.password))?"var(--bg-1e2330)":"var(--bg-e0e0d8)",color:(form.nom&&form.prenom&&form.email&&(editUser||form.password))?"var(--fg-ffffff)":"var(--fg-8a9ab8)",border:"none",borderRadius:10,fontWeight:700,cursor:"pointer",fontSize:14}}>
-                  {saving?"⏳…":editUser?"💾 Modifier":"➕ Créer"}
+                  {saving?"⏳…":editUser?"Modifier":"Créer"}
                 </button>
               </div>
             </div>
@@ -4242,7 +4242,7 @@ function GestionUtilisateurs({ currentUser, siteId }) {
         <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,backdropFilter:"blur(2px)"}}>
           <div style={{background:"var(--bg-ffffff)",borderRadius:20,padding:30,width:"min(96vw,420px)",boxShadow:"0 20px 60px rgba(0,0,0,0.2)"}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
-              <h2 style={{fontSize:16,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>🔑 Réinitialiser le mot de passe</h2>
+              <h2 style={{fontSize:16,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>Réinitialiser le mot de passe</h2>
               <button onClick={()=>{setResetPwdUser(null);setResetPwdInput('');}} style={{background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:15}}>✕</button>
             </div>
             <div style={{background:"var(--bg-fff7ed)",borderRadius:10,padding:"10px 14px",marginBottom:16,fontSize:13,color:"var(--fg-92400e)",fontWeight:600}}>
@@ -4267,7 +4267,7 @@ function GestionUtilisateurs({ currentUser, siteId }) {
                 disabled={resetPwdSaving||resetPwdInput.length<6}
                 style={{flex:2,padding:"12px",background:resetPwdSaving||resetPwdInput.length<6?"var(--bg-e0e0d8)":"var(--bg-d97706)",color:resetPwdSaving||resetPwdInput.length<6?"var(--fg-8a9ab8)":"var(--fg-ffffff)",border:"none",borderRadius:10,fontWeight:700,cursor:resetPwdSaving||resetPwdInput.length<6?"not-allowed":"pointer",fontSize:14}}
               >
-                {resetPwdSaving?"⏳ En cours…":"🔑 Réinitialiser"}
+                {resetPwdSaving?"En cours…":"Réinitialiser"}
               </button>
             </div>
           </div>
@@ -4310,7 +4310,7 @@ function ChangerMotDePasse({ onClose, onSuccess }) {
     <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:2000,padding:16}}>
       <div style={{background:"var(--bg-ffffff)",borderRadius:20,padding:28,width:"min(96vw,420px)",boxShadow:"0 20px 60px rgba(0,0,0,0.3)"}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
-          <h2 style={{fontSize:16,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>🔒 Changer mon mot de passe</h2>
+          <h2 style={{fontSize:16,fontWeight:800,color:"var(--fg-1a1a1a)",margin:0}}>Changer mon mot de passe</h2>
           <button onClick={onClose} style={{background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:15}}>✕</button>
         </div>
 
@@ -4329,18 +4329,21 @@ function ChangerMotDePasse({ onClose, onSuccess }) {
           </div>
         ))}
 
-        {error&&<div style={{background:"var(--bg-fee2e2)",color:"var(--fg-dc2626)",padding:"10px 14px",borderRadius:9,fontSize:13,marginBottom:14,fontWeight:600}}>⚠️ {error}</div>}
+        {error&&<div style={{background:"var(--bg-fee2e2)",color:"var(--fg-dc2626)",padding:"10px 14px",borderRadius:9,fontSize:13,marginBottom:14,fontWeight:600}}>{error}</div>}
 
         <div style={{display:"flex",gap:10}}>
           <button onClick={onClose} style={{flex:1,padding:"12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer"}}>Annuler</button>
           <button onClick={handleSave} disabled={saving||!actuel||!nouveau||!confirmer} style={{flex:2,padding:"12px",background:saving||!actuel||!nouveau||!confirmer?"var(--bg-e0e0d8)":"var(--bg-1e2330)",color:saving||!actuel||!nouveau||!confirmer?"var(--fg-8a9ab8)":"var(--fg-ffffff)",border:"none",borderRadius:10,fontWeight:700,cursor:"pointer",fontSize:14}}>
-            {saving?"⏳ Sauvegarde…":"💾 Changer le mot de passe"}
+            {saving?"Sauvegarde…":"Changer le mot de passe"}
           </button>
         </div>
       </div>
     </div>
   );
 }
+
+// Pages entièrement à la maquette ; les autres reçoivent l'habillage commun (pages-communes.css).
+const PAGES_NOUVELLES = new Set([ACCUEIL, "dashboard", "ordres", "mouvements", "scanner"]);
 
 export default function App() {
   const { profil: user, modules, signOut, refreshModules, authUser, loading: authLoading } = useAuth();
@@ -4654,7 +4657,7 @@ export default function App() {
           {site.label}
         </button>
         <div style={{display:"flex",alignItems:"center",gap:8}}>
-          {showInstall&&<button onClick={handleInstall} style={{background:"var(--bg-3b82f6)",border:"none",borderRadius:7,color:"var(--fg-ffffff)",padding:"5px 10px",fontSize:11,fontWeight:700,cursor:"pointer"}}>⬇️ Installer</button>}
+          {showInstall&&<button onClick={handleInstall} style={{background:"var(--bg-3b82f6)",border:"none",borderRadius:7,color:"var(--fg-ffffff)",padding:"5px 10px",fontSize:11,fontWeight:700,cursor:"pointer"}}>Installer</button>}
           <div style={{width:28,height:28,background:`linear-gradient(135deg,${ROLES[user.role]?.color||"var(--bg-f59e0b)"},${ROLES[user.role]?.color||"var(--bg-d97706)"})`,borderRadius:7,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,color:"var(--fg-ffffff)",fontSize:12}}>
             {user.prenom?.[0]}{user.nom?.[0]}
           </div>
@@ -4753,13 +4756,13 @@ export default function App() {
                   </div>
                 )}
                 <button onClick={()=>setShowParametres(true)} style={{width:"100%",padding:"7px",background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:8,color:"var(--fg-8a9ab8)",cursor:"pointer",fontSize:12,fontWeight:600,marginBottom:6}}>
-                  🎛️ Paramètres d'affichage
+                  Paramètres d'affichage
                 </button>
                 <button onClick={()=>setShowChangePwd(true)} style={{width:"100%",padding:"7px",background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:8,color:"var(--fg-8a9ab8)",cursor:"pointer",fontSize:12,fontWeight:600,fontFamily:"'DM Sans',sans-serif",marginBottom:6}}>
-                  🔒 Changer mot de passe
+                  Changer mot de passe
                 </button>
                 <button onClick={handleLogout} style={{width:"100%",padding:"7px",background:"rgba(239,68,68,0.15)",border:"1px solid rgba(239,68,68,0.3)",borderRadius:8,color:"var(--fg-fca5a5)",cursor:"pointer",fontSize:12,fontWeight:600,fontFamily:"'DM Sans',sans-serif"}}>
-                  🚪 Déconnexion
+                  Déconnexion
                 </button>
               </div>
             )}
@@ -4834,10 +4837,10 @@ export default function App() {
                 </div>
               </div>
               <button onClick={()=>{setSidebar(false);setShowParametres(true);}} style={{width:"100%",padding:"12px",background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:10,color:"var(--fg-d0def5)",cursor:"pointer",fontSize:14,fontWeight:600,marginBottom:8}}>
-                🎛️ Paramètres d'affichage
+                Paramètres d'affichage
               </button>
               <button onClick={handleLogout} style={{width:"100%",padding:"12px",background:"rgba(239,68,68,0.15)",border:"1px solid rgba(239,68,68,0.3)",borderRadius:10,color:"var(--fg-fca5a5)",cursor:"pointer",fontSize:14,fontWeight:600,fontFamily:"'DM Sans',sans-serif"}}>
-                🚪 Déconnexion
+                Déconnexion
               </button>
             </div>
           </div>
@@ -4849,7 +4852,7 @@ export default function App() {
             pastilles={{ordres:{nombre:orEnCours},mouvements:{nombre:mouvJour},stock:{nombre:stockCritiqueCount,alerte:true},a_commander:{nombre:stockCritiqueCount,alerte:true},stock_critique:{nombre:stockCritiqueCount,alerte:true}}}
             sites={user.role==="admin"?Object.entries(SITES).map(([id,s])=>({id,label:s.label})):[]} onSite={id=>{setSiteId(id);localStorage.setItem("wms_site",id);}}
             utilisateur={user} role={ROLES[user.role]?.label||user.role} onParametres={()=>setShowParametres(true)} onMotDePasse={()=>setShowChangePwd(true)} onDeconnexion={handleLogout}/>}
-          <div ref={zoneDefilante} className={(page===ACCUEIL&&!ordinateur)||(etroit&&(page==="ordres"||page==="scanner"))?"main-content tel-fond":"main-content"} style={{flex:1,overflowY:"auto",padding:page===ACCUEIL||page==="dashboard"||(page==="ordres"&&!etroit)?0:"24px",marginTop:0}} id="main-scroll">
+          <div ref={zoneDefilante} className={(page===ACCUEIL&&!ordinateur)||(etroit&&(page==="ordres"||page==="scanner"))?"main-content tel-fond":PAGES_NOUVELLES.has(page)?"main-content":`main-content pc pc-${page}`} style={{flex:1,overflowY:"auto",padding:page===ACCUEIL||page==="dashboard"||(page==="ordres"&&!etroit)?0:"24px",marginTop:0}} id="main-scroll">
             {/* Spacer pour mobile header */}
             <div className="mobile-header" style={{height:56,display:"block"}}/>
             {!loading&&etatSignal==="inconnu"&&echecsChargement.length===0&&<div className="avis-appareil" role="alert" style={{marginBottom:16}}>

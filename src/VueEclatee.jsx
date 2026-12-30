@@ -288,7 +288,7 @@ export default function VueEclatee({ user, siteId }) {
                         {eq.description&&<div style={{fontSize:11,color:'var(--fg-6b7280)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{eq.description}</div>}
                         {canEdit&&!eq.static&&(
                           <div style={{display:'flex',gap:6,marginTop:8}}>
-                            <button onClick={()=>openEdit(eq)} style={{flex:1,padding:'5px',background:'var(--bg-f3f4f6)',border:'none',borderRadius:7,cursor:'pointer',fontSize:12,fontWeight:600}}>✏️ Modifier</button>
+                            <button onClick={()=>openEdit(eq)} style={{flex:1,padding:'5px',background:'var(--bg-f3f4f6)',border:'none',borderRadius:7,cursor:'pointer',fontSize:12,fontWeight:600}}>Modifier</button>
                             {isAdmin&&<button onClick={()=>handleDelete(eq)} style={{padding:'5px 8px',background:'var(--bg-fee2e2)',border:'none',borderRadius:7,cursor:'pointer',color:'var(--fg-dc2626)',fontSize:12}}>🗑</button>}
                           </div>
                         )}
@@ -313,8 +313,8 @@ export default function VueEclatee({ user, siteId }) {
               {lightbox.description&&<div style={{fontSize:13,color:'var(--fg-9ca3af)',marginTop:4}}>{lightbox.description}</div>}
               {canEdit&&(
                 <div style={{display:'flex',gap:10,marginTop:12,justifyContent:'center'}}>
-                  <button onClick={()=>{setLightbox(null);openEdit(lightbox);}} style={{padding:'8px 16px',background:'var(--bg-555555)',border:'none',borderRadius:9,color:'var(--fg-ffffff)',cursor:'pointer',fontWeight:600,fontSize:13}}>✏️ Modifier</button>
-                  {isAdmin&&<button onClick={()=>handleDelete(lightbox)} style={{padding:'8px 16px',background:'var(--bg-dc2626)',border:'none',borderRadius:9,color:'var(--fg-ffffff)',cursor:'pointer',fontWeight:600,fontSize:13}}>🗑 Supprimer</button>}
+                  <button onClick={()=>{setLightbox(null);openEdit(lightbox);}} style={{padding:'8px 16px',background:'var(--bg-555555)',border:'none',borderRadius:9,color:'var(--fg-ffffff)',cursor:'pointer',fontWeight:600,fontSize:13}}>Modifier</button>
+                  {isAdmin&&<button onClick={()=>handleDelete(lightbox)} style={{padding:'8px 16px',background:'var(--bg-dc2626)',border:'none',borderRadius:9,color:'var(--fg-ffffff)',cursor:'pointer',fontWeight:600,fontSize:13}}>Supprimer</button>}
                 </div>
               )}
             </div>
@@ -327,7 +327,7 @@ export default function VueEclatee({ user, siteId }) {
         <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.5)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:1000,backdropFilter:'blur(2px)',padding:16}}>
           <div style={{background:'var(--bg-ffffff)',borderRadius:20,padding:32,width:'min(96vw,480px)',maxHeight:'90vh',overflowY:'auto',boxShadow:'0 20px 60px rgba(0,0,0,0.2)'}}>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:22}}>
-              <h2 style={{fontSize:18,fontWeight:800,color:'var(--fg-1e2330)',margin:0}}>{editTarget?'✏️ Modifier':'➕ Ajouter'} un équipement</h2>
+              <h2 style={{fontSize:18,fontWeight:800,color:'var(--fg-1e2330)',margin:0}}>{editTarget?'Modifier':'Ajouter'} un équipement</h2>
               <button onClick={()=>setShowForm(false)} style={{background:'var(--bg-f3f4f6)',border:'none',borderRadius:8,padding:'6px 12px',cursor:'pointer',fontSize:16}}>✕</button>
             </div>
 
@@ -357,7 +357,7 @@ export default function VueEclatee({ user, siteId }) {
                   Fichier PDF ou PNG {editTarget?'(laisser vide pour conserver l\'existant)':'*'}
                 </label>
                 <label style={{display:'block',padding:'14px',background:'var(--bg-f9fafb)',border:'2px dashed var(--bd-e5e7eb)',borderRadius:10,textAlign:'center',cursor:'pointer',fontSize:13,color:'var(--fg-6b7280)'}}>
-                  📄 Cliquez pour sélectionner un PDF ou PNG
+                  Cliquez pour sélectionner un PDF ou PNG
                   <input type="file" accept=".pdf,.png" onChange={handleFileChange} style={{display:'none'}}/>
                 </label>
                 {/* Preview fichier sélectionné */}
@@ -384,7 +384,7 @@ export default function VueEclatee({ user, siteId }) {
                 <button onClick={()=>setShowForm(false)} style={{flex:1,padding:'12px',background:'var(--bg-f3f4f6)',border:'none',borderRadius:10,fontWeight:600,cursor:'pointer'}}>Annuler</button>
                 <button onClick={handleSave} disabled={!form.nom||(!editTarget&&!form.file)||saving}
                   style={{flex:2,padding:'12px',background:!form.nom||(!editTarget&&!form.file)||saving?'var(--bg-e0e0d8)':'var(--bg-1e2330)',color:!form.nom||(!editTarget&&!form.file)||saving?'var(--fg-9ca3af)':'var(--fg-ffffff)',border:'none',borderRadius:10,fontWeight:700,cursor:'pointer',fontSize:14}}>
-                  {saving?'⏳ Enregistrement…':editTarget?'💾 Enregistrer':'➕ Ajouter'}
+                  {saving?'Enregistrement…':editTarget?'Enregistrer':'Ajouter'}
                 </button>
               </div>
             </div>

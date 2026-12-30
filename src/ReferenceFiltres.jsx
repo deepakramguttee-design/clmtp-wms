@@ -164,7 +164,7 @@ export default function ReferenceFiltres({ user }) {
 
       {/* Tabs */}
       <div style={{display:'flex',gap:4,borderBottom:'2px solid var(--bd-e5e7eb)'}}>
-        {[{id:'vehicules',label:'🚗 Véhicules (VU/VL/VP/VC)'},{id:'engins',label:'🏗️ Engins lourds'}].map(t=>(
+        {[{id:'vehicules',label:'Véhicules (VU/VL/VP/VC)'},{id:'engins',label:'Engins lourds'}].map(t=>(
           <button key={t.id} onClick={()=>{setTab(t.id);setSearch('');setCatFilter('');}}
             style={{padding:'10px 20px',border:'none',borderBottom:tab===t.id?'2px solid var(--bd-1e2330)':'2px solid transparent',
               background:'none',fontWeight:tab===t.id?700:400,color:tab===t.id?'var(--fg-1e2330)':'var(--fg-6b7280)',
@@ -243,7 +243,7 @@ export default function ReferenceFiltres({ user }) {
           <div style={{background:'var(--bg-ffffff)',borderRadius:20,padding:28,width:'min(96vw,560px)',maxHeight:'90vh',overflowY:'auto',boxShadow:'0 20px 60px rgba(0,0,0,0.2)'}}>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:20}}>
               <h2 style={{fontSize:17,fontWeight:800,color:'var(--fg-1e2330)',margin:0}}>
-                {editTarget?'✏️ Modifier':'➕ Ajouter'} — {tab==='vehicules'?'Véhicule':'Engin'}
+                {editTarget?'Modifier':'Ajouter'} — {tab==='vehicules'?'Véhicule':'Engin'}
               </h2>
               <button onClick={()=>setShowForm(false)} style={{background:'var(--bg-f3f4f6)',border:'none',borderRadius:8,padding:'6px 12px',cursor:'pointer',fontSize:16}}>✕</button>
             </div>
@@ -268,7 +268,7 @@ export default function ReferenceFiltres({ user }) {
               <button onClick={handleSave}
                 disabled={!(tab==='vehicules'?form.designation:form.engin)||saving}
                 style={{flex:2,padding:'11px',background:!(tab==='vehicules'?form.designation:form.engin)||saving?'var(--bg-e0e0d8)':'var(--bg-1e2330)',color:!(tab==='vehicules'?form.designation:form.engin)||saving?'var(--fg-8a9ab8)':'var(--fg-ffffff)',border:'none',borderRadius:10,fontWeight:700,cursor:'pointer',fontSize:14}}>
-                {saving?'⏳ Enregistrement…':editTarget?'💾 Enregistrer':'➕ Ajouter'}
+                {saving?'Enregistrement…':editTarget?'Enregistrer':'Ajouter'}
               </button>
             </div>
           </div>

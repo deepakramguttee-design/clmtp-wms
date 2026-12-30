@@ -86,7 +86,7 @@ export default function GestionFournisseurs({ onRefresh }) {
       </div>
 
       {/* Stats */}
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))",gap:12}}>
+      <div className="pc-compteurs" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))",gap:12}}>
         {[
           {label:"Total",    value:stats.total,  icon:"🏭", color:"var(--fg-1a1a1a)"},
           {label:"Actifs",   value:stats.actifs, icon:"✅", color:"var(--fg-059669)"},
@@ -103,10 +103,10 @@ export default function GestionFournisseurs({ onRefresh }) {
       {/* Recherche */}
       <div style={{background:"var(--bg-ffffff)",borderRadius:14,padding:"12px 16px",border:"1px solid var(--bd-e0e0d8)"}}>
         <input value={search} onChange={e=>setSearch(e.target.value)}
-          placeholder="🔍 Rechercher par nom ou email…"
+          placeholder="Rechercher par nom ou email…"
           style={{padding:"8px 12px",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,fontSize:13,outline:"none",minWidth:280}}/>
         {search && (
-          <button onClick={()=>setSearch("")} style={{marginLeft:8,padding:"8px 12px",background:"var(--bg-fee2e2)",color:"var(--fg-dc2626)",border:"none",borderRadius:9,cursor:"pointer",fontSize:12,fontWeight:600}}>✕ Effacer</button>
+          <button onClick={()=>setSearch("")} style={{marginLeft:8,padding:"8px 12px",background:"var(--bg-fee2e2)",color:"var(--fg-dc2626)",border:"none",borderRadius:9,cursor:"pointer",fontSize:12,fontWeight:600}}>Effacer</button>
         )}
       </div>
 
@@ -145,12 +145,12 @@ export default function GestionFournisseurs({ onRefresh }) {
                     <td style={{padding:"10px 14px"}}>
                       <button onClick={()=>handleToggle(f)}
                         style={{background:f.actif?"var(--bg-d1fae5)":"var(--bg-f3f4f6)",color:f.actif?"var(--fg-065f46)":"var(--fg-6b7280)",border:"none",borderRadius:20,padding:"4px 12px",cursor:"pointer",fontSize:12,fontWeight:700,whiteSpace:"nowrap"}}>
-                        {f.actif?"✓ Actif":"Inactif"}
+                        {f.actif?"Actif":"Inactif"}
                       </button>
                     </td>
                     <td style={{padding:"10px 14px"}}>
                       <div style={{display:"flex",gap:6}}>
-                        <button onClick={()=>openEdit(f)} style={{padding:"5px 11px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:7,cursor:"pointer",fontSize:12,fontWeight:600}}>✏️ Éditer</button>
+                        <button onClick={()=>openEdit(f)} style={{padding:"5px 11px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:7,cursor:"pointer",fontSize:12,fontWeight:600}}>Éditer</button>
                         <button onClick={()=>handleDelete(f)} style={{padding:"5px 11px",background:"var(--bg-fee2e2)",border:"none",borderRadius:7,cursor:"pointer",fontSize:12,color:"var(--fg-dc2626)",fontWeight:600}}>🗑</button>
                       </div>
                     </td>
@@ -189,7 +189,7 @@ export default function GestionFournisseurs({ onRefresh }) {
               <button onClick={()=>setModal(null)} style={{padding:"9px 18px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:9,cursor:"pointer",fontSize:13,fontWeight:600}}>Annuler</button>
               <button onClick={handleSave} disabled={saving}
                 style={{padding:"9px 20px",background:"var(--bg-1e2330)",color:"var(--fg-ffffff)",border:"none",borderRadius:9,cursor:saving?"not-allowed":"pointer",fontSize:13,fontWeight:700,opacity:saving?.7:1}}>
-                {saving ? "⏳ Sauvegarde…" : "💾 Enregistrer"}
+                {saving ? "Sauvegarde…" : "Enregistrer"}
               </button>
             </div>
           </div>

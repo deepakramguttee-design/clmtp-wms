@@ -101,7 +101,7 @@ function ModalEdit({ equip, onClose, onSaved, personnes, localisations }) {
         {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20 }}>
           <div>
-            <div style={{ fontSize: 16, fontWeight: 800, color: "var(--fg-1a1a1a)" }}>✏️ Modifier l'équipement</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: "var(--fg-1a1a1a)" }}>Modifier l'équipement</div>
             <div style={{ fontSize: 12, color: "var(--fg-6b7280)", marginTop: 4 }}>
               {equip.code && <span style={{ fontFamily: "monospace", color: "var(--fg-a78bfa)", marginRight: 8 }}>#{equip.code}</span>}
               {equip.nom}
@@ -114,7 +114,7 @@ function ModalEdit({ equip, onClose, onSaved, personnes, localisations }) {
         {/* Bouton Prêt rapide */}
         <button onClick={handlePretRapide}
           style={{ width: "100%", padding: "11px", background: "linear-gradient(135deg,var(--bg-f59e0b),var(--bg-d97706))", border: "none", borderRadius: 10, fontWeight: 800, cursor: "pointer", fontSize: 13, color: "var(--fg-ffffff)", marginBottom: 18, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-          ⚡ Prêt rapide — En cours d'utilisation
+          Prêt rapide — En cours d'utilisation
         </button>
 
         {/* Champs */}
@@ -178,7 +178,7 @@ function ModalEdit({ equip, onClose, onSaved, personnes, localisations }) {
 
         {error && (
           <div style={{ marginTop: 12, padding: "8px 12px", background: "rgba(220,38,38,.15)", border: "1px solid rgba(220,38,38,.3)", borderRadius: 8, color: "var(--fg-fca5a5)", fontSize: 12 }}>
-            ⚠️ {error}
+            {error}
           </div>
         )}
 
@@ -190,7 +190,7 @@ function ModalEdit({ equip, onClose, onSaved, personnes, localisations }) {
           </button>
           <button onClick={handleSave} disabled={saving}
             style={{ flex: 2, padding: "11px", background: saving ? "rgba(59,130,246,.4)" : "var(--bg-3b82f6)", border: "none", borderRadius: 10, fontWeight: 700, cursor: saving ? "not-allowed" : "pointer", color: "var(--fg-ffffff)", fontSize: 14 }}>
-            {saving ? "⏳ Enregistrement…" : "💾 Enregistrer"}
+            {saving ? "Enregistrement…" : "Enregistrer"}
           </button>
         </div>
       </div>
@@ -287,7 +287,7 @@ export default function InventaireOutillage({ user, siteId }) {
       </div>
 
       {/* Stats */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 12 }}>
+      <div className="pc-compteurs" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 12 }}>
         {[
           { l: "Total",       v: stats.total,      icon: "🔧", color: "var(--fg-1e2330)" },
           { l: "Disponibles", v: stats.disponible, icon: "✅", color: "var(--fg-065f46)" },
@@ -307,7 +307,7 @@ export default function InventaireOutillage({ user, siteId }) {
         <input
           value={search}
           onChange={e => setSearch(e.target.value)}
-          placeholder="🔍  Code, description, modèle, assigné…"
+          placeholder="Code, description, modèle, assigné…"
           style={{ flex: 1, minWidth: 240, padding: "10px 16px", border: "1px solid var(--bd-e0e0d8)", borderRadius: 10, fontSize: 14, outline: "none" }}
         />
         <select value={filterSite} onChange={e => setFilterSite(e.target.value)}
@@ -407,7 +407,7 @@ export default function InventaireOutillage({ user, siteId }) {
                         <td style={{ padding: "9px 8px", whiteSpace: "nowrap" }}>
                           <button onClick={() => setEditing(e)}
                             style={{ padding: "5px 12px", background: "var(--bg-1e2330)", color: "var(--fg-ffffff)", border: "none", borderRadius: 7, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
-                            ✏️ Modifier
+                            Modifier
                           </button>
                         </td>
                       </tr>

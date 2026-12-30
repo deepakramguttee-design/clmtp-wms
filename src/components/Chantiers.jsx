@@ -28,7 +28,7 @@ function StatutBadge({ statut }) {
   const c = STATUTS[statut] || { bg: "var(--bg-f3f4f6)", text: "var(--bg-555555)", label: statut, icon: "?" };
   return (
     <span style={{ background: c.bg, color: c.text, padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>
-      {c.icon} {c.label}
+      {c.label}
     </span>
   );
 }
@@ -146,7 +146,7 @@ function ChantierForm({ initial, siteId, onSave, onClose }) {
       <div style={{ background: "var(--bg-ffffff)", borderRadius: 20, padding: 30, width: "min(96vw,580px)", boxShadow: "0 20px 60px rgba(0,0,0,0.25)", maxHeight: "90vh", overflowY: "auto" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
           <h2 style={{ fontSize: 17, fontWeight: 800, color: "var(--fg-1a1a1a)", margin: 0 }}>
-            {initial?.id ? "✏️ Modifier le chantier" : "🏗️ Nouveau chantier"}
+            {initial?.id ? "Modifier le chantier" : "Nouveau chantier"}
           </h2>
           <button onClick={onClose} style={{ background: "var(--bg-f3f4f6)", border: "none", borderRadius: 8, padding: "6px 12px", cursor: "pointer", fontSize: 15 }}>✕</button>
         </div>
@@ -170,7 +170,7 @@ function ChantierForm({ initial, siteId, onSave, onClose }) {
             <label style={{ fontSize: 11, fontWeight: 600, color: "var(--fg-555555)", display: "block", marginBottom: 4 }}>Statut</label>
             <select value={form.statut} onChange={e => set("statut", e.target.value)}
               style={{ width: "100%", padding: "9px 12px", border: "1px solid var(--bd-e0e0d8)", borderRadius: 9, fontSize: 13, outline: "none" }}>
-              {Object.entries(STATUTS).map(([k, v]) => <option key={k} value={k}>{v.icon} {v.label}</option>)}
+              {Object.entries(STATUTS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
             </select>
           </div>
 
@@ -192,7 +192,7 @@ function ChantierForm({ initial, siteId, onSave, onClose }) {
           </button>
           <button onClick={handleSubmit} disabled={saving || !form.nom || !form.code}
             style={{ flex: 2, padding: "11px", background: saving || !form.nom || !form.code ? "var(--bg-e0e0d8)" : "var(--bg-1e2330)", color: saving || !form.nom || !form.code ? "var(--fg-8a9ab8)" : "var(--fg-ffffff)", border: "none", borderRadius: 10, fontWeight: 700, cursor: "pointer", fontSize: 14 }}>
-            {saving ? "⏳ Enregistrement…" : "💾 Enregistrer"}
+            {saving ? "Enregistrement…" : "Enregistrer"}
           </button>
         </div>
       </div>
@@ -231,7 +231,7 @@ function ChantierDetail({ chantier, chantiers, couts, charges, mouvements, user,
   const sorties = mouvements.filter(m => chantierDe(m, chantiers)?.id === chantier.id); // détail : mouvements chargés seulement
   const totalDepenses = depenses.reduce((a, d) => a + (parseFloat(d.montant) || 0), 0);
 
-  const TABS_LABELS = ["📋 Infos", "📦 Stock consommé", "🔧 Matériels", "👷 Agents", "💶 Dépenses"];
+  const TABS_LABELS = ["Infos", "Stock consommé", "Matériels", "Agents", "Dépenses"];
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -250,18 +250,18 @@ function ChantierDetail({ chantier, chantiers, couts, charges, mouvements, user,
           <p style={{ color: "var(--fg-6b7280)", fontSize: 13, margin: "4px 0 0" }}>
             {chantier.code && <span style={{ fontFamily: "monospace", fontWeight: 700, color: "var(--fg-7c3aed)", marginRight: 10 }}>#{chantier.code}</span>}
             {chantier.client && <span>{chantier.client}</span>}
-            {chantier.localisation && <span style={{ marginLeft: 8 }}>📍 {chantier.localisation}</span>}
+            {chantier.localisation && <span style={{ marginLeft: 8 }}>{chantier.localisation}</span>}
           </p>
         </div>
         {canWrite && (
           <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
             <button onClick={() => setShowEdit(true)}
               style={{ padding: "8px 14px", background: "var(--bg-f3f4f6)", border: "none", borderRadius: 9, cursor: "pointer", fontWeight: 700, fontSize: 12, color: "var(--fg-555555)" }}>
-              ✏️ Modifier
+              Modifier
             </button>
             <button onClick={() => { if (window.confirm(`Supprimer "${chantier.nom}" ?`)) onDelete(chantier.id); }}
               style={{ padding: "8px 14px", background: "var(--bg-fee2e2)", border: "1px solid var(--bd-fca5a5)", borderRadius: 9, cursor: "pointer", fontSize: 12, color: "var(--fg-dc2626)", fontWeight: 700 }}>
-              🗑 Supprimer
+              Supprimer
             </button>
           </div>
         )}
@@ -396,7 +396,7 @@ function ChantierDetail({ chantier, chantiers, couts, charges, mouvements, user,
 
           {showMatForm && (
             <div style={{ background: "var(--bg-f0f9ff)", borderRadius: 14, border: "2px solid var(--bd-bae6fd)", padding: 18 }}>
-              <h3 style={{ margin: "0 0 12px", fontWeight: 800, color: "var(--fg-0369a1)", fontSize: 14 }}>➕ Nouveau matériel</h3>
+              <h3 style={{ margin: "0 0 12px", fontWeight: 800, color: "var(--fg-0369a1)", fontSize: 14 }}>Nouveau matériel</h3>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 80px 1fr", gap: 10, marginBottom: 12 }}>
                 {[
                   { l: "Désignation *", k: "nom",  ph: "Pelleteuse, perceuse…" },
@@ -421,7 +421,7 @@ function ChantierDetail({ chantier, chantiers, couts, charges, mouvements, user,
                   if (!matForm.nom) return;
                   const saved = await db.addMateriel({ ...matForm, chantier_id: chantier.id, qte: parseInt(matForm.qte) || 1 });
                   if (saved) { setMateriels(p => [...p, saved]); setMatForm({ nom: "", type: "Machine", qte: 1, notes: "" }); setShowMatForm(false); }
-                }} style={{ padding: "8px 16px", background: "var(--bg-1e2330)", color: "var(--fg-ffffff)", border: "none", borderRadius: 9, cursor: "pointer", fontWeight: 700 }}>💾 Ajouter</button>
+                }} style={{ padding: "8px 16px", background: "var(--bg-1e2330)", color: "var(--fg-ffffff)", border: "none", borderRadius: 9, cursor: "pointer", fontWeight: 700 }}>Ajouter</button>
               </div>
             </div>
           )}
@@ -468,7 +468,7 @@ function ChantierDetail({ chantier, chantiers, couts, charges, mouvements, user,
 
           {showAgentForm && (
             <div style={{ background: "var(--bg-f0f9ff)", borderRadius: 14, border: "2px solid var(--bd-bae6fd)", padding: 18 }}>
-              <h3 style={{ margin: "0 0 12px", fontWeight: 800, color: "var(--fg-0369a1)", fontSize: 14 }}>➕ Nouvel agent</h3>
+              <h3 style={{ margin: "0 0 12px", fontWeight: 800, color: "var(--fg-0369a1)", fontSize: 14 }}>Nouvel agent</h3>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 10, marginBottom: 12 }}>
                 {[
                   { l: "Nom *",        k: "nom",        ph: "Prénom Nom" },
@@ -493,7 +493,7 @@ function ChantierDetail({ chantier, chantiers, couts, charges, mouvements, user,
                   if (!agentForm.nom) return;
                   const saved = await db.addAgent({ ...agentForm, chantier_id: chantier.id });
                   if (saved) { setAgents(p => [...p, saved]); setAgentForm({ nom: "", role: "Technicien", date_debut: "", date_fin: "" }); setShowAgentForm(false); }
-                }} style={{ padding: "8px 16px", background: "var(--bg-1e2330)", color: "var(--fg-ffffff)", border: "none", borderRadius: 9, cursor: "pointer", fontWeight: 700 }}>💾 Ajouter</button>
+                }} style={{ padding: "8px 16px", background: "var(--bg-1e2330)", color: "var(--fg-ffffff)", border: "none", borderRadius: 9, cursor: "pointer", fontWeight: 700 }}>Ajouter</button>
               </div>
             </div>
           )}
@@ -561,7 +561,7 @@ function ChantierDetail({ chantier, chantiers, couts, charges, mouvements, user,
 
           {showDepForm && (
             <div style={{ background: "var(--bg-f0f9ff)", borderRadius: 14, border: "2px solid var(--bd-bae6fd)", padding: 18 }}>
-              <h3 style={{ margin: "0 0 12px", fontWeight: 800, color: "var(--fg-0369a1)", fontSize: 14 }}>➕ Nouvelle dépense</h3>
+              <h3 style={{ margin: "0 0 12px", fontWeight: 800, color: "var(--fg-0369a1)", fontSize: 14 }}>Nouvelle dépense</h3>
               <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 10, marginBottom: 10 }}>
                 {[
                   { l: "Désignation *", k: "designation", ph: "Location nacelle, béton…" },
@@ -591,7 +591,7 @@ function ChantierDetail({ chantier, chantiers, couts, charges, mouvements, user,
                   if (!depForm.designation || !depForm.montant) return;
                   const saved = await db.addDepense({ ...depForm, chantier_id: chantier.id, montant: parseFloat(depForm.montant) });
                   if (saved) { setDepenses(p => [saved, ...p]); setDepForm({ designation: "", montant: "", date: new Date().toISOString().split("T")[0], type: "Fournitures", notes: "" }); setShowDepForm(false); }
-                }} style={{ padding: "8px 16px", background: "var(--bg-1e2330)", color: "var(--fg-ffffff)", border: "none", borderRadius: 9, cursor: "pointer", fontWeight: 700 }}>💾 Ajouter</button>
+                }} style={{ padding: "8px 16px", background: "var(--bg-1e2330)", color: "var(--fg-ffffff)", border: "none", borderRadius: 9, cursor: "pointer", fontWeight: 700 }}>Ajouter</button>
               </div>
             </div>
           )}
@@ -718,13 +718,13 @@ export default function Chantiers({ user, siteId, mouvements: tous = [] }) {
         {canWrite && (
           <button onClick={() => setShowForm(true)}
             style={{ background: "var(--bg-1e2330)", color: "var(--fg-ffffff)", border: "none", borderRadius: 10, padding: "10px 18px", fontWeight: 700, cursor: "pointer", fontSize: 13 }}>
-            🏗️ Nouveau chantier
+            Nouveau chantier
           </button>
         )}
       </div>
 
       {/* Stats */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 12 }}>
+      <div className="pc-compteurs" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 12 }}>
         {[
           { l: "Total",        v: stats.total,    icon: "🏗️", color: "var(--fg-1a1a1a)" },
           { l: "En cours",     v: stats.en_cours, icon: "🔨", color: "var(--fg-92400e)" },
@@ -745,11 +745,11 @@ export default function Chantiers({ user, siteId, mouvements: tous = [] }) {
         <input
           value={search}
           onChange={e => setSearch(e.target.value)}
-          placeholder="🔍  Rechercher par nom, code, client…"
+          placeholder="Rechercher par nom, code, client…"
           style={{ flex: 1, minWidth: 240, padding: "10px 16px", border: "1px solid var(--bd-e0e0d8)", borderRadius: 10, fontSize: 14, outline: "none" }}
         />
         <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
-          {[{ v: "tous", l: "Tous" }, ...Object.entries(STATUTS).map(([k, s]) => ({ v: k, l: `${s.icon} ${s.label}` }))].map(btn => (
+          {[{ v: "tous", l: "Tous" }, ...Object.entries(STATUTS).map(([k, s]) => ({ v: k, l: s.label }))].map(btn => (
             <button key={btn.v} onClick={() => setFilterStatut(btn.v)}
               style={{ padding: "8px 14px", borderRadius: 9, border: `2px solid ${filterStatut === btn.v ? "var(--bd-1e2330)" : "var(--bd-e0e0d8)"}`, background: filterStatut === btn.v ? "var(--bg-1e2330)" : "var(--bg-ffffff)", color: filterStatut === btn.v ? "var(--fg-ffffff)" : "var(--fg-555555)", fontWeight: 600, cursor: "pointer", fontSize: 12 }}>
               {btn.l}
@@ -775,7 +775,7 @@ export default function Chantiers({ user, siteId, mouvements: tous = [] }) {
           {canWrite && chantiers.length === 0 && (
             <button onClick={() => setShowForm(true)}
               style={{ background: "var(--bg-1e2330)", color: "var(--fg-ffffff)", border: "none", borderRadius: 10, padding: "11px 22px", fontWeight: 700, cursor: "pointer", fontSize: 14 }}>
-              🏗️ Créer le premier chantier
+              Créer le premier chantier
             </button>
           )}
         </div>
@@ -797,11 +797,11 @@ export default function Chantiers({ user, siteId, mouvements: tous = [] }) {
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 12 }}>
-                  {c.client      && <div style={{ fontSize: 12, color: "var(--fg-6b7280)" }}>👤 {c.client}</div>}
-                  {c.localisation && <div style={{ fontSize: 12, color: "var(--fg-6b7280)" }}>📍 {c.localisation}</div>}
+                  {c.client      && <div style={{ fontSize: 12, color: "var(--fg-6b7280)" }}>{c.client}</div>}
+                  {c.localisation && <div style={{ fontSize: 12, color: "var(--fg-6b7280)" }}>{c.localisation}</div>}
                   {(c.date_debut || c.date_fin) && (
                     <div style={{ fontSize: 12, color: "var(--fg-6b7280)" }}>
-                      📅 {c.date_debut ? new Date(c.date_debut).toLocaleDateString("fr-FR") : "?"} → {c.date_fin ? new Date(c.date_fin).toLocaleDateString("fr-FR") : "?"}
+                      {c.date_debut ? new Date(c.date_debut).toLocaleDateString("fr-FR") : "?"} → {c.date_fin ? new Date(c.date_fin).toLocaleDateString("fr-FR") : "?"}
                     </div>
                   )}
                 </div>

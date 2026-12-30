@@ -66,7 +66,7 @@ export default function ImportCatalogue({ site, siteId, catalogue, stockOverride
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
       <div role="dialog" aria-modal="true" aria-labelledby="titre-import" style={{ background: "var(--bg-ffffff)", borderRadius: 20, padding: 30, width: "min(96vw,600px)", maxHeight: "92vh", overflowY: "auto", boxSizing: "border-box" }}>
-        <h2 id="titre-import" style={{ fontSize: 17, fontWeight: 800, color: "var(--fg-1a1a1a)", margin: "0 0 16px" }}>📊 Import catalogue Excel — {site.label}</h2>
+        <h2 id="titre-import" style={{ fontSize: 17, fontWeight: 800, color: "var(--fg-1a1a1a)", margin: "0 0 16px" }}>Import catalogue Excel — {site.label}</h2>
         <p style={{ fontSize: 13, color: "var(--fg-6b7280)", margin: "0 0 14px" }}>Colonnes obligatoires : <strong>SKU, Nom, Stock</strong>. Facultatives : Fournisseur, Catégorie, Stock minimum, Emplacement, Prix HT, Unité.</p>
 
         {erreur && <div role="alert" style={boite("fee2e2", "991b1b")}>{erreur}</div>}
@@ -79,7 +79,7 @@ export default function ImportCatalogue({ site, siteId, catalogue, stockOverride
           <Liste titre="Erreurs à corriger dans le fichier" lignes={texteErreurs(apercu)} />
           <Liste titre="Codes en double" lignes={texteDoublons(apercu)} />
           {!apercu.valide && <div style={boite("fee2e2", "991b1b")}><strong>Import bloqué : rien n'a été enregistré.</strong> Corrigez le fichier puis choisissez-le à nouveau.</div>}
-          {apercu.valide && avertissements(apercu, catalogue, stockOverrides).map(t => <div key={t} style={boite("fef3c7", "92400e")}>⚠️ {t}</div>)}
+          {apercu.valide && avertissements(apercu, catalogue, stockOverrides).map(t => <div key={t} style={boite("fef3c7", "92400e")}>{t}</div>)}
         </>}
 
         <label style={{ display: "block", padding: "16px", border: `2px dashed ${site.color}`, borderRadius: 12, textAlign: "center", cursor: "pointer", color: site.color, fontWeight: 600, fontSize: 14 }}>

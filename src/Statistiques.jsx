@@ -10,7 +10,7 @@ import {
 } from "./db.js";
 
 // ── DESIGN TOKENS (alignés sur AdminDashboard.jsx) ────────────────────────────
-const CARD = { background: "#ffffff", borderRadius: 14, border: "1px solid #e0e0d8" };
+const CARD = { background: "var(--bg-ffffff)", borderRadius: 14, border: "1px solid var(--bd-e0e0d8)" };
 const SITE_META = {
   clmtp_sable:  { label: "CLMTP SABLÉ",  short: "SABLÉ",   color: "#1e40af" },
   claisse_rail: { label: "CLAISSE RAIL", short: "CLAISSE", color: "#065f46" },
@@ -42,7 +42,7 @@ const monthLabel = (isoDate) => {
     .toLocaleDateString("fr-FR", { month: "short", year: "2-digit" });
 };
 
-const TOOLTIP_STYLE = { background: "#ffffff", border: "1px solid #e0e0d8", borderRadius: 8, color: "#1a1a1a" };
+const TOOLTIP_STYLE = { background: "var(--bg-ffffff)", border: "1px solid var(--bd-e0e0d8)", borderRadius: 8, color: "var(--fg-1a1a1a)" };
 const AXIS_TICK = { fill: "#666", fontSize: 11 };
 
 // ── SUB-COMPONENTS ────────────────────────────────────────────────────────────
@@ -152,8 +152,7 @@ export default function Statistiques({ user, navigateTo }) {
 
   // ── RENDER ──────────────────────────────────────────────────────────────────
   return (
-    <div style={{ padding: 24, color: "var(--fg-1a1a1a)", minHeight: "100vh" }}>
-      <style>{`@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}@keyframes spin{to{transform:rotate(360deg)}}`}</style>
+    <div style={{ padding: 24, color: "var(--fg-1a1a1a)", minHeight: "100vh" }}>
 
       {/* HEADER */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 22, flexWrap: "wrap", gap: 12 }}>
@@ -164,12 +163,12 @@ export default function Statistiques({ user, navigateTo }) {
               ← Administration
             </button>
           )}
-          <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900 }}>📊 Statistiques</h1>
+          <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900 }}>Statistiques</h1>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button onClick={exportExcel} disabled={loading}
             style={{ padding: "10px 18px", borderRadius: 10, border: "1px solid var(--bd-bbf7d0)", background: "var(--bg-f0fdf4)", color: "var(--fg-065f46)", fontWeight: 700, cursor: loading ? "not-allowed" : "pointer", fontSize: 13 }}>
-            ⬇️ Export Excel
+            Export Excel
           </button>
           <button onClick={fetchAll} disabled={loading}
             style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid var(--bd-e0e0d8)", background: loading ? "var(--bg-e0e0d8)" : "var(--bg-1e2330)", color: loading ? "var(--fg-475569)" : "var(--fg-ffffff)", fontWeight: 700, cursor: loading ? "not-allowed" : "pointer", fontSize: 13, display: "flex", alignItems: "center", gap: 8 }}>
@@ -177,6 +176,14 @@ export default function Statistiques({ user, navigateTo }) {
             {loading ? "Chargement…" : "Actualiser"}
           </button>
         </div>
+      </div>
+
+      {/* KPI CARDS */}
+      <div className="pc-compteurs" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 14, marginBottom: 22 }}>
+        <KPICard loading={loading} icon="📤" label="Sorties du mois"    value={fmt(kpi?.sorties_mois)}               color={ACCENT.blue} />
+        <KPICard loading={loading} icon="💶" label="Valeur consommée (mois)" value={fmtEur(kpi?.cout_mois)}          color={ACCENT.green} />
+        <KPICard loading={loading} icon="🔧" label="OR créés ce mois"   value={fmt(kpi?.nb_or_mois)}                 color={ACCENT.purple} />
+        <KPICard loading={loading} icon="🥇" label="Réf. la plus demandée" value={truncate(kpi?.ref_top_name, 18)} sub={kpi?.ref_top_qte ? `${fmt(kpi.ref_top_qte)} sortis ce mois` : "—"} color={ACCENT.amber} />
       </div>
 
       {/* GLOBAL FILTERS */}
@@ -187,7 +194,7 @@ export default function Statistiques({ user, navigateTo }) {
             {PERIODS.map(p => (
               <button key={p.key} onClick={() => setPeriodKey(p.key)}
                 style={{ padding: "6px 12px", borderRadius: 7, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700,
-                  background: periodKey === p.key ? "#1e2330" : "transparent", color: periodKey === p.key ? "#fff" : "#666" }}>
+                  background: periodKey === p.key ? "var(--bg-1e2330)" : "transparent", color: periodKey === p.key ? "#fff" : "#666" }}>
                 {p.label}
               </button>
             ))}
@@ -202,17 +209,9 @@ export default function Statistiques({ user, navigateTo }) {
         </div>
       </div>
 
-      {/* KPI CARDS */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 14, marginBottom: 22 }}>
-        <KPICard loading={loading} icon="📤" label="Sorties du mois"    value={fmt(kpi?.sorties_mois)}               color={ACCENT.blue} />
-        <KPICard loading={loading} icon="💶" label="Valeur consommée (mois)" value={fmtEur(kpi?.cout_mois)}          color={ACCENT.green} />
-        <KPICard loading={loading} icon="🔧" label="OR créés ce mois"   value={fmt(kpi?.nb_or_mois)}                 color={ACCENT.purple} />
-        <KPICard loading={loading} icon="🥇" label="Réf. la plus demandée" value={truncate(kpi?.ref_top_name, 18)} sub={kpi?.ref_top_qte ? `${fmt(kpi.ref_top_qte)} sortis ce mois` : "—"} color={ACCENT.amber} />
-      </div>
-
       {/* #1 TOP 20 PRODUITS */}
       <div style={{ marginBottom: 18 }}>
-        <Panel title="🏆 TOP 20 produits les plus sortis" subtitle={`Quantités sorties · ${period.label.toLowerCase()} · ${site.label.toLowerCase()}`}
+        <Panel title="TOP 20 produits les plus sortis" subtitle={`Quantités sorties · ${period.label.toLowerCase()} · ${site.label.toLowerCase()}`}
           loading={loading} error={errors.topProduits} empty={!loading && data.topProduits.length === 0} h={560}>
           <ResponsiveContainer width="100%" height={Math.max(320, data.topProduits.length * 26)}>
             <BarChart data={data.topProduits} layout="vertical" margin={{ top: 4, right: 24, left: 8, bottom: 0 }}>
@@ -229,14 +228,14 @@ export default function Statistiques({ user, navigateTo }) {
       {/* #2 CONSOMMATEURS + #5 RÉPARTITION SITE */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 18, marginBottom: 18 }}>
         <Panel
-          title="👷 TOP consommateurs"
+          title="TOP consommateurs"
           subtitle={`Par ${dimLabel} · quantité sortie · sorties liées à un OR uniquement`}
           loading={loading} error={errors.conso} empty={!loading && data.conso.length === 0} h={400}>
           <div style={{ display: "flex", gap: 4, marginBottom: 12, background: "var(--bg-f5f5f0)", padding: 4, borderRadius: 9, width: "fit-content" }}>
-            {[["machine", "🚜 Véhicule / engin"], ["technicien", "🧑‍🔧 Technicien"]].map(([k, lbl]) => (
+            {[["machine", "Véhicule / engin"], ["technicien", "Technicien"]].map(([k, lbl]) => (
               <button key={k} onClick={() => setConsoDim(k)}
                 style={{ padding: "6px 12px", borderRadius: 6, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700,
-                  background: consoDim === k ? "#1e2330" : "transparent", color: consoDim === k ? "#fff" : "#666" }}>
+                  background: consoDim === k ? "var(--bg-1e2330)" : "transparent", color: consoDim === k ? "#fff" : "#666" }}>
                 {lbl}
               </button>
             ))}
@@ -252,7 +251,7 @@ export default function Statistiques({ user, navigateTo }) {
           </ResponsiveContainer>
         </Panel>
 
-        <Panel title="🏭 Répartition par site" subtitle={`Quantité de sorties · ${period.label.toLowerCase()}`}
+        <Panel title="Répartition par site" subtitle={`Quantité de sorties · ${period.label.toLowerCase()}`}
           loading={loading} error={errors.parSite} empty={!loading && parSiteChart.length === 0} h={400}>
           <ResponsiveContainer width="100%" height={320}>
             <PieChart>
@@ -269,7 +268,7 @@ export default function Statistiques({ user, navigateTo }) {
 
       {/* #3 OR PAR TECHNICIEN + ÉVOLUTION MENSUELLE */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 18, marginBottom: 18 }}>
-        <Panel title="📝 TOP créateurs d'OR" subtitle="Par technicien (proxy — pas de créateur en base) · nombre d'OR"
+        <Panel title="TOP créateurs d'OR" subtitle="Par technicien (proxy — pas de créateur en base) · nombre d'OR"
           loading={loading} error={errors.orTech} empty={!loading && data.orTech.length === 0} h={400}>
           <ResponsiveContainer width="100%" height={Math.max(240, data.orTech.length * 24)}>
             <BarChart data={data.orTech} layout="vertical" margin={{ top: 4, right: 24, left: 8, bottom: 0 }}>
@@ -281,7 +280,7 @@ export default function Statistiques({ user, navigateTo }) {
           </ResponsiveContainer>
         </Panel>
 
-        <Panel title="📅 Évolution mensuelle des OR" subtitle="12 derniers mois"
+        <Panel title="Évolution mensuelle des OR" subtitle="12 derniers mois"
           loading={loading} error={errors.orMensuel} empty={!loading && data.orMensuel.length === 0} h={400}>
           <ResponsiveContainer width="100%" height={320}>
             <LineChart data={data.orMensuel} margin={{ top: 8, right: 16, left: -20, bottom: 0 }}>
@@ -295,7 +294,7 @@ export default function Statistiques({ user, navigateTo }) {
       </div>
 
       {/* #4 VOLUME SORTIES PAR MOIS */}
-      <Panel title="📉 Volume de sorties par mois" subtitle="12 derniers mois · quantité et valeur consommée (coût FIFO)"
+      <Panel title="Volume de sorties par mois" subtitle="12 derniers mois · quantité et valeur consommée (coût FIFO)"
         loading={loading} error={errors.sortiesMensuel} empty={!loading && data.sortiesMensuel.length === 0} h={380}>
         <ResponsiveContainer width="100%" height={320}>
           <LineChart data={data.sortiesMensuel} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
@@ -310,6 +309,7 @@ export default function Statistiques({ user, navigateTo }) {
           </LineChart>
         </ResponsiveContainer>
       </Panel>
+      <style>{`@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 }

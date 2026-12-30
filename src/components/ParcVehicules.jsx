@@ -11,7 +11,7 @@ const AFFECTATIONS = ["CLMTP", "CLAISSE RAIL", "STMF", ""];
 const FORM_EMPTY     = { num:"", name:"", modele:"", marque:"", immat:"", affectation:"CLMTP", chauffeur:"", annee:"", serie:"", categorie_id:"" };
 const CAT_FORM_EMPTY = { nom:"", icone:"🔧", mots_cles:"" };
 
-const CAT_TOUS = { id:"tous", label:"📋 Tous" };
+const CAT_TOUS = { id:"tous", label:"Tous" };
 
 const buildCategories = (dbCats) => [
   CAT_TOUS,
@@ -154,8 +154,8 @@ export default function ParcVehicules({ parc, setParc, user }) {
       {/* En-tête */}
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:10}}>
         <div>
-          <h1 style={{fontSize:22,fontWeight:900,color:"var(--fg-1e2330)",margin:0}}>🚜 Parc véhicules & engins</h1>
-          <p style={{color:"var(--fg-6b7280)",fontSize:13,margin:"4px 0 0"}}>{parc.length} engin{parc.length>1?"s":""} · données Supabase</p>
+          <h1 style={{fontSize:22,fontWeight:900,color:"var(--fg-1e2330)",margin:0}}>Parc véhicules & engins</h1>
+          <p style={{color:"var(--fg-6b7280)",fontSize:13,margin:"4px 0 0"}}>{parc.length} engin{parc.length>1?"s":""}</p>
         </div>
         {canEdit && (
           <button onClick={openAdd}
@@ -221,7 +221,7 @@ export default function ParcVehicules({ parc, setParc, user }) {
                   fontSize:12, fontWeight:600, color:"var(--fg-555555)",
                   cursor:"pointer", textAlign:"left",
                 }}>
-                ⚙️ Gérer les catégories
+                Gérer les catégories
               </button>
             </div>
           )}
@@ -251,7 +251,7 @@ export default function ParcVehicules({ parc, setParc, user }) {
           {/* Recherche + compteur */}
           <div style={{display:"flex",gap:10,alignItems:"center"}}>
             <input value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="🔍  Rechercher numéro, désignation, marque, immat, chauffeur…"
+              placeholder="Rechercher numéro, désignation, marque, immat, chauffeur…"
               style={{flex:1,padding:"9px 14px",border:"1px solid var(--bd-e5e7eb)",borderRadius:10,
                       fontSize:13,outline:"none",boxSizing:"border-box"}}/>
             <span style={{fontSize:13,color:"var(--fg-6b7280)",whiteSpace:"nowrap",flexShrink:0}}>
@@ -349,7 +349,7 @@ export default function ParcVehicules({ parc, setParc, user }) {
                        maxHeight:"90vh",overflowY:"auto",boxShadow:"0 20px 60px rgba(0,0,0,0.2)"}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
               <h2 style={{fontSize:17,fontWeight:800,color:"var(--fg-1e2330)",margin:0}}>
-                {editItem ? "✏️ Modifier l'engin" : "➕ Nouvel engin"}
+                {editItem ? "Modifier l'engin" : "Nouvel engin"}
               </h2>
               <button onClick={() => { setRefus(""); setShowForm(false); }}
                 style={{background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:15}}>✕</button>
@@ -422,7 +422,7 @@ export default function ParcVehicules({ parc, setParc, user }) {
                           color:form.name.trim()?"var(--fg-ffffff)":"var(--fg-8a9ab8)",
                           border:"none",borderRadius:10,fontWeight:700,
                           cursor:form.name.trim()?"pointer":"not-allowed",fontSize:14}}>
-                  {saving ? "⏳…" : editItem ? "💾 Modifier" : "➕ Ajouter"}
+                  {saving ? "⏳…" : editItem ? "Modifier" : "Ajouter"}
                 </button>
               </div>
             </div>
@@ -438,7 +438,7 @@ export default function ParcVehicules({ parc, setParc, user }) {
                        maxHeight:"90vh",overflowY:"auto",boxShadow:"0 20px 60px rgba(0,0,0,0.2)"}}>
 
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
-              <h2 style={{fontSize:17,fontWeight:800,color:"var(--fg-1e2330)",margin:0}}>⚙️ Gérer les catégories</h2>
+              <h2 style={{fontSize:17,fontWeight:800,color:"var(--fg-1e2330)",margin:0}}>Gérer les catégories</h2>
               <button onClick={closeCatModal}
                 style={{background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:15}}>✕</button>
             </div>
@@ -480,7 +480,7 @@ export default function ParcVehicules({ parc, setParc, user }) {
             <div style={{background:"var(--bg-f9fafb)",borderRadius:14,padding:20,border:"1px solid var(--bd-e5e7eb)"}}>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
                 <h3 style={{fontSize:14,fontWeight:700,color:"var(--fg-1e2330)",margin:0}}>
-                  {catEditItem ? `✏️ Modifier "${catEditItem.nom}"` : "➕ Ajouter une catégorie"}
+                  {catEditItem ? `Modifier "${catEditItem.nom}"` : "Ajouter une catégorie"}
                 </h3>
                 {!catEditItem && dbCats.length > 0 && (
                   <button onClick={openCatAdd}
@@ -531,7 +531,7 @@ export default function ParcVehicules({ parc, setParc, user }) {
                           color:catForm.nom.trim()?"var(--fg-ffffff)":"var(--fg-8a9ab8)",
                           border:"none",borderRadius:10,fontWeight:700,
                           cursor:catForm.nom.trim()?"pointer":"not-allowed",fontSize:13}}>
-                  {catSaving ? "⏳…" : catEditItem ? "💾 Mettre à jour" : "➕ Ajouter"}
+                  {catSaving ? "⏳…" : catEditItem ? "Mettre à jour" : "Ajouter"}
                 </button>
               </div>
             </div>

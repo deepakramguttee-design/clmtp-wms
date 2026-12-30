@@ -58,8 +58,8 @@ function KPICard({ icon, label, value, color, loading }) {
   if (loading) return <Skeleton h={110} />;
   return (
     <div style={{
-      background: "#ffffff", borderRadius: 14, padding: "18px 20px",
-      border: "1px solid #e0e0d8",
+      background: "var(--bg-ffffff)", borderRadius: 14, padding: "18px 20px",
+      border: "1px solid var(--bd-e0e0d8)",
     }}>
       <div style={{ fontSize: 24, marginBottom: 8 }}>{icon}</div>
       <div style={{ fontSize: 26, fontWeight: 900, color, letterSpacing: -1 }}>{value}</div>
@@ -73,8 +73,8 @@ function SiteCard({ siteKey, products, faibles, valeur, loading, error }) {
   if (loading) return <Skeleton h={150} />;
   if (error) return (
     <div style={{
-      background: "#ffffff", borderRadius: 14, padding: 20,
-      border: "1px solid #e0e0d8", flex: 1, minWidth: 220,
+      background: "var(--bg-ffffff)", borderRadius: 14, padding: 20,
+      border: "1px solid var(--bd-e0e0d8)", flex: 1, minWidth: 220,
     }}>
       <ErrorMsg msg={error} />
     </div>
@@ -86,7 +86,7 @@ function SiteCard({ siteKey, products, faibles, valeur, loading, error }) {
   const pct      = total > 0 ? Math.round((enStock / total) * 100) : 0;
   return (
     <div style={{
-      background: "#ffffff", borderRadius: 14, padding: "18px 20px",
+      background: "var(--bg-ffffff)", borderRadius: 14, padding: "18px 20px",
       border: `1px solid ${meta.color}55`, flex: 1, minWidth: 220,
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
@@ -99,7 +99,7 @@ function SiteCard({ siteKey, products, faibles, valeur, loading, error }) {
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
         {[
-          { v: fmt(total),     l: "Références",  c: "#1a1a1a" },
+          { v: fmt(total),     l: "Références",  c: "var(--fg-1a1a1a)" },
           { v: valeur ? fmtEur(valeur.total) : "—", l: note ? `Valeur stock, ${note}` : "Valeur stock", c: "#10b981" },
           { v: fmt(ruptures),  l: "Ruptures",     c: "#ef4444" },
           { v: fmt(faibles),   l: "Stock faible", c: "#f59e0b" },
@@ -301,12 +301,8 @@ export default function AdminDashboard({ user, navigateTo }) {
   return (
     <div style={{
       background: "transparent", minHeight: "100vh", padding: 24,
-      color: "#1a1a1a", fontFamily: "inherit",
+      color: "var(--fg-1a1a1a)", fontFamily: "inherit",
     }}>
-      <style>{`
-        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
-        @keyframes spin   { to{transform:rotate(360deg)} }
-      `}</style>
 
       {/* ── HEADER ─────────────────────────────────────────────────────────── */}
       <div style={{
@@ -318,8 +314,8 @@ export default function AdminDashboard({ user, navigateTo }) {
             <button
               onClick={() => navigateTo("dashboard")}
               style={{
-                background: "#ffffff", border: "1px solid #e0e0d8", borderRadius: 8,
-                color: "#1a1a1a", cursor: "pointer", fontSize: 13, fontWeight: 600,
+                background: "var(--bg-ffffff)", border: "1px solid var(--bd-e0e0d8)", borderRadius: 8,
+                color: "var(--fg-1a1a1a)", cursor: "pointer", fontSize: 13, fontWeight: 600,
                 padding: "6px 12px", display: "flex", alignItems: "center", gap: 6,
               }}
             >
@@ -327,7 +323,7 @@ export default function AdminDashboard({ user, navigateTo }) {
             </button>
           )}
           <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900, color: "var(--fg-1a1a1a)" }}>
-            ⚙️ Administration
+            Administration
           </h1>
           <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--fg-777777)" }}>
             {lastRefresh
@@ -345,14 +341,14 @@ export default function AdminDashboard({ user, navigateTo }) {
                 cursor: "pointer", fontSize: 14, display: "flex", alignItems: "center", gap: 8,
               }}
             >
-              📊 Statistiques
+              Statistiques
             </button>
           )}
           <button
             onClick={fetchAll}
             disabled={loading}
             style={{
-              padding: "10px 22px", borderRadius: 10, border: "1px solid #e0e0d8",
+              padding: "10px 22px", borderRadius: 10, border: "1px solid var(--bd-e0e0d8)",
               background: loading ? "#e0e0d8" : "#1e2330",
               color: loading ? "#475569" : "#fff",
               fontWeight: 700, cursor: loading ? "not-allowed" : "pointer", fontSize: 14,
@@ -369,7 +365,7 @@ export default function AdminDashboard({ user, navigateTo }) {
       </div>
 
       {/* ── KPI CARDS ──────────────────────────────────────────────────────── */}
-      <div style={{
+      <div className="pc-compteurs" style={{
         display: "grid",
         gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))",
         gap: 14, marginBottom: 24,
@@ -396,11 +392,11 @@ export default function AdminDashboard({ user, navigateTo }) {
       }}>
         {/* BarChart mouvements 7j */}
         <div style={{
-          background: "#ffffff", borderRadius: 14, padding: "20px 20px 10px",
-          border: "1px solid #e0e0d8",
+          background: "var(--bg-ffffff)", borderRadius: 14, padding: "20px 20px 10px",
+          border: "1px solid var(--bd-e0e0d8)",
         }}>
           <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 800, color: "var(--fg-1a1a1a)" }}>
-            📈 Mouvements — 7 derniers jours
+            Mouvements — 7 derniers jours
           </h3>
           {errors.mouvements
             ? <ErrorMsg msg={errors.mouvements} />
@@ -421,15 +417,15 @@ export default function AdminDashboard({ user, navigateTo }) {
                   />
                   <Tooltip
                     contentStyle={{
-                      background: "#ffffff", border: "1px solid #e0e0d8",
-                      borderRadius: 8, color: "#1a1a1a",
+                      background: "var(--bg-ffffff)", border: "1px solid var(--bd-e0e0d8)",
+                      borderRadius: 8, color: "var(--fg-1a1a1a)",
                     }}
                     labelStyle={{ color: "#666", marginBottom: 4 }}
                     cursor={{ fill: "#ffffff08" }}
                   />
                   <Legend wrapperStyle={{ color: "#666", fontSize: 12 }} />
-                  <Bar dataKey="entrees" name="Entrées" fill="#10b981" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="sorties" name="Sorties" fill="#ef4444" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="entrees" name="Entrées" fill="var(--mag-entree)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="sorties" name="Sorties" fill="var(--mag-sortie)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )
@@ -438,18 +434,18 @@ export default function AdminDashboard({ user, navigateTo }) {
 
         {/* Alertes stock bas */}
         <div style={{
-          background: "#ffffff", borderRadius: 14, padding: 20,
-          border: "1px solid #e0e0d8", display: "flex", flexDirection: "column",
+          background: "var(--bg-ffffff)", borderRadius: 14, padding: 20,
+          border: "1px solid var(--bd-e0e0d8)", display: "flex", flexDirection: "column",
         }}>
           <h3 style={{ margin: "0 0 14px", fontSize: 15, fontWeight: 800, color: "var(--fg-1a1a1a)" }}>
-            ⚠️ Alertes stock bas{alertes.length < aCommander.length && ` (${alertes.length} sur ${aCommander.length})`}
+            Alertes stock bas{alertes.length < aCommander.length && ` (${alertes.length} sur ${aCommander.length})`}
           </h3>
           {loading
             ? <Skeleton h={220} />
             : alertes.length === 0
             ? (
               <div style={{ color: "var(--fg-10b981)", fontSize: 13, textAlign: "center", padding: 28 }}>
-                ✅ Aucune alerte
+                Aucune alerte
               </div>
             )
             : (
@@ -494,14 +490,14 @@ export default function AdminDashboard({ user, navigateTo }) {
       }}>
         {/* Prêts actifs */}
         <div style={{
-          background: "#ffffff", borderRadius: 14, padding: 20,
-          border: "1px solid #e0e0d8",
+          background: "var(--bg-ffffff)", borderRadius: 14, padding: 20,
+          border: "1px solid var(--bd-e0e0d8)",
         }}>
           <h3 style={{
-            margin: "0 0 14px", fontSize: 15, fontWeight: 800, color: "#1a1a1a",
+            margin: "0 0 14px", fontSize: 15, fontWeight: 800, color: "var(--fg-1a1a1a)",
             display: "flex", alignItems: "center", gap: 10,
           }}>
-            🤝 Prêts en cours
+            Prêts en cours
             {!loading && (
               <span style={{
                 background: "#f59e0b22", color: "#f59e0b",
@@ -526,7 +522,7 @@ export default function AdminDashboard({ user, navigateTo }) {
                         <th key={h} style={{
                           padding: "6px 8px", textAlign: "left",
                           color: "#777", fontWeight: 600,
-                          borderBottom: "1px solid #e0e0d8",
+                          borderBottom: "1px solid var(--bd-e0e0d8)",
                         }}>{h}</th>
                       ))}
                     </tr>
@@ -577,11 +573,11 @@ export default function AdminDashboard({ user, navigateTo }) {
 
         {/* Activité utilisateurs */}
         <div style={{
-          background: "#ffffff", borderRadius: 14, padding: 20,
-          border: "1px solid #e0e0d8",
+          background: "var(--bg-ffffff)", borderRadius: 14, padding: 20,
+          border: "1px solid var(--bd-e0e0d8)",
         }}>
           <h3 style={{ margin: "0 0 14px", fontSize: 15, fontWeight: 800, color: "var(--fg-1a1a1a)" }}>
-            👥 Activité utilisateurs
+            Activité utilisateurs
           </h3>
           {errors.utilisateurs
             ? <ErrorMsg msg={errors.utilisateurs} />
@@ -600,7 +596,7 @@ export default function AdminDashboard({ user, navigateTo }) {
                     return (
                       <div key={u.id} style={{
                         display: "flex", alignItems: "center", gap: 10,
-                        padding: "8px 0", borderBottom: "1px solid #e0e0d8",
+                        padding: "8px 0", borderBottom: "1px solid var(--bd-e0e0d8)",
                       }}>
                         <div style={{
                           width: 34, height: 34, borderRadius: "50%",
@@ -652,8 +648,8 @@ export default function AdminDashboard({ user, navigateTo }) {
                           />
                           <Tooltip
                             contentStyle={{
-                              background: "#ffffff", border: "1px solid #e0e0d8",
-                              borderRadius: 8, color: "#1a1a1a",
+                              background: "var(--bg-ffffff)", border: "1px solid var(--bd-e0e0d8)",
+                              borderRadius: 8, color: "var(--fg-1a1a1a)",
                             }}
                             cursor={{ fill: "#ffffff08" }}
                           />
@@ -672,6 +668,10 @@ export default function AdminDashboard({ user, navigateTo }) {
           }
         </div>
       </div>
+      <style>{`
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+        @keyframes spin   { to{transform:rotate(360deg)} }
+      `}</style>
     </div>
   );
 }

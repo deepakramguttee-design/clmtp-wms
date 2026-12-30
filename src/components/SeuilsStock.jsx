@@ -119,7 +119,7 @@ export default function SeuilsStock({ products, stockOverrides, equivalences, se
         <p style={{color:"var(--fg-6b7280)",fontSize:13,margin:"4px 0 0"}}>{products.length} références · Cliquez sur un seuil pour le modifier en ligne. Tapez -1 pour un article acheté une seule fois : il n'aura plus d'alerte, même à zéro.</p>
       </div>
 
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))",gap:12}}>
+      <div className="pc-compteurs" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))",gap:12}}>
         {[
           {label:"OK",               value:stats.ok,        icon:"✅", color:"var(--fg-059669)"},
           {label:"Achat unique",     value:stats.unique,    icon:"1️⃣", color:"var(--fg-555555)"},
@@ -137,15 +137,15 @@ export default function SeuilsStock({ products, stockOverrides, equivalences, se
 
       <div style={{background:"var(--bg-ffffff)",borderRadius:14,padding:"12px 16px",border:"1px solid var(--bd-e0e0d8)",display:"flex",gap:10,flexWrap:"wrap",alignItems:"center"}}>
         <input value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}}
-          placeholder="🔍 Référence ou désignation…"
+          placeholder="Référence ou désignation…"
           style={{padding:"8px 12px",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,fontSize:13,outline:"none",minWidth:220}}/>
         <select value={filterStatut} onChange={e=>{setFilterStatut(e.target.value);setPage(1)}}
           style={{padding:"8px 12px",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,fontSize:13,outline:"none",background:"var(--bg-ffffff)"}}>
           <option value="tous">Tous les statuts</option>
-          <option value="ok">✅ OK</option>
+          <option value="ok">OK</option>
           <option value="unique">Achat unique (-1)</option>
-          <option value="critique">⚠️ Critique</option>
-          <option value="rupture">🔴 Rupture</option>
+          <option value="critique">Critique</option>
+          <option value="rupture">Rupture</option>
         </select>
         <select value={filterEquiv} onChange={e=>{setFilterEquiv(e.target.value);setPage(1)}}
           style={{padding:"8px 12px",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,fontSize:13,outline:"none",background:"var(--bg-ffffff)"}}>
@@ -156,7 +156,7 @@ export default function SeuilsStock({ products, stockOverrides, equivalences, se
         {(search || filterStatut !== "tous" || filterEquiv !== "tous") && (
           <button onClick={()=>{setSearch("");setFilterStatut("tous");setFilterEquiv("tous");setPage(1)}}
             style={{padding:"8px 12px",background:"var(--bg-fee2e2)",color:"var(--fg-dc2626)",border:"none",borderRadius:9,cursor:"pointer",fontSize:12,fontWeight:600}}>
-            ✕ Effacer
+            Effacer
           </button>
         )}
         <span style={{color:"var(--fg-6b7280)",fontSize:12,marginLeft:"auto"}}>{filtered.length} résultats</span>
@@ -164,7 +164,7 @@ export default function SeuilsStock({ products, stockOverrides, equivalences, se
 
       {erreur && (
         <div role="alert" style={{display:"flex",alignItems:"center",gap:10,background:"var(--bg-fee2e2)",color:"var(--fg-991b1b)",border:"1px solid var(--bd-fca5a5)",borderRadius:10,padding:"10px 14px",fontSize:13,fontWeight:600}}>
-          <span style={{flex:1}}>⚠️ {erreur}</span>
+          <span style={{flex:1}}>{erreur}</span>
           <button onClick={()=>setErreur("")} style={{padding:"5px 10px",background:"var(--bg-ffffff)",color:"var(--fg-991b1b)",border:"1px solid var(--bd-fca5a5)",borderRadius:7,fontWeight:700,cursor:"pointer",fontSize:12}}>Fermer</button>
         </div>
       )}
@@ -223,7 +223,7 @@ export default function SeuilsStock({ products, stockOverrides, equivalences, se
                       </td>
                       <td style={{padding:"9px 12px"}}>
                         {p._hasEquiv
-                          ? <span style={{background:"var(--bg-dbeafe)",color:"var(--fg-1e40af)",padding:"2px 8px",borderRadius:20,fontSize:10,fontWeight:700}}>↔️ Équivalence</span>
+                          ? <span style={{background:"var(--bg-dbeafe)",color:"var(--fg-1e40af)",padding:"2px 8px",borderRadius:20,fontSize:10,fontWeight:700}}>Équivalence</span>
                           : <span style={{color:"var(--fg-d1d5db)",fontSize:11}}>—</span>
                         }
                       </td>

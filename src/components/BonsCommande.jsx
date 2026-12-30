@@ -65,7 +65,7 @@ function SendModal({ ddvFourns, bcNumero, lignes, onClose, onSent }) {
     <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.45)",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
       <div style={{background:"var(--bg-ffffff)",borderRadius:16,padding:28,width:"100%",maxWidth:540,boxShadow:"0 20px 60px rgba(0,0,0,0.2)"}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
-          <h2 style={{margin:0,fontSize:17,fontWeight:800}}>📧 Envoyer aux fournisseurs</h2>
+          <h2 style={{margin:0,fontSize:17,fontWeight:800}}>Envoyer aux fournisseurs</h2>
           <button onClick={onClose} style={{background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,padding:"5px 11px",cursor:"pointer",fontSize:14}}>✕</button>
         </div>
         <div style={{display:"flex",flexDirection:"column",gap:8,marginBottom:18,maxHeight:320,overflowY:"auto"}}>
@@ -78,10 +78,10 @@ function SendModal({ ddvFourns, bcNumero, lignes, onClose, onSent }) {
                   <div style={{color:"var(--fg-6b7280)",fontSize:11}}>{f.email || <em>Pas d'email renseigné</em>}</div>
                 </div>
                 {sent
-                  ? <span style={{color:"var(--fg-059669)",fontWeight:700,fontSize:12,whiteSpace:"nowrap"}}>✓ Envoyé</span>
+                  ? <span style={{color:"var(--fg-059669)",fontWeight:700,fontSize:12,whiteSpace:"nowrap"}}>Envoyé</span>
                   : <button onClick={()=>send(f)} disabled={!f.email}
                       style={{padding:"6px 14px",background:f.email?"var(--bg-dbeafe)":"var(--bg-f3f4f6)",color:f.email?"var(--fg-1e40af)":"var(--fg-9ca3af)",border:"none",borderRadius:8,cursor:f.email?"pointer":"not-allowed",fontSize:12,fontWeight:700,whiteSpace:"nowrap"}}>
-                      📧 Envoyer
+                      Envoyer
                     </button>
                 }
               </div>
@@ -91,7 +91,7 @@ function SendModal({ ddvFourns, bcNumero, lignes, onClose, onSent }) {
         <div style={{display:"flex",justifyContent:"space-between",borderTop:"1px solid var(--bd-f3f4f6)",paddingTop:14,gap:10}}>
           <button onClick={onClose} style={{padding:"9px 18px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:9,cursor:"pointer",fontSize:13,fontWeight:600}}>Fermer</button>
           <button onClick={sendAll} style={{padding:"9px 20px",background:"var(--bg-1e2330)",color:"var(--fg-ffffff)",border:"none",borderRadius:9,cursor:"pointer",fontSize:13,fontWeight:700}}>
-            📬 Tout envoyer
+            Tout envoyer
           </button>
         </div>
       </div>
@@ -132,7 +132,7 @@ function DDVSuivi({ ddvFourns, setDdvFourns }) {
   return (
     <div style={{background:"var(--bg-ffffff)",borderRadius:14,border:"1px solid var(--bd-e0e0d8)",overflow:"hidden"}}>
       <div style={{padding:"12px 18px",borderBottom:"1px solid var(--bd-f3f4f6)",fontWeight:700,fontSize:14,color:"var(--fg-1a1a1a)"}}>
-        📊 Suivi des fournisseurs ({ddvFourns.length})
+        Suivi des fournisseurs ({ddvFourns.length})
       </div>
       <div style={{overflowX:"auto"}}>
         <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
@@ -167,10 +167,10 @@ function DDVSuivi({ ddvFourns, setDdvFourns }) {
                   <td style={{padding:"9px 12px"}}>
                     <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
                       {f.statut!=="commande" && (
-                        <button onClick={()=>openDevis(f)} style={{padding:"4px 9px",background:"var(--bg-fef3c7)",color:"var(--fg-d97706)",border:"none",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:700,whiteSpace:"nowrap"}}>📩 Devis reçu</button>
+                        <button onClick={()=>openDevis(f)} style={{padding:"4px 9px",background:"var(--bg-fef3c7)",color:"var(--fg-d97706)",border:"none",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:700,whiteSpace:"nowrap"}}>Devis reçu</button>
                       )}
                       {f.statut==="devis_recu" && (
-                        <button onClick={()=>markCommande(f)} style={{padding:"4px 9px",background:"var(--bg-d1fae5)",color:"var(--fg-065f46)",border:"none",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:700,whiteSpace:"nowrap"}}>✅ Commander</button>
+                        <button onClick={()=>markCommande(f)} style={{padding:"4px 9px",background:"var(--bg-d1fae5)",color:"var(--fg-065f46)",border:"none",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:700,whiteSpace:"nowrap"}}>Commander</button>
                       )}
                       <button onClick={()=>remove(f)} style={{padding:"4px 8px",background:"var(--bg-fee2e2)",border:"none",borderRadius:6,cursor:"pointer",fontSize:11,color:"var(--fg-dc2626)",fontWeight:700}}>✕</button>
                     </div>
@@ -185,7 +185,7 @@ function DDVSuivi({ ddvFourns, setDdvFourns }) {
       {devisModal && (
         <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.4)",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
           <div style={{background:"var(--bg-ffffff)",borderRadius:16,padding:24,width:"100%",maxWidth:400,boxShadow:"0 20px 60px rgba(0,0,0,0.2)"}}>
-            <h3 style={{margin:"0 0 16px",fontSize:15,fontWeight:800}}>📩 Devis reçu — {devisModal.fournisseur_nom}</h3>
+            <h3 style={{margin:"0 0 16px",fontSize:15,fontWeight:800}}>Devis reçu — {devisModal.fournisseur_nom}</h3>
             <div style={{display:"flex",flexDirection:"column",gap:12}}>
               <div>
                 <label style={{fontSize:12,fontWeight:700,color:"var(--fg-555555)",display:"block",marginBottom:4}}>Prix total reçu (€)</label>
@@ -201,7 +201,7 @@ function DDVSuivi({ ddvFourns, setDdvFourns }) {
             </div>
             <div style={{display:"flex",gap:10,justifyContent:"flex-end",marginTop:16}}>
               <button onClick={()=>setDevisModal(null)} style={{padding:"8px 16px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:9,cursor:"pointer",fontSize:13,fontWeight:600}}>Annuler</button>
-              <button onClick={saveDevis} style={{padding:"8px 18px",background:"var(--bg-d97706)",color:"var(--fg-ffffff)",border:"none",borderRadius:9,cursor:"pointer",fontSize:13,fontWeight:700}}>💾 Enregistrer</button>
+              <button onClick={saveDevis} style={{padding:"8px 18px",background:"var(--bg-d97706)",color:"var(--fg-ffffff)",border:"none",borderRadius:9,cursor:"pointer",fontSize:13,fontWeight:700}}>Enregistrer</button>
             </div>
           </div>
         </div>
@@ -498,16 +498,16 @@ function FormBC({ bc, siteId, user, products, fournisseurs, onSaved, onCancel })
         </div>
         <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
           <button onClick={saveDraft} disabled={saving} style={{background:"#fff",color:"#1e2330",border:"2px solid #1e2330",borderRadius:10,padding:"10px 18px",fontWeight:700,cursor:saving?"not-allowed":"pointer",fontSize:13,opacity:saving?.7:1}}>
-            {saving?"⏳ Sauvegarde…":"💾 Enregistrer brouillon"}
+            {saving?"Sauvegarde…":"Enregistrer brouillon"}
           </button>
           {!isNew && (
             <button onClick={openSendModal} disabled={saving||!selectedFourn.length}
               style={{background:"var(--bg-dbeafe)",color:"var(--fg-1e40af)",border:"none",borderRadius:10,padding:"11px 18px",fontWeight:700,cursor:saving||!selectedFourn.length?"not-allowed":"pointer",fontSize:13,opacity:saving?.7:1}}>
-              📧 Envoyer aux fournisseurs
+              Envoyer aux fournisseurs
             </button>
           )}
           <button onClick={generatePDF} disabled={saving} style={{background:"var(--bg-1e2330)",color:"var(--fg-ffffff)",border:"none",borderRadius:10,padding:"11px 20px",fontWeight:700,cursor:saving?"not-allowed":"pointer",fontSize:13,opacity:saving?.7:1}}>
-            📄 Générer PDF
+            Générer PDF
           </button>
         </div>
       </div>
@@ -567,7 +567,7 @@ function FormBC({ bc, siteId, user, products, fournisseurs, onSaved, onCancel })
 
       <div style={{background:"var(--bg-ffffff)",borderRadius:14,border:"1px solid var(--bd-e0e0d8)",overflow:"hidden"}}>
         <div style={{padding:"14px 20px",borderBottom:"1px solid var(--bd-f3f4f6)",display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:10}}>
-          <div style={{fontWeight:700,fontSize:15,color:"var(--fg-1a1a1a)"}}>📦 Lignes ({lignes.length})</div>
+          <div style={{fontWeight:700,fontSize:15,color:"var(--fg-1a1a1a)"}}>Lignes ({lignes.length})</div>
           <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
             <button onClick={()=>addLigne("ref_unified")} style={{padding:"7px 13px",background:"var(--bg-f3f4f6)",color:"var(--fg-1a1a1a)",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,cursor:"pointer",fontSize:12,fontWeight:700}}>+ Référence</button>
             <button onClick={()=>addLigne("designation")} style={{padding:"7px 13px",background:"var(--bg-fef3c7)",color:"var(--fg-d97706)",border:"1px solid var(--bd-fcd34d)",borderRadius:9,cursor:"pointer",fontSize:12,fontWeight:700}}>+ Désignation</button>
@@ -685,11 +685,11 @@ export default function BonsCommande({ siteId, user, products, fournisseurs }) {
           <p style={{color:"var(--fg-6b7280)",fontSize:13,margin:"4px 0 0"}}>{bcs.length} demande{bcs.length!==1?"s":""} · {SITES_LABEL[siteId]||siteId}</p>
         </div>
         <button onClick={()=>{setEditBc(null);setView("form")}} style={{background:"var(--bg-1e2330)",color:"var(--fg-ffffff)",border:"none",borderRadius:10,padding:"11px 20px",fontWeight:700,cursor:"pointer",fontSize:14}}>
-          🛒 Nouvelle DDV
+          Nouvelle DDV
         </button>
       </div>
 
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))",gap:12}}>
+      <div className="pc-compteurs" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))",gap:12}}>
         {[
           {label:"Total",      value:stats.total,                   icon:"📋",color:"var(--fg-1a1a1a)"},
           {label:"Brouillons", value:stats.brouillon,               icon:"📝",color:"var(--fg-555555)"},
@@ -707,14 +707,14 @@ export default function BonsCommande({ siteId, user, products, fournisseurs }) {
       </div>
 
       <div style={{background:"var(--bg-ffffff)",borderRadius:14,padding:"14px 18px",border:"1px solid var(--bd-e0e0d8)",display:"flex",gap:10,flexWrap:"wrap"}}>
-        <input value={filterSearch} onChange={e=>setFilterSearch(e.target.value)} placeholder="🔍 Numéro DDV…" style={{padding:"8px 12px",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,fontSize:13,outline:"none",minWidth:140}}/>
+        <input value={filterSearch} onChange={e=>setFilterSearch(e.target.value)} placeholder="Numéro DDV…" style={{padding:"8px 12px",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,fontSize:13,outline:"none",minWidth:140}}/>
         <select value={filterStatut} onChange={e=>setFilterStatut(e.target.value)} style={{padding:"8px 12px",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,fontSize:13,outline:"none",background:"var(--bg-ffffff)"}}>
           <option value="tous">Tous les statuts</option>
           {Object.entries(BC_STATUTS).map(([k,v])=><option key={k} value={k}>{v.label}</option>)}
         </select>
         <input value={filterFourn} onChange={e=>setFilterFourn(e.target.value)} placeholder="Fournisseur…" style={{padding:"8px 12px",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,fontSize:13,outline:"none",minWidth:160}}/>
         {(filterSearch||filterStatut!=="tous"||filterFourn)&&(
-          <button onClick={()=>{setFilterSearch("");setFilterStatut("tous");setFilterFourn("")}} style={{padding:"8px 12px",background:"var(--bg-fee2e2)",color:"var(--fg-dc2626)",border:"none",borderRadius:9,cursor:"pointer",fontSize:12,fontWeight:600}}>✕ Effacer</button>
+          <button onClick={()=>{setFilterSearch("");setFilterStatut("tous");setFilterFourn("")}} style={{padding:"8px 12px",background:"var(--bg-fee2e2)",color:"var(--fg-dc2626)",border:"none",borderRadius:9,cursor:"pointer",fontSize:12,fontWeight:600}}>Effacer</button>
         )}
       </div>
 
@@ -753,7 +753,7 @@ export default function BonsCommande({ siteId, user, products, fournisseurs }) {
                       <td style={{padding:"11px 14px",fontWeight:700,textAlign:"right",color:"var(--fg-059669)",whiteSpace:"nowrap"}}>{formatPrix(prixArticle(bc.total_ttc))}</td>
                       <td style={{padding:"11px 14px"}}>
                         <div style={{display:"flex",gap:6}}>
-                          <button onClick={()=>{setEditBc(bc);setView("form")}} style={{padding:"5px 11px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:7,cursor:"pointer",fontSize:12,fontWeight:600}}>✏️ Éditer</button>
+                          <button onClick={()=>{setEditBc(bc);setView("form")}} style={{padding:"5px 11px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:7,cursor:"pointer",fontSize:12,fontWeight:600}}>Éditer</button>
                           <button onClick={()=>handleDelete(bc.id)} style={{padding:"5px 11px",background:"var(--bg-fee2e2)",border:"none",borderRadius:7,cursor:"pointer",fontSize:12,color:"var(--fg-dc2626)",fontWeight:600}}>🗑</button>
                         </div>
                       </td>

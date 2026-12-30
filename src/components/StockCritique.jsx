@@ -9,7 +9,7 @@ const S_CFG = {
   critique:{ bg:"var(--bg-fef3c7)", text:"var(--bg-d97706)", label:"Critique" },
 }
 
-export default function StockCritique({ products, stockOverrides, equivalences, seuilsOverrides, fournisseurs, siteId, user, navigateTo, pageTitle="🚨 Stock critique", pageSubtitle, articleChoisi }) {
+export default function StockCritique({ products, stockOverrides, equivalences, seuilsOverrides, fournisseurs, siteId, user, navigateTo, pageTitle="Stock critique", pageSubtitle, articleChoisi }) {
   const [selected, setSelected]     = useState(() => new Set(articleChoisi ? [articleChoisi] : []))
   const [filterType, setFilterType] = useState("tous")
   const [modal, setModal]           = useState(false)
@@ -95,12 +95,12 @@ export default function StockCritique({ products, stockOverrides, equivalences, 
         <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
           <button onClick={visible.length>0&&visible.every(p=>selected.has(p.id))?deselectAll:selectAll}
             style={{padding:"9px 16px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:9,cursor:"pointer",fontSize:13,fontWeight:600,color:"var(--fg-374151)"}}>
-            {visible.length>0&&visible.every(p=>selected.has(p.id))?"☑ Tout désélectionner":"☐ Tout sélectionner"}
+            {visible.length>0&&visible.every(p=>selected.has(p.id))?"Tout désélectionner":"Tout sélectionner"}
           </button>
           <button onClick={openModal} disabled={selectedCount===0}
             style={{padding:"9px 20px",background:selectedCount>0?"var(--bg-dc2626)":"var(--bg-9ca3af)",color:"var(--fg-ffffff)",border:"none",
               borderRadius:9,cursor:selectedCount>0?"pointer":"not-allowed",fontSize:13,fontWeight:700}}>
-            📄 Créer une DDV ({selectedCount})
+            Créer une DDV ({selectedCount})
           </button>
         </div>
       </div>
@@ -120,7 +120,7 @@ export default function StockCritique({ products, stockOverrides, equivalences, 
           </button>
         ))}
         <span style={{padding:"6px 12px",background:"var(--bg-eff6ff)",border:"1px solid var(--bd-bfdbfe)",borderRadius:20,fontSize:11,color:"var(--fg-1e40af)",fontWeight:700}}>
-          🏢 {SITE_LABELS[siteId]||siteId}
+          {SITE_LABELS[siteId]||siteId}
         </span>
         <span style={{color:"var(--fg-9ca3af)",fontSize:12,marginLeft:"auto"}}>{visible.length} affichées</span>
       </div>
@@ -171,7 +171,7 @@ export default function StockCritique({ products, stockOverrides, equivalences, 
                         </td>
                         <td style={{padding:"9px 12px"}}>
                           {p._hE
-                            ? <span style={{background:"var(--bg-dbeafe)",color:"var(--fg-1e40af)",padding:"2px 8px",borderRadius:20,fontSize:10,fontWeight:700}}>↔️ Oui</span>
+                            ? <span style={{background:"var(--bg-dbeafe)",color:"var(--fg-1e40af)",padding:"2px 8px",borderRadius:20,fontSize:10,fontWeight:700}}>Oui</span>
                             : <span style={{color:"var(--fg-d1d5db)",fontSize:11}}>—</span>}
                         </td>
                         <td style={{padding:"9px 12px"}}>
@@ -191,7 +191,7 @@ export default function StockCritique({ products, stockOverrides, equivalences, 
         <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.45)",zIndex:1000,display:"flex",alignItems:"flex-start",justifyContent:"center",padding:"24px 16px",overflowY:"auto"}}>
           <div style={{background:"var(--bg-ffffff)",borderRadius:16,padding:28,width:"100%",maxWidth:660,boxShadow:"0 20px 60px rgba(0,0,0,0.25)",marginBottom:32}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
-              <h2 style={{margin:0,fontSize:18,fontWeight:800}}>📄 Créer une Demande de devis</h2>
+              <h2 style={{margin:0,fontSize:18,fontWeight:800}}>Créer une Demande de devis</h2>
               <button onClick={()=>setModal(false)} style={{background:"none",border:"none",fontSize:24,cursor:"pointer",color:"var(--fg-6b7280)",lineHeight:1}}>×</button>
             </div>
 
@@ -256,7 +256,7 @@ export default function StockCritique({ products, stockOverrides, equivalences, 
               <button onClick={handleCreate} disabled={creating||selFourns.size===0}
                 style={{padding:"10px 24px",background:selFourns.size>0&&!creating?"var(--bg-1e2330)":"var(--bg-9ca3af)",color:"var(--fg-ffffff)",border:"none",
                   borderRadius:9,cursor:selFourns.size>0&&!creating?"pointer":"not-allowed",fontSize:13,fontWeight:700}}>
-                {creating?"⏳ Création en cours…":"📄 Créer la DDV"}
+                {creating?"Création en cours…":"Créer la DDV"}
               </button>
             </div>
           </div>
