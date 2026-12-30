@@ -7,6 +7,7 @@ import PorteTablette from './components/tablette/PorteTablette.jsx'
 import './theme/tokens.css'
 import './theme/theme.css'
 import './theme/magasin.css'
+import BandeauVersion from './components/BandeauVersion.jsx'
 import './theme/pages-nuit.css'
 import './theme/telephone.css'
 import './theme/scanner.css'
@@ -27,6 +28,7 @@ applyPrefs(loadPrefs())
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ErrorBoundary>
+      <BandeauVersion />
       <AuthProvider>
         <PorteTablette><App /></PorteTablette>
       </AuthProvider>

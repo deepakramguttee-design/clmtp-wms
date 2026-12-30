@@ -98,3 +98,10 @@
 
 .signature{margin:0;padding:20px 16px;text-align:center;font-size:13px;line-height:1.5;color:var(--fg-555555);}
 .signature-nuit .signature{color:#c9cdf0;}
+
+/* Nouvelle version : au-dessus de tout, en haut pour ne pas couvrir le menu du téléphone */
+.bandeau-version{position:fixed;font-family:'DM Sans',system-ui,sans-serif;z-index:9990;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:12px 16px;border-radius:12px;background:#171b46;color:#fff;font-size:15px;line-height:1.4;box-shadow:0 10px 30px rgba(10,12,40,.4);}
+.bandeau-version p{margin:0;flex:1 1 260px;}
+.bandeau-version button{min-height:44px;padding:0 16px;border:1px solid #8d97ea;border-radius:8px;background:none;color:#fff;font:inherit;font-weight:600;cursor:pointer;}
+.bandeau-version .fort{border-color:#ffb81c;background:#ffb81c;color:#171b46;}
+.bandeau-version button:focus-visible{outline:3px solid #fff;outline-offset:2px;}
