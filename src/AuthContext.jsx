@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { estCompteInconnu, garderSiIdentique } from './profilStable.js'
 import { supabase } from './supabase.js'
 
 const AuthContext = createContext(null)
@@ -9,21 +10,33 @@ export function AuthProvider({ children }) {
   const [modules, setModules] = useState(null)
   const [loading, setLoading] = useState(true)
 
+  const compte = useRef(null) // dernier compte demandé
+
+  // Rappelé par Supabase à chaque retour sur l'onglet : un profil inchangé garde le même objet.
   async function loadProfil(au) {
+    const memeCompte = Boolean(au) && compte.current === au.id
+    compte.current = au?.id ?? null
     if (!au) { setProfil(null); setModules(null); return }
-    const { data: p } = await supabase
+    const { data: p, error } = await supabase
       .from('utilisateurs')
       .select('id,nom,prenom,email,role,actif,site_id')
       .eq('auth_id', au.id)
       .single()
-    if (!p) { setProfil(null); setModules(null); return }
-    const { data: pm } = await supabase
+    if (compte.current !== au.id) return // déconnecté ou changé de compte entre-temps
+    if (!p) {
+      if (memeCompte && !estCompteInconnu(error)) return // réseau coupé : on ne renvoie pas à l'écran de connexion
+      setProfil(null); setModules(null); return
+    }
+    const { data: pm, error: erreurDroits } = await supabase
       .from('user_permissions')
       .select('modules')
       .eq('user_id', p.id)
       .limit(1)
-    setProfil(p)
-    setModules(pm?.[0]?.modules ?? null)
+    if (compte.current !== au.id) return
+    setProfil(ancien => garderSiIdentique(ancien, p))
+    if (erreurDroits && memeCompte) return
+    const droits = pm?.[0]?.modules ?? null
+    setModules(ancien => garderSiIdentique(ancien, droits))
   }
 
   async function refreshModules() {
@@ -42,8 +55,9 @@ export function AuthProvider({ children }) {
       loadProfil(session?.user ?? null).finally(() => setLoading(false))
     })
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
-      setAuthUser(session?.user ?? null)
-      loadProfil(session?.user ?? null)
+      const au = session?.user ?? null
+      setAuthUser(ancien => garderSiIdentique(ancien, au))
+      loadProfil(au)
     })
     return () => subscription.unsubscribe()
   }, [])

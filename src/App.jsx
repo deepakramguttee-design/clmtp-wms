@@ -66,6 +66,7 @@ import { useChronosOrdre } from "./components/useChronosOrdre.js";
 import { useAuth } from "./AuthContext.jsx";
 import Login from "./Login.jsx";
 import Signature from "./components/Signature.jsx";
+import { relireAuRetour } from "./profilStable.js";
 import { SITE_LOGOS, SITE_LABELS, enregistrerExcelAvecLogo, identiteSite } from "./logoSociete.js";
 import { chargerJsPdf, largeursColonnes } from "./exportPdf.js";
 import { classeurListe, pdfListe } from "./exportListeOrdres.js";
@@ -4360,6 +4361,17 @@ export default function App() {
   const [loading,setLoading]=useState(true);
   const [echecsChargement,setEchecsChargement]=useState([]);
   const [relance,setRelance]=useState(0);
+  const [retours,setRetours]=useState(0), dernierChargement=useRef("");
+  useEffect(()=>{ // retour après une longue absence : données relues sans vider l'écran
+    let cacheeDepuis=document.hidden?Date.now():null;
+    const suivre=()=>{
+      if(document.hidden){cacheeDepuis=Date.now();return;}
+      if(relireAuRetour(cacheeDepuis,Date.now())) setRetours(n=>n+1);
+      cacheeDepuis=null;
+    };
+    document.addEventListener("visibilitychange",suivre);
+    return ()=>document.removeEventListener("visibilitychange",suivre);
+  },[]);
   const [erreurBase,setErreurBase]=useState(null);
   const [showChangePwd,setShowChangePwd]=useState(false);
   const [showParametres,setShowParametres]=useState(false);
@@ -4480,8 +4492,9 @@ export default function App() {
   useEffect(()=>{
     if(!user) return;
     let annule=false;
+    const demande=[user.id,siteId,relance].join("|"), silencieux=dernierChargement.current===demande;
     async function loadAll(){
-      setLoading(true);
+      if(!silencieux) setLoading(true);
       reinitialiserChargementsRates();
       try{
         const [movs,stock,ords,eqs,prix,histPrix,parc,fourns,seuils]=await Promise.all([
@@ -4495,6 +4508,8 @@ export default function App() {
           getFournisseurs(),
           getSeuilsOverridesSite(siteId),
         ]);
+        // Relecture silencieuse ratée : on garde ce qui est affiché plutôt que des listes vides.
+        if(annule||(silencieux&&listerChargementsRates().length>0)) return;
         setMouvements(movs);
         setStockOverrides(stock);
         setOrdres(ords);
@@ -4506,6 +4521,7 @@ export default function App() {
         setSeuilsOverrides(seuils);
         // Lecture en échec : [] ici, et les pages restent bloquées par echecsChargement (l'ancien catalogue ne revient pas).
         const [lignes,signal]=await Promise.all([getCatalogueComplet(siteId),lireSignal(siteId)]);
+        if(annule||(silencieux&&listerChargementsRates().length>0)) return;
         poserArticles(lignes||[],signal);
         // Charger locations et prêts si site autorisé
         if(["clmtp_sable","stmf"].includes(siteId)) {
@@ -4515,17 +4531,20 @@ export default function App() {
         }
       }catch(e){
         console.error('loadAll',e);
+        if(silencieux) return;
         if(!annule) setEchecsChargement(['les données (connexion interrompue)']);
         if(!annule) setLoading(false);
         return;
       }
-      if(annule) return;
-      setEchecsChargement(listerChargementsRates());
+      if(annule||silencieux) return;
+      const rates=listerChargementsRates();
+      if(rates.length===0) dernierChargement.current=demande;
+      setEchecsChargement(rates);
       setLoading(false);
     }
     loadAll();
     return ()=>{annule=true;};
-  },[user, siteId, relance]);
+  },[user, siteId, relance, retours]);
 
   if (authLoading) return <Spinner />;
   if (!user) return <Login siteId={siteId} setSiteId={setSiteId} />;
