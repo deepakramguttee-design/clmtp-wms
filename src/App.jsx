@@ -27,6 +27,12 @@ import ListeOrdres from "./components/ListeOrdres.jsx";
 import FicheOrdreLecture from "./components/FicheOrdreLecture.jsx";
 import { filtrerOrdres, nomAutreSite as nomSiteSiAutre } from "./listeOrdres.js";
 import { derniersOrdres, ordresEnCours } from "./accueilAtelier.js";
+import { affinerOrdres, cleMois } from "./statsOrdres.js";
+import PageOrdres from "./components/PageOrdres.jsx";
+import EquivalentsArticle from "./components/EquivalentsArticle.jsx";
+import EquivalentsProposes from "./components/EquivalentsProposes.jsx";
+import { delierEquivalents, equivalentsEnStock, lierEquivalents } from "./equivalences.js";
+import TableauBord from "./components/TableauBord.jsx";
 import { OR_STATUTS, PANNE_OPTIONS } from "./ordreChoix.js";
 import CodesAtelier from "./components/CodesAtelier.jsx";
 import { ArticleInconnu, ChoixArticle, DerniersScans, FicheArticle, MouvementFait, SaisieCode, ZoneCamera } from "./components/ScannerVues.jsx";
@@ -59,6 +65,7 @@ import ChronosOrdre, { AvisChrono } from "./components/ChronosOrdre.jsx";
 import { useChronosOrdre } from "./components/useChronosOrdre.js";
 import { useAuth } from "./AuthContext.jsx";
 import Login from "./Login.jsx";
+import Signature from "./components/Signature.jsx";
 import { SITE_LOGOS, SITE_LABELS, enregistrerExcelAvecLogo, identiteSite } from "./logoSociete.js";
 import { chargerJsPdf, largeursColonnes } from "./exportPdf.js";
 import { classeurListe, pdfListe } from "./exportListeOrdres.js";
@@ -90,7 +97,7 @@ import {
   getSeuilsOverridesSite,
   EVENEMENT_ERREUR_BASE, reinitialiserChargementsRates, listerChargementsRates,
 } from "./db.js";
-import { ajouterQuantite, analyserQuantite, analyserQuantiteOuZero, avisQuantite, formatQuantite, lireQuantite, retirerQuantite, sommeQuantites } from "./quantites.js";
+import { SEUIL_ACHAT_UNIQUE, ajouterQuantite, analyserQuantite, analyserQuantiteOuZero, avisQuantite, formatQuantite, lireQuantite, retirerQuantite, sommeQuantites } from "./quantites.js";
 import { rechercherArticle, scansAJour } from "./rechercheArticle.js";
 import { ChampQuantite } from "./components/ChampQuantite.jsx";
 
@@ -161,8 +168,6 @@ function MessageErreur({ message, onFermer, flottant, style }) {
 
 // ── DASHBOARD ─────────────────────────────────────────────────────────────────
 function Dashboard({ siteId, stockOverrides, mouvements, ordres, products, user, navigateTo, seuilsOverrides, equivalences }) {
-  const [time, setTime] = useState(new Date());
-  useEffect(()=>{const t=setInterval(()=>setTime(new Date()),1000);return()=>clearInterval(t);},[]);
   const siteProducts   = products || [];
   const getStock        = p => stockOverrides[p.id]!==undefined ? stockOverrides[p.id] : (p.stock??0);
   const getSeuilMin     = p => seuilsOverrides?.[p.id]?.seuil_min ?? p.min ?? 0;
@@ -170,7 +175,7 @@ function Dashboard({ siteId, stockOverrides, mouvements, ordres, products, user,
   const hasEquiv        = p => !!(equivalences?.[p.id]?.length);
   const isFaible = p => {
     const s=getStock(p),sm=getSeuilMin(p),sme=getSeuilMinEquiv(p);
-    if(s===0||sm===0) return false;
+    if(s===0||sm<=0) return false;
     if(s<sm){ if(hasEquiv(p)&&sme>0&&s>=sme) return false; return true; }
     return false;
   };
@@ -180,7 +185,7 @@ function Dashboard({ siteId, stockOverrides, mouvements, ordres, products, user,
   const stats = {
     total: siteProducts.length,
     ok: siteProducts.filter(p=>getStock(p)>0&&getStock(p)>=getSeuilMin(p)).length,
-    rupture: siteProducts.filter(p=>getStock(p)===0).length,
+    rupture: siteProducts.filter(p=>getStock(p)===0&&getSeuilMin(p)!==SEUIL_ACHAT_UNIQUE).length,
     faible: siteProducts.filter(isFaible).length,
   };
   const alertes = siteProducts.filter(isFaible).slice(0,6);
@@ -188,112 +193,36 @@ function Dashboard({ siteId, stockOverrides, mouvements, ordres, products, user,
   const orOuverts = ordresEnCours(ordres), orDerniers = derniersOrdres(ordres,4);
   const voirOrdres = NAV_ALL.find(n=>n.id==="ordres")?.roles.includes(user?.role)?()=>navigateTo("ordres"):undefined;
   const duJour = liste => liste.filter(m=>new Date(m.created_at||m.date).toDateString()===new Date().toDateString());
-  const mouvJour = duJour(mouvements), netsJour = duJour(mouvementsNets(mouvements));
+  const netsJour = duJour(mouvementsNets(mouvements));
 
-  return (
-    <div style={{display:"flex",flexDirection:"column",gap:22}}>
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",flexWrap:"wrap",gap:10}}>
-        <div>
-          <h1 style={{fontSize:26,fontWeight:900,color:"var(--fg-1a1a1a)",margin:0}}>Tableau de bord</h1>
-          <p style={{color:"var(--fg-6b7280)",margin:"4px 0 0",fontSize:13}}>{time.toLocaleDateString("fr-FR",{weekday:"long",year:"numeric",month:"long",day:"numeric"})}</p>
-        </div>
-        <div style={{display:"flex",alignItems:"center",gap:10}}>
-          {user?.role==="admin"&&navigateTo&&(
-            <button onClick={()=>navigateTo("admin")} style={{padding:"7px 14px",borderRadius:8,border:"1px solid var(--bd-e0e0d8)",background:"var(--bg-ffffff)",color:"var(--fg-555555)",fontWeight:600,cursor:"pointer",fontSize:12,display:"flex",alignItems:"center",gap:6}}>
-              🛡️ Administration
-            </button>
-          )}
-          <div style={{background:"var(--bg-1e2330)",color:"var(--fg-ffffff)",borderRadius:10,padding:"8px 16px",fontFamily:"monospace",fontSize:16,fontWeight:700}}>{time.toLocaleTimeString("fr-FR")}</div>
-        </div>
-      </div>
+  const versDate = m => new Date(m.created_at||m.date), maintenant = new Date();
+  const flux = [
+    {libelle:"Entrées aujourd'hui",nombre:netsJour.filter(estEntreeComptee).length},
+    {libelle:"Sorties aujourd'hui",nombre:netsJour.filter(estSortieComptee).length},
+    {libelle:"Sur 7 jours",nombre:mouvements.filter(m=>maintenant-versDate(m)<7*86400000).length},
+    {libelle:"Ce mois-ci",nombre:mouvements.filter(m=>cleMois(versDate(m))===cleMois(maintenant)).length},
+  ];
 
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(155px,1fr))",gap:12}}>
-        {[
-          {label:"Références",value:stats.total.toLocaleString("fr-FR"),icon:"🗂",color:"var(--fg-1a1a1a)"},
-          {label:"En stock",value:stats.ok.toLocaleString("fr-FR"),icon:"✅",color:"var(--fg-059669)"},
-          {label:"Rupture",value:stats.rupture.toLocaleString("fr-FR"),icon:"🔴",color:"var(--fg-dc2626)",onClick:()=>navigateTo("stock_critique")},
-          {label:"Faible",value:stats.faible,icon:"⚠️",color:"var(--fg-d97706)",onClick:()=>navigateTo("stock_critique")},
-          {label:noteValeur?`Valeur stock, ${noteValeur}`:"Valeur stock",value:valeurSite?Math.round(valeurSite.total).toLocaleString("fr-FR")+" €":"—",icon:"💶",color:"var(--fg-3b82f6)"},
-          {label:`OR des 3 sites, dont ${orOuverts.length} en cours`,value:ordres.length.toLocaleString("fr-FR"),icon:"🔧",color:"var(--fg-7c3aed)",onClick:voirOrdres},
-          {label:"Mouvements/jour",value:mouvJour.length,icon:"📥",color:"var(--fg-0891b2)"},
-        ].map((k,i)=>(
-          <div key={i} onClick={k.onClick} style={{background:"var(--bg-ffffff)",borderRadius:14,padding:"16px 18px",border:k.onClick?"1.5px solid var(--bd-fca5a5)":"1px solid var(--bd-e0e0d8)",boxShadow:"0 1px 3px rgba(0,0,0,0.05)",cursor:k.onClick?"pointer":"default",transition:"transform 0.1s",userSelect:"none"}}
-            onMouseEnter={e=>{if(k.onClick)e.currentTarget.style.transform="scale(1.03)"}}
-            onMouseLeave={e=>{if(k.onClick)e.currentTarget.style.transform=""}}>
-            <div style={{fontSize:22,marginBottom:6}}>{k.icon}</div>
-            <div style={{fontSize:22,fontWeight:900,color:k.color,letterSpacing:-0.5}}>{k.value}</div>
-            <div style={{fontSize:12,color:"var(--fg-6b7280)",marginTop:4}}>{k.label}{k.onClick&&<span style={{marginLeft:5,fontSize:10,color:"var(--fg-9ca3af)"}}>→ voir</span>}</div>
-          </div>
-        ))}
-      </div>
-
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,260px),1fr))",gap:18}}>
-        <div style={{background:"var(--bg-ffffff)",borderRadius:16,padding:22,color:"var(--fg-1a1a1a)",border:"1px solid var(--bd-e0e0d8)"}}>
-          <h3 style={{margin:"0 0 4px",fontWeight:800,fontSize:15}}>⚠️ Stock faible / critique</h3>
-          <p style={{margin:"0 0 14px",fontSize:12,color:"var(--fg-666666)"}}>Articles sous le seuil minimum</p>
-          {alertes.length===0
-            ? <div style={{color:"var(--fg-666666)",fontSize:13}}>✅ Aucune alerte</div>
-            : alertes.map((p,i)=>(
-              <div key={`${p.id} ${i}`} style={{padding:"9px 12px",background:"rgba(0,0,0,0.04)",borderRadius:9,marginBottom:7,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                <div>
-                  <div style={{fontWeight:600,fontSize:12,maxWidth:180,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.name}</div>
-                  <div style={{fontSize:11,color:"var(--fg-8a9ab8)",marginTop:2}}>{p.fournisseur||"—"}</div>
-                </div>
-                <div style={{textAlign:"right"}}>
-                  <div style={{fontWeight:800,color:"var(--fg-fbbf24)",fontSize:16}}>{formatQuantite(getStock(p))}</div>
-                  <div style={{fontSize:10,color:"var(--fg-6b7280)"}}>seuil: {formatQuantite(getSeuilMin(p))}{hasEquiv(p)&&getSeuilMinEquiv(p)>0?` / équiv: ${formatQuantite(getSeuilMinEquiv(p))}`:""}</div>
-                </div>
-              </div>
-            ))
-          }
-        </div>
-
-        <div style={{display:"flex",flexDirection:"column",gap:14}}>
-          <div style={{background:"var(--bg-ffffff)",borderRadius:16,padding:20,border:"1px solid var(--bd-e0e0d8)"}}>
-            <h3 style={{margin:"0 0 14px",fontWeight:800,fontSize:15,color:"var(--fg-1a1a1a)"}}>🔧 Derniers OR des 3 sites</h3>
-            {orDerniers.length===0
-              ? <div style={{color:"var(--fg-8a9ab8)",fontSize:13}}>Aucun ordre de réparation</div>
-              : orDerniers.map(o=>(
-                <div key={o.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"8px 12px",background:"var(--bg-f9fafb)",borderRadius:9,marginBottom:7}}>
-                  <div>
-                    <div style={{fontWeight:700,fontSize:13,color:"var(--fg-1a1a1a)"}}>{o.numero}</div>
-                    <div style={{fontSize:11,color:"var(--fg-6b7280)"}}>{[o.machine,nomSiteSiAutre(o,siteId)].filter(Boolean).join(" · ")}</div>
-                  </div>
-                  <Badge status={o.statut} map={OR_STATUTS}/>
-                </div>
-              ))
-            }
-          </div>
-          <div style={{background:"linear-gradient(135deg,var(--bg-3b82f6),var(--bg-1d4ed8))",borderRadius:16,padding:20,color:"var(--fg-ffffff)"}}>
-            <h3 style={{margin:"0 0 14px",fontWeight:800,fontSize:14}}>📥 Mouvements du jour</h3>
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
-              {[
-                {l:"Entrées",v:netsJour.filter(estEntreeComptee).length,c:"#a7f3d0"},
-                {l:"Sorties",v:netsJour.filter(estSortieComptee).length,c:"#fca5a5"},
-                {l:"Total semaine",v:mouvements.filter(m=>{const d=new Date(m.created_at||m.date);const now=new Date();return(now-d)<7*86400000;}).length,c:"#bfdbfe"},
-                {l:"Total mois",v:mouvements.filter(m=>{const d=new Date(m.created_at||m.date);const now=new Date();return d.getMonth()===now.getMonth();}).length,c:"#ddd6fe"},
-              ].map(s=>(
-                <div key={s.l} style={{background:"rgba(255,255,255,0.12)",borderRadius:10,padding:"10px 12px"}}>
-                  <div style={{fontSize:20,fontWeight:900,color:s.c}}>{s.v}</div>
-                  <div style={{fontSize:11,opacity:0.8,marginTop:2}}>{s.l}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  return <TableauBord stock={stats} valeur={valeurSite?.total??null} noteValeur={noteValeur} ordres={ordres} enCours={orOuverts.length} flux={flux}
+    alertes={alertes.map(p=>({id:p.id,nom:p.name,detail:[p.id,p.fournisseur].filter(Boolean).join(", "),stock:getStock(p),minimum:getSeuilMin(p)}))}
+    derniers={orDerniers.map(o=>({id:o.id,numero:o.numero,machine:o.machine,site:nomSiteSiAutre(o,siteId),statut:o.statut,etat:OR_STATUTS[o.statut]?.label??o.statut}))}
+    onAdmin={user?.role==="admin"&&navigateTo?()=>navigateTo("admin"):null} onStock={()=>navigateTo("stock")} onCritique={()=>navigateTo("stock_critique")} onOrdres={voirOrdres}/>;
 }
 
 // ── STOCK ─────────────────────────────────────────────────────────────────────
-const PAGE_SIZE = 50;
 
-function Stock({ stockOverrides, setStockOverrides, setMouvements, products, user, siteId, customArticles=[], setCustomArticles, retires=[], remplace=false, onArticleModifie, autoOpenNewArticle, setAutoOpenNewArticle }) {
+// Nombre d'articles par page du stock, gardé sur l'appareil.
+const TAILLES_PAGE=[20,50,100], CLE_PAR_PAGE="wms_stock_par_page";
+const lireParPage=()=>{try{const n=Number(localStorage.getItem(CLE_PAR_PAGE));return TAILLES_PAGE.includes(n)?n:TAILLES_PAGE[1];}catch{return TAILLES_PAGE[1];}};
+
+function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverrides, setMouvements, products, user, siteId, customArticles=[], setCustomArticles, retires=[], remplace=false, onArticleModifie, autoOpenNewArticle, setAutoOpenNewArticle }) {
   const [search,setSearch]=useState("");
   const [status,setStatus]=useState("tous");
   const [fourn,setFourn]=useState("");
   const [page,setPage]=useState(1);
+  const [parPage,setParPage]=useState(lireParPage);
+  // Le premier article affiché reste à l'écran quand la taille de page change.
+  const changerParPage=n=>{setPage(Math.floor((safe-1)*parPage/n)+1);setParPage(n);try{localStorage.setItem(CLE_PAR_PAGE,String(n));}catch{/* choix gardé pour cette visite seulement */}};
   const [editArticle,setEditArticle]=useState(null);
   const [editForm,setEditForm]=useState({});
   const baseFaitFoi=siteId!==SITE_STATIQUE||remplace; // les modifications gardées dans ce navigateur masqueraient les valeurs de la base
@@ -415,9 +344,9 @@ function Stock({ stockOverrides, setStockOverrides, setMouvements, products, use
   const counts={ok:0,warning:0,critical:0,rupture:0};
   allProducts.forEach(p=>{counts[getStatus(p)]=(counts[getStatus(p)]||0)+1;});
 
-  const totalPages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
+  const totalPages=Math.max(1,Math.ceil(filtered.length/parPage));
   const safe=Math.min(page,totalPages);
-  const rows=filtered.slice((safe-1)*PAGE_SIZE,safe*PAGE_SIZE);
+  const rows=filtered.slice((safe-1)*parPage,safe*parPage);
   const cles=clesUniques(rows);
 
   const openEdit = (p) => {
@@ -495,6 +424,7 @@ function Stock({ stockOverrides, setStockOverrides, setMouvements, products, use
         <div style={{display:"flex",gap:8,alignItems:"center"}}>
           {isAdmin&&<button onClick={()=>setShowNewArticle(true)} style={{background:"var(--bg-1e2330)",color:"var(--fg-ffffff)",border:"none",borderRadius:10,padding:"9px 16px",fontWeight:700,cursor:"pointer",fontSize:13}}>+ Nouvelle référence</button>}
           <div style={{fontSize:13,color:"var(--fg-6b7280)",background:"var(--bg-f3f4f6)",padding:"6px 14px",borderRadius:8}}>Page {safe}/{totalPages}</div>
+          <div className="por-filtres par-page" role="group" aria-label="Articles par page">{TAILLES_PAGE.map(n=><button key={n} type="button" aria-pressed={parPage===n} onClick={()=>changerParPage(n)}>{n}</button>)}<span>par page</span></div>
         </div>
       </div>
 
@@ -540,6 +470,7 @@ function Stock({ stockOverrides, setStockOverrides, setMouvements, products, use
           <button key={btn.v} onClick={()=>{setStatus(btn.v);setPage(1);}} style={{padding:"7px 14px",borderRadius:9,border:`2px solid ${status===btn.v?"var(--bd-1e2330)":"var(--bd-e0e0d8)"}`,background:status===btn.v?"var(--bg-1e2330)":"var(--bg-ffffff)",color:status===btn.v?"var(--fg-ffffff)":"var(--fg-555555)",fontWeight:600,cursor:"pointer",fontSize:12}}>{btn.l}</button>
         ))}
       </div>
+      <EquivalentsProposes propositions={equivalentsEnStock(search,products,equivalences,getStock)} onChoisir={a=>setSearch(a.id)}/>
       <div style={{background:"var(--bg-ffffff)",borderRadius:14,border:"1px solid var(--bd-e0e0d8)",overflow:"hidden"}}>
         <div style={{overflowX:"auto"}}>
           <table style={{width:"100%",borderCollapse:"collapse"}}>
@@ -559,7 +490,7 @@ function Stock({ stockOverrides, setStockOverrides, setMouvements, products, use
                       {p.id}
                       {isEdited&&<span style={{marginLeft:4,background:"var(--bg-dbeafe)",color:"var(--fg-1e40af)",fontSize:9,padding:"1px 5px",borderRadius:99,fontWeight:700}}>✏️</span>}
                     </td>
-                    <td style={{padding:"10px 14px",maxWidth:230}}><div style={{fontWeight:600,fontSize:13,color:"var(--fg-1a1a1a)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{art.name||p.name}</div></td>
+                    <td style={{padding:"10px 14px",maxWidth:230}}><div style={{fontWeight:600,fontSize:13,color:"var(--fg-1a1a1a)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{art.name||p.name}</div>{equivalences[p.id]?.length>0&&<div style={{fontSize:12,color:"var(--fg-555555)"}}>Équivalent : {equivalences[p.id].join(", ")}</div>}</td>
                     <td style={{padding:"10px 14px",fontSize:12,color:"var(--fg-6b7280)",whiteSpace:"nowrap"}}>{art.fournisseur||p.fournisseur||"—"}</td>
                     <td style={{padding:"10px 14px",fontFamily:"monospace",fontSize:12,fontWeight:600,color:"var(--fg-555555)"}}>{art.location||p.location}</td>
                     <td style={{padding:"10px 14px",textAlign:"center"}}><span style={{fontSize:16,fontWeight:900,color:s===0?"var(--fg-dc2626)":s<(art.min||p.min)&&(art.min||p.min)>0?"var(--fg-d97706)":"var(--fg-1e2330)"}}>{formatQuantite(s)}</span></td>
@@ -638,6 +569,7 @@ function Stock({ stockOverrides, setStockOverrides, setMouvements, products, use
                 <input type="number" step="0.01" min="0" value={editForm.prix} onChange={e=>setEditForm(f=>({...f,prix:e.target.value}))}
                   style={{width:"100%",padding:"10px 13px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:14,fontWeight:700,outline:"none",boxSizing:"border-box",color:"var(--fg-3b82f6)"}}/>
               </div>
+              <EquivalentsArticle article={editArticle} products={products} equivalences={equivalences} setEquivalences={setEquivalences} getStock={getStock} modifiable={user?.role!=="lecteur"}/>
               <MessageErreur message={erreurSave}/>
               <div style={{display:"flex",gap:10,marginTop:4}}>
                 <button onClick={()=>setEditArticle(null)} style={{flex:1,padding:"12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer"}}>Annuler</button>
@@ -1402,6 +1334,7 @@ function GestionPrix({ prixFournisseurs, setPrixFournisseurs, historiquePrix, se
 }
 
 function Equivalences({ equivalences, setEquivalences, products }) {
+  const [erreurEq,setErreurEq]=useState("");
   const [search, setSearch] = useState("");
   const [selectedArticle, setSelectedArticle] = useState(null);
   const [searchEq, setSearchEq] = useState("");
@@ -1424,20 +1357,14 @@ function Equivalences({ equivalences, setEquivalences, products }) {
   };
 
   const handleAdd = async (p) => {
-    await addEquivalence(selectedArticle.id, p.id);
-    const updated={...equivalences};
-    updated[selectedArticle.id]=[...(updated[selectedArticle.id]||[]),p.id];
-    updated[p.id]=[...(updated[p.id]||[]),selectedArticle.id];
-    setEquivalences(updated);
+    try{await addEquivalence(selectedArticle.id, p.id);setErreurEq("");}catch(e){setErreurEq(`Équivalence non enregistrée : ${e.message}`);return;}
+    setEquivalences(prev=>lierEquivalents(prev,selectedArticle.id,p.id));
     setSearchEq(""); setSuggEq([]);
   };
 
   const handleRemove = async (articleId, eqId) => {
-    await removeEquivalence(articleId, eqId);
-    const updated={...equivalences};
-    updated[articleId]=(updated[articleId]||[]).filter(x=>x!==eqId);
-    updated[eqId]=(updated[eqId]||[]).filter(x=>x!==articleId);
-    setEquivalences(updated);
+    try{await removeEquivalence(articleId, eqId);setErreurEq("");}catch(e){setErreurEq(`Équivalence non retirée : ${e.message}`);return;}
+    setEquivalences(prev=>delierEquivalents(prev,articleId,eqId));
   };
 
   const eqIds = selectedArticle ? (equivalences[selectedArticle.id]||[]) : [];
@@ -1454,6 +1381,7 @@ function Equivalences({ equivalences, setEquivalences, products }) {
       <div style={{background:"var(--bg-dbeafe)",borderRadius:12,padding:"14px 18px",fontSize:13,color:"var(--fg-1e40af)"}}>
         💡 Recherchez un article, puis ajoutez ses équivalents. En cas de rupture, le logiciel suggère automatiquement les équivalents disponibles.
       </div>
+      <MessageErreur message={erreurEq}/>
 
       <div style={{display:"grid",gridTemplateColumns:"360px 1fr",gap:20,alignItems:"start"}}>
         {/* Recherche article */}
@@ -1826,9 +1754,10 @@ function OrdresReparation({ ouverture, ordres, setOrdres, mouvements, setMouveme
   };
 
   const etroit=useMedia(ECRAN_ETROIT);
-  const filtered=filtrerOrdres(ordres,filterStatut,filterSearch);
+  const [affinage,setAffinage]=useState({mois:"",engin:""});
+  const filtered=affinerOrdres(filtrerOrdres(ordres,filterStatut,filterSearch),affinage);
 
-  const stats={total:ordres.length,ouvert:ordres.filter(o=>o.statut==="ouvert").length,en_cours:ordres.filter(o=>o.statut==="en_cours").length,en_attente:ordres.filter(o=>o.statut==="en_attente").length,termine:ordres.filter(o=>o.statut==="termine").length};
+  const chronoOublie=o=>{const st=chronosOuverts[String(o.id||o.numero)];return Boolean(st&&chronoDepasseSeuil(st));};
 
   const nomExport=()=>`OR_${identiteSite(siteId).nom.replace(/\s+/g,"_")}_${new Date().toLocaleDateString("fr-FR").replace(/\//g,"-")}`;
   const exportPDF=async()=>{
@@ -1843,81 +1772,11 @@ function OrdresReparation({ ouverture, ordres, setOrdres, mouvements, setMouveme
   return (
     <div style={{display:"flex",flexDirection:"column",gap:20}}>
       {etroit&&<ListeOrdres ordres={ordres} affiches={filtered} statuts={OR_STATUTS} filtre={filterStatut} onFiltre={setFilterStatut} recherche={filterSearch} onRecherche={setFilterSearch}
-        chronoOublie={o=>{const st=chronosOuverts[String(o.id||o.numero)];return Boolean(st&&chronoDepasseSeuil(st));}}
+        chronoOublie={chronoOublie}
         onOuvrir={setFicheOrdre} onNouvelOr={()=>setShowForm(true)} onPdf={exportPDF} onExcel={exportExcel} onSupprimer={canDelete?setConfirmDeleteOR:null} nomAutreSite={nomAutreSite}/>}
-      {!etroit&&<>
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:10}}>
-        <div><h1 style={{fontSize:22,fontWeight:900,color:"var(--fg-1a1a1a)",margin:0}}>Ordres de réparation</h1>
-          <p style={{color:"var(--fg-6b7280)",fontSize:13,margin:"4px 0 0"}}>{ordres.length} OR · synchronisé en temps réel 🔄</p></div>
-        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-          <button onClick={exportPDF} title="Exporter en PDF" style={{background:"var(--bg-ffffff)",color:"var(--fg-555555)",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,padding:"10px 16px",fontWeight:600,cursor:"pointer",fontSize:13,display:"flex",alignItems:"center",gap:6}}>📄 PDF</button>
-          <button onClick={exportExcel} title="Exporter en Excel" style={{background:"var(--bg-ffffff)",color:"var(--fg-555555)",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,padding:"10px 16px",fontWeight:600,cursor:"pointer",fontSize:13,display:"flex",alignItems:"center",gap:6}}>📊 Excel</button>
-          <button onClick={()=>setShowForm(true)} style={{background:"var(--bg-1e2330)",color:"var(--fg-ffffff)",border:"none",borderRadius:10,padding:"11px 20px",fontWeight:700,cursor:"pointer",fontSize:14}}>+ Nouvel OR</button>
-        </div>
-      </div>
-
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))",gap:12}}>
-        {[{label:"Total",value:stats.total,icon:"🔧",color:"var(--fg-1a1a1a)"},{label:"Ouverts",value:stats.ouvert,icon:"📂",color:"var(--fg-1e40af)"},{label:"En cours",value:stats.en_cours,icon:"⚙️",color:"var(--fg-d97706)"},{label:"En attente",value:stats.en_attente,icon:"⏳",color:"var(--fg-7c3aed)"},{label:"Terminés",value:stats.termine,icon:"✅",color:"var(--fg-059669)"}].map((k,i)=>(
-          <div key={i} style={{background:"var(--bg-ffffff)",borderRadius:14,padding:"16px 18px",border:"1px solid var(--bd-e0e0d8)"}}>
-            <div style={{fontSize:22,marginBottom:6}}>{k.icon}</div>
-            <div style={{fontSize:24,fontWeight:900,color:k.color}}>{k.value}</div>
-            <div style={{fontSize:12,color:"var(--fg-6b7280)",marginTop:3}}>{k.label}</div>
-          </div>
-        ))}
-      </div>
-
-      <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
-        <input value={filterSearch} onChange={e=>setFilterSearch(e.target.value)} placeholder="🔍  Rechercher numéro, machine, immat, technicien…" style={{flex:1,minWidth:250,padding:"10px 16px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:13,outline:"none"}}/>
-        <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
-          {[{v:"tous",l:"Tous"},...Object.entries(OR_STATUTS).map(([k,v])=>({v:k,l:v.label}))].map(f=>(
-            <button key={f.v} onClick={()=>setFilterStatut(f.v)} style={{padding:"8px 14px",borderRadius:9,border:`2px solid ${filterStatut===f.v?"var(--bd-1e2330)":"var(--bd-e0e0d8)"}`,background:filterStatut===f.v?"var(--bg-1e2330)":"var(--bg-ffffff)",color:filterStatut===f.v?"var(--fg-ffffff)":"var(--fg-555555)",fontWeight:600,cursor:"pointer",fontSize:12}}>{f.l}</button>
-          ))}
-        </div>
-      </div>
-
-      {filtered.length===0?(
-        <div style={{background:"var(--bg-ffffff)",borderRadius:14,border:"1px solid var(--bd-e0e0d8)",padding:50,textAlign:"center"}}>
-          <div style={{fontSize:44,marginBottom:12}}>🔧</div>
-          <div style={{fontWeight:700,fontSize:16,color:"var(--fg-555555)",marginBottom:8}}>Aucun ordre de réparation</div>
-          <div style={{color:"var(--fg-8a9ab8)",fontSize:13,marginBottom:20}}>Créez votre premier OR</div>
-          <button onClick={()=>setShowForm(true)} style={{padding:"10px 24px",background:"var(--bg-1e2330)",color:"var(--fg-ffffff)",border:"none",borderRadius:10,fontWeight:700,cursor:"pointer",fontSize:14}}>+ Créer un OR</button>
-        </div>
-      ):(
-        <div style={{display:"flex",flexDirection:"column",gap:10}}>
-          {filtered.map(o=>{
-            const nbPieces=o.pieces.length;
-            const nbSorties=(Array.isArray(o.pieces)?o.pieces:[]).filter(p=>p&&p.sortie).length;
-            const {total:totalCout,manquants:piecesSansPrix}=valeurPieces(o.pieces);
-            return (
-              <div key={o.id} style={{background:"var(--bg-ffffff)",borderRadius:14,border:`1px solid ${o.priorite==="urgente"?"var(--bd-fca5a5)":"var(--bd-e0e0d8)"}`,padding:"18px 22px",cursor:"pointer"}}
-                onClick={()=>setFicheOrdre(o)} onMouseEnter={e=>e.currentTarget.style.background="#f9fafb"} onMouseLeave={e=>e.currentTarget.style.background="#fff"}>
-                <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:10}}>
-                  <div style={{flex:1}}>
-                    <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:5,flexWrap:"wrap"}}>
-                      <span style={{fontFamily:"monospace",fontWeight:800,fontSize:15,color:"var(--fg-1a1a1a)"}}>{o.numero}</span>
-                      <Badge status={o.statut} map={OR_STATUTS}/><Badge status={o.priorite} map={OR_PRIORITES}/>
-                      {nomAutreSite(o)&&<span className="or-site">{nomAutreSite(o)}</span>}
-                      {(()=>{const st=chronosOuverts[String(o.id||o.numero)];return st&&chronoDepasseSeuil(st)?<span style={{background:"var(--bg-fee2e2)",color:"var(--fg-dc2626)",padding:"2px 10px",borderRadius:99,fontSize:11,fontWeight:800}}>⏱️ Chrono oublié ?</span>:null;})()}
-                    </div>
-                    <div style={{fontWeight:700,fontSize:15,color:"var(--fg-1a1a1a)",marginBottom:3}}>🚗 {o.machine}{o.immat?` — ${o.immat}`:""}</div>
-                    <div style={{fontSize:13,color:"var(--fg-6b7280)"}}>🔧 {o.typePanne}{equipeOrdre(o).length>0?` · 👤 ${texteEquipe(o)}`:""}{(o.kilometrage||o.heures_moteur)&&<span style={{marginLeft:8,fontSize:12,color:"var(--fg-8a9ab8)"}}>{o.type_compteur==="h"?`⏱ ${o.heures_moteur} h`:`📏 ${(o.kilometrage||0).toLocaleString("fr-FR")} km`}</span>}</div>
-                    {o.description&&<div style={{fontSize:12,color:"var(--fg-8a9ab8)",marginTop:3,fontStyle:"italic"}}>{o.description.slice(0,80)}{o.description.length>80?"…":""}</div>}
-                  </div>
-                  <div style={{display:"flex",gap:14,alignItems:"center",flexWrap:"wrap"}}>
-                    {nbPieces>0&&<><div style={{textAlign:"center"}}><div style={{fontSize:18,fontWeight:900,color:"var(--fg-3b82f6)"}}>{nbPieces}</div><div style={{fontSize:11,color:"var(--fg-8a9ab8)"}}>pièces</div></div>
-                    <div style={{textAlign:"center"}}><div style={{fontSize:18,fontWeight:900,color:nbSorties===nbPieces?"var(--fg-059669)":"var(--fg-d97706)"}}>{nbSorties}/{nbPieces}</div><div style={{fontSize:11,color:"var(--fg-8a9ab8)"}}>sorties</div></div></>}
-                    {totalCout>0&&<div style={{textAlign:"center"}}><div style={{fontSize:14,fontWeight:800,color:"var(--fg-1a1a1a)"}}>{formatDecimal(totalCout, 0)} €</div><div style={{fontSize:11,color:"var(--fg-8a9ab8)"}}>{piecesSansPrix?`coût, ${piecesSansPrix} sans prix`:"coût"}</div></div>}
-                    <div style={{textAlign:"right"}}><div style={{fontSize:11,color:"var(--fg-8a9ab8)"}}>Ouvert le</div><div style={{fontSize:12,fontWeight:600,color:"var(--fg-555555)"}}>{new Date(o.dateOuverture).toLocaleDateString("fr-FR")}</div></div>
-                    {canDelete&&!nomAutreSite(o)&&<button onClick={e=>{e.stopPropagation();setConfirmDeleteOR(o);}} style={{padding:"6px 10px",background:"var(--bg-fee2e2)",border:"none",borderRadius:8,cursor:"pointer",color:"var(--fg-dc2626)",fontSize:13}}>🗑</button>}
-                  </div>
-                </div>
-                {nbPieces>0&&<div style={{marginTop:10,height:5,background:"var(--bg-f3f4f6)",borderRadius:99,overflow:"hidden"}}><div style={{width:`${Math.round((nbSorties/nbPieces)*100)}%`,height:"100%",background:nbSorties===nbPieces?"var(--bg-059669)":"var(--bg-3b82f6)",borderRadius:99,transition:"width 0.4s"}}/></div>}
-              </div>
-            );
-          })}
-        </div>
-      )}
-      </>}
+      {!etroit&&<PageOrdres ordres={ordres} affiches={filtered} statuts={OR_STATUTS} filtre={filterStatut} onFiltre={setFilterStatut} recherche={filterSearch} onRecherche={setFilterSearch}
+        affinage={affinage} onAffinage={setAffinage} chronoOublie={chronoOublie} nomAutreSite={nomAutreSite}
+        onOuvrir={setFicheOrdre} onNouvelOr={()=>setShowForm(true)} onPdf={exportPDF} onExcel={exportExcel} onSupprimer={canDelete?setConfirmDeleteOR:null}/>}
 
       <MessageErreur message={erreurOR} onFermer={()=>setErreurOR("")} flottant/>
 
@@ -2040,6 +1899,7 @@ const bill15 = dureeFacturee;
 function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, siteId, onClose, onUpdate, onSortir, sortiesEnCours=[], getStock, products, refEngins=[], refVehicules=[], equivalences={} }) {
   const [searchPiece,setSearchPiece]=useState("");
   const [suggPieces,setSuggPieces]=useState([]);
+  const [suggEquivalents,setSuggEquivalents]=useState([]);
   const [note,setNote]=useState(ordre.notes||"");
   const [editDesc,setEditDesc]=useState(ordre.description||"");
   const [editMachine,setEditMachine]=useState(ordre.machine||"");
@@ -2215,6 +2075,7 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
     }
     const catalogItems=allProds.filter(p=>!usedIds.has(p.id)&&((p.name||"").toLowerCase().includes(s)||(p.id||"").toLowerCase().includes(s)));
     setSuggPieces([...filtreItems,...catalogItems].slice(0,8));
+    setSuggEquivalents(equivalentsEnStock(v,allProds,equivalences,getStock).filter(e=>!usedIds.has(e.article.id)));
   };
   const addPiece = p => {
     onUpdate({...ordre,pieces:[...ordre.pieces,{id:p.id,name:p.name,fournisseur:p.fournisseur,location:p.location,prix:p.prix,qte:1,sortie:false}]});
@@ -2498,8 +2359,9 @@ function FicheOR({ ordre, ordres=[], comptes=[], erreurNoms="", role, compte, si
             )}
             <div style={{position:"relative"}}>
               <input value={searchPiece} onChange={e=>handleSearchPiece(e.target.value)} placeholder="🔍  Ajouter une pièce…" style={{width:"100%",padding:"10px 14px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:13,outline:"none",boxSizing:"border-box"}}/>
-              {suggPieces.length>0&&(
+              {(suggPieces.length>0||suggEquivalents.length>0)&&(
                 <div style={{position:"absolute",top:"100%",left:0,right:0,background:"var(--bg-ffffff)",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,boxShadow:"0 8px 24px rgba(0,0,0,0.1)",zIndex:100,overflow:"hidden",marginTop:4}}>
+                  <EquivalentsProposes propositions={suggEquivalents} onChoisir={addPiece}/>
                   {suggPieces.map((p,i)=>{
                     if(p._type==="filtre") return(
                       <div key={`${p.id} ${i}`} onClick={()=>addPiece(p)} style={{padding:"9px 14px",cursor:"pointer",borderBottom:"1px solid var(--bd-f3f4f6)",display:"flex",justifyContent:"space-between",alignItems:"center"}}
@@ -2935,7 +2797,7 @@ function GenerateurCodebarres({ products, stockOverrides }) {
 
 
 // ── SCANNER ARTICLES ──────────────────────────────────────────────────────────
-function ScannerArticles({ products, retires, stockOverrides, setStockOverrides, mouvements, setMouvements, siteId, setOrdres }) {
+function ScannerArticles({ equivalences={}, products, retires, stockOverrides, setStockOverrides, mouvements, setMouvements, siteId, setOrdres }) {
   const pour = useDestination(useCallback(() => listerDestinations(siteId), [siteId]), () => setErreurAction(""));
   const sortiesRendables = useCallback(() => listerSortiesRendables(siteId), [siteId]);
   const [retour, setRetour] = useState(null); // « Rendre une pièce » ouvert : { article } (null = toutes les sorties)
@@ -2982,7 +2844,7 @@ function ScannerArticles({ products, retires, stockOverrides, setStockOverrides,
     if (r.article) afficherArticle(r.article);
     else {
       setFoundArticle(null);
-      setNotFound(r.statut === "inconnu" && { retire: trouverRetire(code, retires) });
+      setNotFound(r.statut === "inconnu" && { code, retire: trouverRetire(code, retires) });
       setAChoisir(r.statut === "inconnu" ? null : r);
     }
     setManualCode("");
@@ -3129,6 +2991,7 @@ function ScannerArticles({ products, retires, stockOverrides, setStockOverrides,
       <ZoneCamera actif={scanning} reduit={Boolean(foundArticle || retour)} erreur={scanError} onDemarrer={startScanner} onArreter={stopScanner}/>
       <SaisieCode code={manualCode} onCode={setManualCode} onChercher={handleManualSearch}/>
       {notFound && <ArticleInconnu retire={notFound.retire}/>}
+      <EquivalentsProposes propositions={equivalentsEnStock(foundArticle?.id??notFound?.code??"",products,equivalences,getStock)} onChoisir={afficherArticle}/>
       {aChoisir && <ChoixArticle resultat={aChoisir} onChoisir={afficherArticle}/>}
       {showSuccess && <MouvementFait fait={showSuccess}/>}
       {retour && <RendrePiece lister={sortiesRendables} article={retour.article} envoi={saving} onRendre={rendre} onToutVoir={() => setRetour({ article: null })} onFermer={() => setRetour(null)}/>}
@@ -4485,6 +4348,8 @@ export default function App() {
   const ordinateur=!tactile&&!etroit;
   const barreHaut=!etroit; // tablette comprise ; son accueil reste le tableau de bord
   const [pageChoisie,setPage]=useState(ACCUEIL);
+  const zoneDefilante=useRef(null);
+  useEffect(()=>{zoneDefilante.current?.scrollTo(0,0);},[pageChoisie]); // chaque page s'ouvre en haut
   const accueilAtelier=etroit&&Boolean(user)&&pageOuvrable("ordres",{role:user.role,siteId,modules});
   const page=pageChoisie===ACCUEIL&&!ordinateur&&!accueilAtelier?"dashboard":pageChoisie;
   const [ouvertureOrdres,setOuvertureOrdres]=useState(null); // ce que l'accueil du téléphone demande d'ouvrir dans les OR
@@ -4697,7 +4562,7 @@ export default function App() {
       droits={{reception:pageOuvrable("mouvements",droits),commander:pageOuvrable("a_commander",droits),mouvements:pageOuvrable("mouvements",droits)}}
       onReception={()=>setPage("mouvements")} onCommander={id=>{setArticleACommander(id);setPage("a_commander");}}/>;
     if(page==="dashboard") return <Dashboard siteId={siteId} stockOverrides={stockOverrides} mouvements={mouvements} ordres={ordres} products={ALL_SITE_PRODUCTS} user={user} navigateTo={setPage} seuilsOverrides={seuilsOverrides} equivalences={equivalences}/>;
-    if(page==="stock")     return <Stock stockOverrides={stockOverrides} setStockOverrides={setStockOverrides} setMouvements={setMouvements} products={PRODUCTS} siteId={siteId} user={user} customArticles={customArticles} setCustomArticles={setCustomArticles} retires={retires} remplace={remplace} onArticleModifie={a=>{const maj=l=>l.map(x=>x.id===a.id?{...x,...a}:x);setCatalogue(maj);setCustomArticles(maj);}} autoOpenNewArticle={autoOpenNewArticle} setAutoOpenNewArticle={setAutoOpenNewArticle}/>;
+    if(page==="stock")     return <Stock equivalences={equivalences} setEquivalences={setEquivalences} stockOverrides={stockOverrides} setStockOverrides={setStockOverrides} setMouvements={setMouvements} products={PRODUCTS} siteId={siteId} user={user} customArticles={customArticles} setCustomArticles={setCustomArticles} retires={retires} remplace={remplace} onArticleModifie={a=>{const maj=l=>l.map(x=>x.id===a.id?{...x,...a}:x);setCatalogue(maj);setCustomArticles(maj);}} autoOpenNewArticle={autoOpenNewArticle} setAutoOpenNewArticle={setAutoOpenNewArticle}/>;
     if(page==="mouvements") return <EntreesSorties key={siteId} setOrdres={setOrdres} mouvements={mouvements.filter(m=>!m.site_id||m.site_id===siteId)} setMouvements={setMouvements} stockOverrides={stockOverrides} setStockOverrides={setStockOverrides} siteId={siteId} products={ALL_SITE_PRODUCTS} user={user} navigateTo={setPage} setAutoOpenNewArticle={setAutoOpenNewArticle}/>;
     if(page==="chantiers") return <Chantiers user={user} siteId={siteId} mouvements={mouvements}/>;
     if(page==="outillage") return <InventaireOutillage user={user} siteId={siteId}/>;
@@ -4709,7 +4574,7 @@ export default function App() {
     if(page==="fifo")      return <GestionFIFO products={ALL_SITE_PRODUCTS} siteId={siteId} stockOverrides={stockOverrides}/>;
     if(page==="equivalences") return <Equivalences equivalences={equivalences} setEquivalences={setEquivalences} products={ALL_SITE_PRODUCTS}/>;
     if(page==="utilisateurs") return <><GestionUtilisateurs currentUser={user} siteId={siteId}/>{user.role==="admin"&&<CodesAtelier key={siteId} siteId={siteId}/>}</>;
-    if(page==="scanner")   return <ScannerArticles key={siteId} setOrdres={setOrdres} products={ALL_SITE_PRODUCTS} retires={retires} stockOverrides={stockOverrides} setStockOverrides={setStockOverrides} mouvements={mouvements} setMouvements={setMouvements} siteId={siteId}/>;
+    if(page==="scanner")   return <ScannerArticles key={siteId} equivalences={equivalences} setOrdres={setOrdres} products={ALL_SITE_PRODUCTS} retires={retires} stockOverrides={stockOverrides} setStockOverrides={setStockOverrides} mouvements={mouvements} setMouvements={setMouvements} siteId={siteId}/>;
     if(page==="barcodes")  return <GenerateurCodebarres products={PRODUCTS} stockOverrides={stockOverrides}/>;
     if(page==="location")  return <LocationMateriel locations={locations} setLocations={setLocations} siteId={siteId} products={ALL_SITE_PRODUCTS} parc={parcVehicules}/>;
     if(page==="pret")      return <PretMateriel prets={prets} setPrets={setPrets} siteId={siteId} products={ALL_SITE_PRODUCTS} parc={parcVehicules}/>;
@@ -4963,7 +4828,7 @@ export default function App() {
             pastilles={{ordres:{nombre:orEnCours},mouvements:{nombre:mouvJour},stock:{nombre:stockCritiqueCount,alerte:true},a_commander:{nombre:stockCritiqueCount,alerte:true},stock_critique:{nombre:stockCritiqueCount,alerte:true}}}
             sites={user.role==="admin"?Object.entries(SITES).map(([id,s])=>({id,label:s.label})):[]} onSite={id=>{setSiteId(id);localStorage.setItem("wms_site",id);}}
             utilisateur={user} role={ROLES[user.role]?.label||user.role} onParametres={()=>setShowParametres(true)} onMotDePasse={()=>setShowChangePwd(true)} onDeconnexion={handleLogout}/>}
-          <div className={(page===ACCUEIL&&!ordinateur)||(etroit&&(page==="ordres"||page==="scanner"))?"main-content tel-fond":"main-content"} style={{flex:1,overflowY:"auto",padding:page===ACCUEIL?0:"24px",marginTop:0}} id="main-scroll">
+          <div ref={zoneDefilante} className={(page===ACCUEIL&&!ordinateur)||(etroit&&(page==="ordres"||page==="scanner"))?"main-content tel-fond":"main-content"} style={{flex:1,overflowY:"auto",padding:page===ACCUEIL||page==="dashboard"||(page==="ordres"&&!etroit)?0:"24px",marginTop:0}} id="main-scroll">
             {/* Spacer pour mobile header */}
             <div className="mobile-header" style={{height:56,display:"block"}}/>
             {!loading&&etatSignal==="inconnu"&&echecsChargement.length===0&&<div className="avis-appareil" role="alert" style={{marginBottom:16}}>
@@ -4971,6 +4836,7 @@ export default function App() {
               <button type="button" className="mag-second" onClick={()=>setRelance(n=>n+1)}>Réessayer</button>
             </div>}
             {renderPage()}
+            <Signature/>
           </div>
         </div>
       </div>

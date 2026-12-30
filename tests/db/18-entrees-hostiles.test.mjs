@@ -122,7 +122,7 @@ describe('entrees hostiles sur les fonctions RPC', () => {
     const entiers = [-1, -2147483648, '1.0005', 'abc', 2147483648, 'NaN']
     const cas = [
       ...[...entiers, null].map(v => [`corriger_stock nouveau_stock=${court(v)}`, () => en(mag, 'corriger_stock', { p_site: SITE, p_article_id: 'H-STK', p_nouveau_stock: v })]),
-      ...entiers.map(v => [`definir_seuil seuil_min=${court(v)}`, () => en(mag, 'definir_seuil', { p_article_id: 'H-STK', p_site_id: SITE, p_seuil_min: v, p_seuil_min_equivalence: 1 })]),
+      ...[-2, ...entiers.slice(1)].map(v => [`definir_seuil seuil_min=${court(v)}`, () => en(mag, 'definir_seuil', { p_article_id: 'H-STK', p_site_id: SITE, p_seuil_min: v, p_seuil_min_equivalence: 1 })]),
       ...entiers.map(v => [`definir_seuil seuil_min_equivalence=${court(v)}`, () => en(mag, 'definir_seuil', { p_article_id: 'H-STK', p_site_id: SITE, p_seuil_min: 1, p_seuil_min_equivalence: v })]),
       ...['1.0005', 'abc', 2147483648, 'NaN'].map(v => [`appliquer_mouvement stock_initial=${court(v)}`, () => mouvement({ p_article_id: 'H-INIT', p_type: 'entree', p_stock_initial: v })]),
       ...[null, 'abc', '1.5', '9223372036854775808', -1, 0].map(v => [`maj_ordre_reparation p_id=${court(v)}`, () => maj(v, 1, { notes: 'pirate' })]),

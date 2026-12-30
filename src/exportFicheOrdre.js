@@ -144,6 +144,6 @@ export async function pdfFiche({ jsPDF, autoTable }, { ordre, temps, tarifs, sit
   }
   if (ordre.pieces.length || t.mo.lignes.length) y = bandeTotal(doc, y, t)
   if (ordre.notes) ecrireBloc(doc, 'Notes technicien', ordre.notes, { y })
-  numeroterPages(doc, `${societe} — LogiWMS — ${ordre.numero}`, 105, 292)
+  numeroterPages(doc, `${societe} — ${ordre.numero}`, 105, 289)
   return doc
 }

@@ -1,3 +1,4 @@
+import Signature from "../Signature.jsx"
 import { useEffect, useRef, useState } from "react"
 import { applyPrefs, loadPrefs, resolveTheme, savePrefs } from "../../theme/prefs.js"
 import LogoTablette from "./LogoTablette.jsx"
@@ -42,6 +43,7 @@ export default function NomsTablette({ tablette, noms, panne, avis, onReessayer,
           <button type="button" className="mag-second" onClick={() => setQuitter(true)}>Déconnecter la tablette</button>
           {quitter && <ConfirmerDeconnexion nom={tablette.nom} onConfirmer={onDeconnecter} onAnnuler={() => setQuitter(false)}/>}
         </footer>
+        <Signature/>
       </div>
     </main>
   )

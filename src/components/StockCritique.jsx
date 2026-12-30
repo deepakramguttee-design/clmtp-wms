@@ -24,7 +24,7 @@ export default function StockCritique({ products, stockOverrides, equivalences, 
 
   const getStatut = p => {
     const s=getStock(p), sm=getSM(p)
-    if (sm === 0) return "ok"
+    if (sm <= 0) return "ok" // 0 : pas de seuil ; -1 : achat unique
     if (s === 0) return "rupture"
     if (s < sm) { if(hasEquiv(p)&&getSME(p)>0&&s>=getSME(p)) return "ok"; return "critique" }
     return "ok"

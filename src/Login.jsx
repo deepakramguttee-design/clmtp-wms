@@ -1,3 +1,4 @@
+import Signature from './components/Signature.jsx'
 import { useState } from 'react'
 import { useAuth } from './AuthContext.jsx'
 import { SITE_LOGOS, SITE_LABELS } from './logoSociete.js'
@@ -123,6 +124,7 @@ export default function Login({ siteId, setSiteId }) {
           </div>
         )}
 
+        <div className="signature-nuit"><Signature/></div>
       </div>
     </div>
   )

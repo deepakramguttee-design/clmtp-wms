@@ -63,6 +63,6 @@ export async function pdfListe({ jsPDF, autoTable }, { ordres, siteId, filtre, r
     columnStyles: { 0: { cellWidth: 28, fontStyle: 'bold' }, 1: { cellWidth: 42 }, 2: { cellWidth: 20 }, 3: { cellWidth: 52 }, 4: { cellWidth: 48 }, 5: { cellWidth: 24 }, 6: { cellWidth: 18 }, 7: { cellWidth: 23, halign: 'right' }, 8: { cellWidth: 22 } },
     margin: { left: 10, right: 10 },
   })
-  numeroterPages(doc, `${societe} — LogiWMS`, 148.5, 205)
+  numeroterPages(doc, societe, 148.5, 202)
   return doc
 }

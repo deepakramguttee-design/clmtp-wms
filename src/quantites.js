@@ -56,6 +56,13 @@ export function analyserQuantite(saisie, { positif = false } = {}) {
 export const analyserQuantiteOuZero = saisie =>
   (saisie == null || (typeof saisie === 'string' && saisie.trim() === '') ? ok(0) : analyserQuantite(saisie))
 
+/** Seuil d'un article acheté une seule fois : aucun réapprovisionnement prévu, donc aucune alerte, même à zéro. */
+export const SEUIL_ACHAT_UNIQUE = -1
+
+/** Seuil minimum saisi : une quantité, zéro, ou -1 pour un achat unique. */
+export const analyserSeuil = saisie =>
+  (/^\s*[-−–]\s*1\s*$/.test(String(saisie ?? '')) ? ok(SEUIL_ACHAT_UNIQUE) : analyserQuantiteOuZero(saisie))
+
 /** Valeur lue en base : nombre JSON (PostgREST) ou texte machine « 2.000 ». Absente ou illisible : null. */
 export function quantiteDeBase(valeur) {
   if (valeur == null || valeur === '' || typeof valeur === 'boolean') return null

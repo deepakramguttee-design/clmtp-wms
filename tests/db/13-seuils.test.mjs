@@ -357,7 +357,7 @@ describe('definir_seuil apres migration', () => {
       assert.deepEqual(await etat(), { seuil_min: 0, seuil_min_equivalence: 9 })
       await definirSeuil(c, 'LIM', CR, 5, null)
 
-      for (const [min, equivalence] of [[-1, 0], [0, -1], [-1, null], [null, -1], [-2147483648, -2147483648]]) {
+      for (const [min, equivalence] of [[-2, 0], [0, -1], [-2, null], [null, -1], [-2147483648, -2147483648]]) {
         await refuse(definirSeuil(c, 'LIM', CR, min, equivalence), INVALIDE, 'PARAMETRE_INVALIDE')
       }
       // Hors bornes ou plus de 3 decimales : refuse, jamais arrondi ni tronque.

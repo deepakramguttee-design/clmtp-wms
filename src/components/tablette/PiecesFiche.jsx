@@ -52,7 +52,7 @@ export default function PiecesFiche({ s, site, ordre, clos, onModifier }) {
       </ul>
       {!clos && !ajout && <button type="button" className="mag-second" disabled={s.envoi} onClick={() => { setAvis(null); setAjout({}) }}>Ajouter une pièce</button>}
       {!clos && ajout && <div className="tel scan tab-scan">
-        <ChercherArticle s={s} site={site} reduit bloque={s.envoi} onArticle={choisir}/>
+        <ChercherArticle equivalents s={s} site={site} reduit bloque={s.envoi} onArticle={choisir}/>
         {ajout.article
           ? <FicheQuantite key={ajout.article.id} article={ajout.article} stock={site.stockDe(ajout.article)} envoi={s.envoi} inscription onConfirmer={inscrire} onAnnuler={() => setAjout(null)}/>
           : <button type="button" className="mag-second" onClick={() => setAjout(null)}>Annuler l'ajout</button>}

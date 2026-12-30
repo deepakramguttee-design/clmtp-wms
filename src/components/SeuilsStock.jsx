@@ -1,6 +1,6 @@
 import { useRef, useState } from "react"
 import { definirSeuil } from "../db.js"
-import { analyserQuantiteOuZero, formatQuantite } from "../quantites.js"
+import { SEUIL_ACHAT_UNIQUE, analyserQuantiteOuZero, analyserSeuil, formatQuantite } from "../quantites.js"
 import { clesUniques } from "../clesListe.js"
 
 const PAGE_SIZE = 50
@@ -9,6 +9,7 @@ const STATUT_CFG = {
   ok:       { bg:"var(--bg-d1fae5)", text:"var(--bg-065f46)", label:"OK" },
   critique: { bg:"var(--bg-fef3c7)", text:"var(--bg-d97706)", label:"Critique" },
   rupture:  { bg:"var(--bg-fee2e2)", text:"var(--bg-dc2626)", label:"Rupture" },
+  unique:   { bg:"var(--bg-f3f4f6)", text:"var(--fg-555555)", label:"Achat unique" },
 }
 
 export default function SeuilsStock({ products, stockOverrides, equivalences, seuilsOverrides, setSeuilsOverrides, siteId }) {
@@ -29,8 +30,9 @@ export default function SeuilsStock({ products, stockOverrides, equivalences, se
 
   const getStatut = p => {
     const stock = getStock(p)
-    if (stock === 0) return "rupture"
     const sm  = getSeuilMin(p)
+    if (sm === SEUIL_ACHAT_UNIQUE) return "unique" // pas de réapprovisionnement prévu : aucune alerte, même à zéro
+    if (stock === 0) return "rupture"
     const sme = getSeuilMinEquiv(p)
     if (sm > 0 && stock < sm) {
       if (hasEquiv(p) && sme > 0 && stock >= sme) return "ok"
@@ -64,12 +66,13 @@ export default function SeuilsStock({ products, stockOverrides, equivalences, se
 
   const startEdit = (p, field) => {
     setEditing({ id: p.id, field })
-    setEditVal(formatQuantite(field === "seuil_min" ? p._seuilMin : p._seuilMinEquiv))
+    const seuil = field === "seuil_min" ? p._seuilMin : p._seuilMinEquiv
+    setEditVal(seuil === SEUIL_ACHAT_UNIQUE ? "-1" : formatQuantite(seuil))
   }
 
   const saveEdit = async p => {
     if (!editing || editing.id !== p.id || envoiEnCours.current) return
-    const { valeur: val, erreur: refus } = analyserQuantiteOuZero(editVal)
+    const { valeur: val, erreur: refus } = (editing.field === "seuil_min" ? analyserSeuil : analyserQuantiteOuZero)(editVal)
     // Saisie illisible : rien n'est envoyé, le champ reste ouvert pour être corrigé.
     if (refus) { setErreur(`Seuil de ${p.name || p.id} : ${refus}.`); return }
     const field = editing.field
@@ -105,6 +108,7 @@ export default function SeuilsStock({ products, stockOverrides, equivalences, se
     ok:       enriched.filter(p => p._statut === "ok").length,
     critique: enriched.filter(p => p._statut === "critique").length,
     rupture:  enriched.filter(p => p._statut === "rupture").length,
+    unique:   enriched.filter(p => p._statut === "unique").length,
     avecEquiv:enriched.filter(p => p._hasEquiv).length,
   }
 
@@ -112,12 +116,13 @@ export default function SeuilsStock({ products, stockOverrides, equivalences, se
     <div style={{display:"flex",flexDirection:"column",gap:20}}>
       <div>
         <h1 style={{fontSize:22,fontWeight:900,color:"var(--fg-1a1a1a)",margin:0}}>Seuils critiques</h1>
-        <p style={{color:"var(--fg-6b7280)",fontSize:13,margin:"4px 0 0"}}>{products.length} références · Cliquez sur un seuil pour le modifier en ligne</p>
+        <p style={{color:"var(--fg-6b7280)",fontSize:13,margin:"4px 0 0"}}>{products.length} références · Cliquez sur un seuil pour le modifier en ligne. Tapez -1 pour un article acheté une seule fois : il n'aura plus d'alerte, même à zéro.</p>
       </div>
 
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))",gap:12}}>
         {[
           {label:"OK",               value:stats.ok,        icon:"✅", color:"var(--fg-059669)"},
+          {label:"Achat unique",     value:stats.unique,    icon:"1️⃣", color:"var(--fg-555555)"},
           {label:"Critique",         value:stats.critique,  icon:"⚠️", color:"var(--fg-d97706)"},
           {label:"Rupture",          value:stats.rupture,   icon:"🔴", color:"var(--fg-dc2626)"},
           {label:"Avec équivalence", value:stats.avecEquiv, icon:"↔️", color:"var(--fg-1e40af)"},
@@ -138,6 +143,7 @@ export default function SeuilsStock({ products, stockOverrides, equivalences, se
           style={{padding:"8px 12px",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,fontSize:13,outline:"none",background:"var(--bg-ffffff)"}}>
           <option value="tous">Tous les statuts</option>
           <option value="ok">✅ OK</option>
+          <option value="unique">Achat unique (-1)</option>
           <option value="critique">⚠️ Critique</option>
           <option value="rupture">🔴 Rupture</option>
         </select>
@@ -186,7 +192,7 @@ export default function SeuilsStock({ products, stockOverrides, equivalences, se
                       <td style={{padding:"9px 12px",fontWeight:700,color:"var(--fg-1e2330)",fontFamily:"monospace",fontSize:11}}>{p.id||p.sku||"—"}</td>
                       <td style={{padding:"9px 12px",maxWidth:220,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}} title={p.name||""}>{p.name||"—"}</td>
                       <td style={{padding:"9px 12px",textAlign:"center",fontWeight:700,fontSize:14,
-                        color:p._stock===0?"var(--fg-dc2626)":p._stock<p._seuilMin?"var(--fg-d97706)":"var(--fg-059669)"}}>{formatQuantite(p._stock)}</td>
+                        color:p._statut==="unique"?"var(--fg-555555)":p._stock===0?"var(--fg-dc2626)":p._stock<p._seuilMin?"var(--fg-d97706)":"var(--fg-059669)"}}>{formatQuantite(p._stock)}</td>
                       <td style={{padding:"9px 12px",textAlign:"center"}}>
                         {isEditMin
                           ? <input autoFocus type="text" inputMode="decimal" value={editVal}
@@ -196,7 +202,7 @@ export default function SeuilsStock({ products, stockOverrides, equivalences, se
                               style={{width:70,padding:"4px 8px",border:"2px solid var(--bd-1e2330)",borderRadius:7,fontSize:13,outline:"none",textAlign:"center"}}/>
                           : <button onClick={()=>startEdit(p,"seuil_min")} disabled={isSaving}
                               style={{padding:"4px 12px",background:"var(--bg-f3f4f6)",border:"1px dashed var(--bd-d1d5db)",borderRadius:7,cursor:"pointer",fontSize:12,fontWeight:700,minWidth:50}}>
-                              {isSaving?"⏳":(formatQuantite(p._seuilMin||null)||"—")}
+                              {isSaving?"⏳":p._seuilMin===SEUIL_ACHAT_UNIQUE?"-1":(formatQuantite(p._seuilMin||null)||"—")}
                             </button>
                         }
                       </td>

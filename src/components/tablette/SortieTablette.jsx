@@ -40,7 +40,7 @@ export default function SortieTablette({ s, site }) {
   return (
     <div className="tel scan tab-scan">
       {fait && <div className="tab-fait"><h2>{fait.nom}</h2><MouvementFait fait={fait}/></div>}
-      <ChercherArticle s={s} site={site} reduit={Boolean(article)} bloque={s.envoi} onArticle={choisir}/>
+      <ChercherArticle equivalents s={s} site={site} reduit={Boolean(article)} bloque={s.envoi} onArticle={choisir}/>
       {article && <FicheQuantite key={article.id} article={article} stock={site.stockDe(article)} envoi={s.envoi} refus={refus}
         choix={<ChoixDestination {...pour.props} bloque={s.envoi}/>} manque={pour.avis} onConfirmer={sortir} onAnnuler={() => setArticle(null)}/>}
     </div>

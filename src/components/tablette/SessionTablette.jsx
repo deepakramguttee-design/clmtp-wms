@@ -1,3 +1,4 @@
+import Signature from "../Signature.jsx"
 import { useEffect, useState } from "react"
 import AccueilTablette from "./AccueilTablette.jsx"
 import HeuresTablette from "./HeuresTablette.jsx"
@@ -39,6 +40,7 @@ export default function SessionTablette({ session, siteId, site, noms, saisies, 
             {site.panne && <div role="alert" className="tab-avis" data-ton="refus"><p>{site.panne}</p><button type="button" className="mag-fort" onClick={site.charger}>Réessayer</button></div>}
             {Page ? <Page s={s} site={site} noms={noms} ordreId={page.ordreId} onAccueil={() => aller("accueil")}/> : <AccueilTablette s={s} site={site} onAller={aller}/>}
           </>}
+        <Signature/>
       </div>
     </main>
   )

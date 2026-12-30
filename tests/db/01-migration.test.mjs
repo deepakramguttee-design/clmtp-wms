@@ -58,7 +58,7 @@ describe('migration appliquee sur des donnees existantes', () => {
       '20261227140000_chrono_tablette.sql', '20261227150000_technicien3.sql',
       '20261227160000_heures_fermer_ecriture.sql', '20261227170000_remplacer_stock.sql', '20261227180000_articles_retires.sql',
       '20261227190000_destination_sortie.sql', '20261227200000_rendre_piece.sql', '20261227210000_couts_chantiers.sql',
-      '20261227220000_precision_prix.sql', '20261227230000_valeur_stock.sql', '20261230160000_or_visibles_tous_sites.sql'])
+      '20261227220000_precision_prix.sql', '20261227230000_valeur_stock.sql', '20261230160000_or_visibles_tous_sites.sql', '20261230190000_seuil_achat_unique.sql'])
     assert.deepEqual(await base.sql(`SELECT article_id, stock, site_id FROM public.stock_overrides ORDER BY article_id`), [
       { article_id: 'A-COMMUN', stock: 10, site_id: 'clmtp_sable' },
       { article_id: 'A-CR-SEUL', stock: 4, site_id: 'claisse_rail' },
@@ -184,6 +184,14 @@ describe('fonctions et droits apres migration', () => {
     await Promise.all(Array.from({ length: 12 }, (_, i) => base.commeUtilisateur(magCr, c => rpc(c, 'appliquer_mouvements', {
       p_site: 'claisse_rail', p_type: 'sortie', p_lignes: lot(i % 2 ? ['L-A', 'L-Z'] : ['L-Z', 'L-A'], 1) }))))
     assert.deepEqual([await stock('L-A'), await stock('L-Z')], [40, 42])
+  })
+
+  test('seuil -1 (achat unique) accepte et garde, tout autre negatif refuse', async () => {
+    const poser = (min, equiv = null) => base.commeUtilisateur(magCr, c => rpc(c, 'definir_seuil', { p_article_id: 'SEUIL-UNIQUE', p_site_id: 'claisse_rail', p_seuil_min: min, p_seuil_min_equivalence: equiv, p_defaut_seuil_min: -1 }))
+    assert.equal(Number((await poser(-1)).seuil_min), -1)
+    assert.equal(Number((await poser(null, 2)).seuil_min), -1)
+    for (const [min, equiv] of [[-2, null], [-0.5, null], [null, -1]]) await assert.rejects(poser(min, equiv), e => e.code === '22023')
+    assert.equal(Number((await poser(4)).seuil_min), 4)
   })
 
   test('definir_seuil ne cree aucune ligne de stock et ne touche jamais au stock', async () => {

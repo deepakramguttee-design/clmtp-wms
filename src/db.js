@@ -439,16 +439,20 @@ export async function getEquivalences() {
 }
 
 export async function addEquivalence(articleId, equivalentId) {
-  await supabase.from('equivalences').insert([
+  // Paire déjà posée par un autre poste : pas une erreur.
+  const { error } = await supabase.from('equivalences').upsert([
     { article_id: articleId, equivalent_id: equivalentId },
     { article_id: equivalentId, equivalent_id: articleId },
-  ])
+  ], { onConflict: 'article_id,equivalent_id', ignoreDuplicates: true })
+  if (error) throw error
 }
 
 export async function removeEquivalence(articleId, equivalentId) {
-  await supabase.from('equivalences')
-    .delete()
-    .or(`and(article_id.eq.${articleId},equivalent_id.eq.${equivalentId}),and(article_id.eq.${equivalentId},equivalent_id.eq.${articleId})`)
+  // Deux suppressions simples : une référence avec virgule ou parenthèse casserait un filtre « or » écrit en texte.
+  for (const [a, b] of [[articleId, equivalentId], [equivalentId, articleId]]) {
+    const { error } = await supabase.from('equivalences').delete().eq('article_id', a).eq('equivalent_id', b)
+    if (error) throw error
+  }
 }
 
 // ── ORDRES DE RÉPARATION ──────────────────────────────────────────────────────

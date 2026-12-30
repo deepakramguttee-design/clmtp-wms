@@ -120,7 +120,7 @@ describe('revue adverse : schema migre', () => {
     await seuil(10, null, 3, 0)                                   // poste B : seuil mini 10, l'equivalence prend la valeur affichee (0)
     const apres = await seuil(null, 2, 3, 0)                      // poste A, liste perimee : ne touche que l'equivalence
     assert.deepEqual([apres.seuil_min, apres.seuil_min_equivalence], [10, 2])
-    await refuse(seuil(null, null, -1, null), '22023', 'PARAMETRE_INVALIDE')
+    await refuse(seuil(null, null, -2, null), '22023', 'PARAMETRE_INVALIDE')
   })
 })
 

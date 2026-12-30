@@ -8,7 +8,7 @@ export async function pdfBonCommande({ jsPDF, autoTable }, { numero, site, creeP
   const maintenant = new Date(), date = dateFr(maintenant), societe = identiteSite(site).nom
   const tx = dessinerLogoPdf(doc, await chargerLogo(site, charger), 15, 12, 22)
   doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(17, 24, 39); doc.text(societe, tx, 20)
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(75, 85, 99); doc.text("Gestion d'entrepôt — LogiWMS", tx, 27)
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(75, 85, 99); doc.text("Magasin et atelier", tx, 27)
 
   doc.setFillColor(17, 24, 39); doc.roundedRect(135, 12, 60, 26, 3, 3, 'F')
   doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(255, 255, 255); doc.text('DEMANDE DE DEVIS', 165, 20, { align: 'center' })
@@ -42,7 +42,7 @@ export async function pdfBonCommande({ jsPDF, autoTable }, { numero, site, creeP
   })
   if (notes) ecrireBloc(doc, 'NOTES :', notes, { x: 15, y: doc.lastAutoTable.finalY + 12 })
 
-  numeroterPages(doc, `${societe} — LogiWMS`, 105, 290)
+  numeroterPages(doc, societe, 105, 288)
   for (let i = 1; i <= doc.getNumberOfPages(); i++) { doc.setPage(i); doc.text(`${numero} — Imprimé le ${date}`, 105, 285, { align: 'center' }) }
   return doc
 }

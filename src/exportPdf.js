@@ -1,3 +1,4 @@
+
 // Outils communs aux PDF. Les polices standard de jsPDF n'écrivent que le jeu Windows-1252 :
 // un seul autre caractère (espace fine de « 123 456 », ≤, →) rend toute la ligne illisible.
 const HORS_LATIN1 = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ'
@@ -49,6 +50,7 @@ export function ecrireBloc(doc, titre, texte, { x = 14, y, largeur = 180, taille
   return y + 4
 }
 
+/** Pied de chaque page : numéro et libellé. */
 export function numeroterPages(doc, libelle, x, y) {
   const pages = doc.getNumberOfPages()
   for (let i = 1; i <= pages; i++) {

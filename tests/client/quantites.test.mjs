@@ -92,3 +92,11 @@ test('import : prix francais lu, prix illisible ou liste vide refuses sans ecrit
   assert.equal(appels.length, 0)
   journal.mock.restore()
 })
+
+test('seuil : -1 accepte pour un achat unique, tout autre negatif refuse', async () => {
+  const { analyserSeuil, SEUIL_ACHAT_UNIQUE } = await import('../../src/quantites.js')
+  for (const saisie of ['-1', ' -1 ', '- 1', -1]) assert.equal(analyserSeuil(saisie).valeur, SEUIL_ACHAT_UNIQUE)
+  for (const saisie of ['-2', '-1,5', 'abc']) assert.ok(analyserSeuil(saisie).erreur, saisie)
+  assert.equal(analyserSeuil('').valeur, 0)
+  assert.equal(analyserSeuil('2,5').valeur, 2.5)
+})
