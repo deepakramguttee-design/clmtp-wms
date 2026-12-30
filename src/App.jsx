@@ -2800,6 +2800,7 @@ function GenerateurCodebarres({ products, stockOverrides }) {
 
 // ── SCANNER ARTICLES ──────────────────────────────────────────────────────────
 function ScannerArticles({ equivalences={}, products, retires, stockOverrides, setStockOverrides, mouvements, setMouvements, siteId, setOrdres }) {
+  const { role } = useAuth();
   const pour = useDestination(useCallback(() => listerDestinations(siteId), [siteId]), () => setErreurAction(""));
   const sortiesRendables = useCallback(() => listerSortiesRendables(siteId), [siteId]);
   const [retour, setRetour] = useState(null); // « Rendre une pièce » ouvert : { article } (null = toutes les sorties)
@@ -2999,7 +3000,7 @@ function ScannerArticles({ equivalences={}, products, retires, stockOverrides, s
       {retour && <RendrePiece lister={sortiesRendables} article={retour.article} envoi={saving} onRendre={rendre} onToutVoir={() => setRetour({ article: null })} onFermer={() => setRetour(null)}/>}
       {!retour && !foundArticle && <button type="button" className="mag-second ret-ouvrir" onClick={() => ouvrirRetour(null)}>Rendre une pièce</button>}
       {!retour && foundArticle && <FicheArticle article={foundArticle} stock={s} etat={st} onRendre={() => ouvrirRetour(foundArticle)}
-        reception={receptionAffichee({ tactile, etroit, commencee: false })} onMode={mode => { pour.vider(); setActionMode(mode); }} saisie={{
+        reception={receptionAffichee({ tactile, etroit, commencee: false, role })} onMode={mode => { pour.vider(); setActionMode(mode); }} saisie={{
         choix: <ChoixDestination {...pour.props} bloque={saving}/>, manque: pour.avis, mode: actionMode, quantite, onQuantite: setQuantite, envoi: saving,
         onMoins: () => setQuantite(q => formatQuantite(Math.max(1, retirerQuantite(lireQuantite(q), 1)))),
         onPlus: () => setQuantite(q => formatQuantite(ajouterQuantite(lireQuantite(q), 1))),
@@ -4862,7 +4863,7 @@ export default function App() {
       </div>
 
       {/* BOTTOM NAV (mobile uniquement) */}
-      <BarreBas pages={pagesBarreBas(NAV)} page={page==="dashboard"&&!accueilAtelier?ACCUEIL:page} onPage={setPage} pastilles={{ordres:orEnCours,mouvements:mouvJour}} menuOuvert={sidebar} onPlus={()=>setSidebar(s=>!s)}/>
+      <BarreBas pages={pagesBarreBas(NAV)} page={page==="dashboard"&&!accueilAtelier?ACCUEIL:page} onPage={setPage} pastilles={{ordres:orEnCours}} menuOuvert={sidebar} onPlus={()=>setSidebar(s=>!s)}/>
 
       {/* Modal Changer mot de passe */}
       {erreurBase&&<BandeauErreurBase erreur={erreurBase} onFermer={()=>setErreurBase(null)}/>}

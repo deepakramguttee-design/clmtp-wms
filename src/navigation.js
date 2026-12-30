@@ -120,8 +120,14 @@ export function pageVisible(item, { role, siteId, modules }) {
 const PAGES_BARRE_BAS = 5;
 
 /** « Accueil », puis les premières pages du menu. Les autres, dont le tableau de bord, sont derrière « Plus ». */
-export const pagesBarreBas = pages =>
-  [{ id: ACCUEIL, label: "Accueil" }, ...pages.filter(p => p.id !== "dashboard")].slice(0, PAGES_BARRE_BAS);
+export function pagesBarreBas(pages) {
+  const mouvements = pages.find(p => p.id === "mouvements");
+  // Administrateur : entrées et sorties sous la main, à la place des statistiques.
+  const suite = mouvements && pages.some(p => p.id === "admin")
+    ? [{ ...mouvements, court: "Entrées\nSorties" }, ...pages.filter(p => !["dashboard", "statistiques", "mouvements"].includes(p.id))]
+    : pages.filter(p => p.id !== "dashboard");
+  return [{ id: ACCUEIL, label: "Accueil" }, ...suite].slice(0, PAGES_BARRE_BAS);
+}
 
 const LIBELLES_COURTS = {
   admin:"Admin", statistiques:"Stats", stock_critique:"Critique", barcodes:"Codes",
@@ -129,7 +135,7 @@ const LIBELLES_COURTS = {
 };
 
 /** Libellé qui tient dans une case de la barre du bas. */
-export const libelleCourt = ({ id, label }) => LIBELLES_COURTS[id] ?? label.split(" ")[0];
+export const libelleCourt = ({ id, label, court }) => court ?? LIBELLES_COURTS[id] ?? label.split(" ")[0];
 
 // ── BARRE DU HAUT (ordinateur) ───────────────────────────────────────────────
 // Mêmes pages et mêmes droits que NAV_SECTIONS, rangés en quatre groupes. "accueil" : accueil du magasin sur ordinateur, de

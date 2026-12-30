@@ -14,3 +14,10 @@ test('reception commencee : jamais masquee', () => {
     assert.equal(receptionAffichee({ tactile, etroit, commencee: true }), true)
   }
 })
+
+test('administrateur : reception affichee aussi sur telephone et tablette, pas pour les autres roles', () => {
+  const surTelephone = role => receptionAffichee({ tactile: true, etroit: true, commencee: false, role })
+  assert.equal(surTelephone('admin'), true)
+  assert.equal(receptionAffichee({ tactile: true, etroit: false, commencee: false, role: 'admin' }), true)
+  for (const role of ['magasinier', 'technicien', 'lecteur', undefined]) assert.equal(surTelephone(role), false)
+})

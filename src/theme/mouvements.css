@@ -60,7 +60,8 @@
 .mvt-filtres button:hover{background:var(--mag-creux);}
 .mvt-filtres button[aria-pressed="true"]{border-color:var(--mag-nuit2);background:var(--mag-nuit2);color:#fff;}
 .mvt-portee{margin:0 0 12px;color:var(--mag-t2);}
-.mvt-tableau{overflow-x:auto;}
+/* position : retient les libellés cachés du tableau, qui élargiraient toute la page sur téléphone */
+.mvt-tableau{position:relative;overflow-x:auto;}
 .mvt-tableau table{width:100%;min-width:960px;border-collapse:collapse;}
 .mvt-tableau :is(th,td){padding:10px 12px;border-top:1px solid var(--mag-trait);text-align:left;vertical-align:top;font-size:16px;overflow-wrap:anywhere;}
 .mvt-tableau th{color:var(--mag-t2);font-size:15px;font-weight:600;white-space:nowrap;}

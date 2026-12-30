@@ -45,7 +45,7 @@ function useListeReception(utilisateur, siteId, enCours, surAutreOnglet) {
  * Réception d'un BL par scan. À monter avec key = utilisateur + site.
  * onEnregistre({ mouvements, stocks }) : met à jour le stock et l'historique affichés.
  */
-export default function ReceptionScan({ products, siteId, utilisateur, voitPrix, onEnregistre }) {
+export default function ReceptionScan({ products, siteId, utilisateur, role, voitPrix, onEnregistre }) {
   const enCours = useRef(false) // garde-fou synchrone : un double clic n'envoie qu'une fois
   const [code, setCode] = useState("")
   const [message, setMessage] = useState(null) // { ton, texte, discret } ; discret = ne déplace pas la page
@@ -62,7 +62,7 @@ export default function ReceptionScan({ products, siteId, utilisateur, voitPrix,
   const tactile = useMedia(POINTEUR_TACTILE)
   const etroit = useMedia(ECRAN_ETROIT)
   // Masqué, l'écran reste monté : rien n'est perdu si la fenêtre change de taille.
-  const affichee = receptionAffichee({ tactile, etroit, commencee: envoi || code !== "" || estCommencee(liste) })
+  const affichee = receptionAffichee({ tactile, etroit, commencee: envoi || code !== "" || estCommencee(liste), role })
 
   const dire = (ton, texte) => setMessage({ ton, texte })
   const allerAuScan = () => champScan.current?.focus()

@@ -34,7 +34,7 @@ test('barre du bas : Accueil en premier, pas de tableau de bord, libelles courts
     assert.equal(pages[0].id, ACCUEIL)
     assert.ok(!pages.some(p => p.id === 'dashboard'))
     assert.equal(new Set(libelles).size, 5, `${role} ${libelles}`)
-    assert.ok(libelles.every(l => l.length <= 8), `${role} ${libelles}`)
+    assert.ok(libelles.every(l => l.split('\n').every(ligne => ligne.length <= 8)), `${role} ${libelles}`)
   }
 })
 
@@ -42,7 +42,7 @@ test('barre du bas selon le role', () => {
   const barre = role => pagesBarreBas(menu({ role, siteId: 'stmf', modules: null })).map(p => p.id).join(' ')
   assert.equal(barre('technicien'), 'accueil stock scanner ordres equivalences')
   assert.equal(barre('magasinier'), 'accueil stock stock_critique mouvements barcodes')
-  assert.equal(barre('admin'), 'accueil admin statistiques stock stock_critique')
+  assert.equal(barre('admin'), 'accueil mouvements admin stock stock_critique')
   assert.equal(barre('lecteur'), 'accueil stock scanner vue_eclatee ref_filtres')
 })
 

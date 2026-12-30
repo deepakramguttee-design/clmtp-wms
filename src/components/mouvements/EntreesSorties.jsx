@@ -20,7 +20,7 @@ const detailsDe = (type, infos, choix) => (type === "sortie" ? [["Pour", libelle
   ["Motif", MOTIFS_ENTREE.find(([valeur]) => valeur === infos.motif)[1]], ["N° de BL", infos.numBl.trim()], ["N° de BDC", infos.numBdc.trim()], ["Référence", infos.reference.trim()],
 ].filter(([, valeur]) => valeur))
 
-/** Page « Entrées / Sorties ». Une entrée de marchandise ne se saisit que sur l'ordinateur du magasin. */
+/** Page « Entrées / Sorties ». Une entrée de marchandise se saisit sur l'ordinateur du magasin, ou partout pour un administrateur. */
 export default function EntreesSorties({ mouvements, setMouvements, stockOverrides, setStockOverrides, siteId, products, user, navigateTo, setAutoOpenNewArticle, setOrdres }) {
   const tactile = useMedia(POINTEUR_TACTILE), etroit = useMedia(ECRAN_ETROIT)
   const [choix, setChoix] = useState(() => (receptionEnCours(user.id, siteId) ? "scan" : tactile || etroit ? "sortie" : "entree")) // une réception laissée en cours se rouvre
@@ -37,7 +37,7 @@ export default function EntreesSorties({ mouvements, setMouvements, stockOverrid
 
   // Une saisie commencée sur l'ordinateur garde son sens si la fenêtre est rétrécie.
   const commencee = choix === "scan" ? receptionEnCours(user.id, siteId) : lignes.some(l => l.article || l.quantite) || Object.values(infos).some(Boolean)
-  const reception = receptionAffichee({ tactile, etroit, commencee: choix !== "sortie" && commencee })
+  const reception = receptionAffichee({ tactile, etroit, commencee: choix !== "sortie" && commencee, role: user.role })
   const actif = reception ? choix : "sortie"
   const type = actif === "entree" ? "entree" : "sortie"
   const stockDe = p => stockOverrides[p.id] ?? p.stock ?? 0
@@ -98,7 +98,7 @@ export default function EntreesSorties({ mouvements, setMouvements, stockOverrid
       </div>
       {/* Prix : cette page les montre à tous ceux qui y ont accès */}
       {actif === "scan"
-        ? <ReceptionScan key={`${user.id} ${siteId}`} products={products} siteId={siteId} utilisateur={user.id} voitPrix onEnregistre={recevoir}/>
+        ? <ReceptionScan role={user.role} key={`${user.id} ${siteId}`} products={products} siteId={siteId} utilisateur={user.id} voitPrix onEnregistre={recevoir}/>
         : <FormulaireMouvement type={type} lignes={lignes} infos={infos} pour={pour} products={products} siteId={siteId} stockDe={stockDe} bloque={envoi} manque={manque} erreur={recap ? "" : erreur}
           onLigne={(cle, champs) => setLignes(prev => prev.map(l => (l.cle === cle ? { ...l, ...champs } : l)))} onAjouter={() => setLignes(prev => [...prev, nouvelleLigne()])}
           onRetirer={cle => setLignes(prev => prev.filter(l => l.cle !== cle))} onInfos={setInfos} onCreer={creerArticle} onValider={() => { setErreur(""); setRecap(true) }}/>}
