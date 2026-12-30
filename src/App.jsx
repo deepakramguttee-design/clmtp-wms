@@ -40,7 +40,7 @@ import BarreHaut from "./components/BarreHaut.jsx";
 import BarreBas from "./components/BarreBas.jsx";
 import { useMedia } from "./components/useMedia.js";
 import { ECRAN_ETROIT, POINTEUR_TACTILE, receptionAffichee } from "./posteReception.js";
-import { ACCUEIL, DEFAULT_PERMISSIONS, NAV_ALL, NAV_SECTIONS, groupesDePages, pageOuvrable, pageVisible, pagesBarreBas } from "./navigation.js";
+import { ACCUEIL, DEFAULT_PERMISSIONS, NAV_ALL, NAV_SECTIONS, choisitSonSite, estResponsable, groupesDePages, pageOuvrable, pageVisible, pagesBarreBas, voitLesCouts } from "./navigation.js";
 // parc.js supprimé — données migrées vers Supabase (table parc_vehicules)
 import { supabase } from "./supabase.js";
 import { safeSheetToJson, tooLarge } from "./xlsxSafe.js";
@@ -54,6 +54,7 @@ import ImportCatalogue from "./components/ImportCatalogue.jsx";
 import RemplacerStock from "./components/RemplacerStock.jsx";
 import { SITE_STATIQUE, articlesDuSite, trouverRetire } from "./catalogueSite.js";
 import { lireSignal, oublierSignal } from "./signalCatalogue.js";
+import { emailDeConnexion, estIdentifiant, MOT_DE_PASSE_MIN, nomDeConnexion, proposerIdentifiant, refusConnexion } from "./identifiant.js";
 import { articleAffiche, ecrireEditions, lireEditions, resumeEdition, sansEdition, stockAffiche } from "./editionsLocales.js";
 import { clesUniques } from "./clesListe.js";
 import SaisieHeures from "./components/SaisieHeures.jsx";
@@ -205,7 +206,7 @@ function Dashboard({ siteId, stockOverrides, mouvements, ordres, products, user,
     {libelle:"Ce mois-ci",nombre:mouvements.filter(m=>cleMois(versDate(m))===cleMois(maintenant)).length},
   ];
 
-  return <TableauBord stock={stats} valeur={valeurSite?.total??null} noteValeur={noteValeur} ordres={ordres} enCours={orOuverts.length} flux={flux}
+  return <TableauBord stock={stats} valeurCachee={!voitLesCouts(user?.role)} valeur={valeurSite?.total??null} noteValeur={noteValeur} ordres={ordres} enCours={orOuverts.length} flux={flux}
     alertes={alertes.map(p=>({id:p.id,nom:p.name,detail:[p.id,p.fournisseur].filter(Boolean).join(", "),stock:getStock(p),minimum:getSeuilMin(p)}))}
     derniers={orDerniers.map(o=>({id:o.id,numero:o.numero,machine:o.machine,site:nomSiteSiAutre(o,siteId),statut:o.statut,etat:OR_STATUTS[o.statut]?.label??o.statut}))}
     onAdmin={user?.role==="admin"&&navigateTo?()=>navigateTo("admin"):null} onStock={()=>navigateTo("stock")} onCritique={()=>navigateTo("stock_critique")} onOrdres={voirOrdres}/>;
@@ -3803,6 +3804,8 @@ const SITES = {
 const ROLES = {
   admin:                  { label: "Administrateur",          color: "#7c3aed", bg: "#f3e8ff", icon: "👑" },
   technicien:             { label: "Technicien",              color: "#1e40af", bg: "#dbeafe", icon: "🔧" },
+  responsable_atelier:    { label: "Responsable d'atelier",   color: "#3730a3", bg: "#e0e7ff", icon: "🛠️" },
+  responsable_materiel:   { label: "Responsable matériel et des ateliers", color: "#9f1239", bg: "#ffe4e6", icon: "🚜" },
   magasinier:             { label: "Magasinier",              color: "#0891b2", bg: "#e0f2fe", icon: "📦" },
   preparateur:            { label: "Préparateur chantier",    color: "#b45309", bg: "#fef3c7", icon: "🏗️" },
   magasinier_preparateur: { label: "Magasinier / Préparateur",color: "#0f766e", bg: "#ccfbf1", icon: "📦🏗️" },
@@ -3880,7 +3883,7 @@ function GestionUtilisateurs({ currentUser, siteId }) {
   const openEdit = u => {
     setEditUser(u);
     const fullName=`${u.prenom} ${u.nom}`;
-    setForm({nom:u.nom,prenom:u.prenom,email:u.email,role:u.role,site:u.site_id||siteId,
+    setForm({nom:u.nom,prenom:u.prenom,email:nomDeConnexion(u.email),role:u.role,site:u.site_id||siteId,
       tauxHoraire:tarifs[fullName]!==undefined?String(tarifs[fullName]):""});
     setShowForm(true);
   };
@@ -3938,17 +3941,21 @@ function GestionUtilisateurs({ currentUser, siteId }) {
   const handleSave = async () => {
     if(!form.nom||!form.prenom||!form.email) return;
     if(!editUser && !form.password) return;
+    const refus=refusConnexion(form.email)||(!editUser&&form.password.length<MOT_DE_PASSE_MIN?`Le mot de passe doit avoir au moins ${MOT_DE_PASSE_MIN} caractères.`:"");
+    if(refus){ alert(refus); return; }
+    const email=emailDeConnexion(form.email);
     setSaving(true);
     if(editUser) {
-      const upd = {nom:form.nom,prenom:form.prenom,email:form.email,role:form.role,site_id:form.site};
+      const upd = {nom:form.nom,prenom:form.prenom,email,role:form.role,site_id:form.site};
       await updateUtilisateur(editUser.id, upd);
       setUsers(prev=>prev.map(u=>u.id===editUser.id?{...u,...upd}:u));
     } else {
       const { data, error } = await supabase.functions.invoke('create-auth-user', {
-        body: { email: form.email, password: form.password, nom: form.nom, prenom: form.prenom, role: form.role, site_id: form.site },
+        body: { email, password: form.password, nom: form.nom, prenom: form.prenom, role: form.role, site_id: form.site },
       });
       if(error || data?.error) {
-        alert(`Erreur : ${data?.error || error?.message}`);
+        const detail=data?.error||(await error?.context?.json?.().catch(()=>null))?.error||error?.message||"";
+        alert(/already|duplicate/i.test(detail)?`« ${form.email} » est déjà pris : choisissez un autre identifiant.`:`Le compte n'a pas été créé : ${detail}`);
         setSaving(false); return;
       }
       if(data?.user) setUsers(prev=>[data.user,...prev]);
@@ -4028,7 +4035,7 @@ function GestionUtilisateurs({ currentUser, siteId }) {
         ) : (
           <table style={{width:"100%",borderCollapse:"collapse"}}>
             <thead><tr style={{background:"var(--bg-1e2330)"}}>
-              {["Utilisateur","Email","Site","Rôle","Accès","Taux horaire","Statut","Dernière connexion","Actions"].map(h=>(
+              {["Utilisateur","Connexion","Site","Rôle","Accès","Taux horaire","Statut","Dernière connexion","Actions"].map(h=>(
                 <th key={h} style={{padding:"11px 14px",textAlign:"left",fontSize:11,fontWeight:700,color:"var(--fg-8a9ab8)",textTransform:"uppercase",letterSpacing:0.5,whiteSpace:"nowrap"}}>{h}</th>
               ))}
             </tr></thead>
@@ -4051,7 +4058,7 @@ function GestionUtilisateurs({ currentUser, siteId }) {
                         </div>
                       </div>
                     </td>
-                    <td style={{padding:"12px 14px",fontSize:13,color:"var(--fg-555555)"}}>{u.email}</td>
+                    <td style={{padding:"12px 14px",fontSize:13,color:"var(--fg-555555)"}}>{nomDeConnexion(u.email)}</td>
                     <td style={{padding:"12px 14px"}}>
                       {SITES[u.site_id]&&<span style={{background:SITES[u.site_id].bg,color:SITES[u.site_id].color,padding:"3px 10px",borderRadius:99,fontSize:11,fontWeight:700,whiteSpace:"nowrap"}}>{SITES[u.site_id].label}</span>}
                     </td>
@@ -4166,16 +4173,19 @@ function GestionUtilisateurs({ currentUser, siteId }) {
                 ))}
               </div>
               <div>
-                <label style={{fontSize:12,fontWeight:600,color:"var(--fg-555555)",display:"block",marginBottom:5}}>Email *</label>
-                <input type="email" value={form.email} onChange={e=>setForm(p=>({...p,email:e.target.value}))} placeholder="jean.dupont@email.fr"
+                <label style={{fontSize:12,fontWeight:600,color:"var(--fg-555555)",display:"block",marginBottom:5}}>Identifiant de connexion (ou email) *</label>
+                <input type="text" value={form.email} onChange={e=>setForm(p=>({...p,email:e.target.value}))} placeholder={proposerIdentifiant(form.prenom,form.nom)||"j.dupont"}
+                  disabled={!!editUser&&estIdentifiant(editUser.email)} autoComplete="off" autoCapitalize="none" spellCheck={false}
+                  onFocus={()=>{if(!editUser&&!form.email)setForm(p=>({...p,email:proposerIdentifiant(p.prenom,p.nom)}))}}
                   style={{width:"100%",padding:"10px 13px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:13,outline:"none",boxSizing:"border-box"}}/>
+                <div style={{fontSize:13,color:"var(--fg-6b7280)",marginTop:3}}>{editUser?"Pour se connecter, cette personne garde ce qui a été choisi à la création du compte.":"C'est ce que la personne tape pour se connecter. Sans email, vous seul pouvez lui donner un nouveau mot de passe."}</div>
               </div>
               {!editUser&&(
                 <div>
                   <label style={{fontSize:12,fontWeight:600,color:"var(--fg-555555)",display:"block",marginBottom:5}}>Mot de passe initial *</label>
                   <div style={{position:"relative"}}>
                     <input type={showCreatePwd?"text":"password"} value={form.password||""} onChange={e=>setForm(p=>({...p,password:e.target.value}))}
-                      placeholder="Min. 6 caractères" autoComplete="new-password"
+                      placeholder={`Min. ${MOT_DE_PASSE_MIN} caractères`} autoComplete="new-password"
                       style={{width:"100%",padding:"10px 40px 10px 13px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:13,outline:"none",boxSizing:"border-box"}}/>
                     <button type="button" onClick={()=>setShowCreatePwd(s=>!s)} style={{position:"absolute",right:10,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",cursor:"pointer",fontSize:15,color:"var(--fg-6b7280)"}}>
                       {showCreatePwd?"🙈":"👁"}
@@ -4220,6 +4230,7 @@ function GestionUtilisateurs({ currentUser, siteId }) {
               <div style={{padding:"10px 14px",background:"var(--bg-f9fafb)",borderRadius:10,fontSize:12,color:"var(--fg-6b7280)"}}>
                 <strong>Accès par défaut :</strong> {form.role==="admin"?"Tous les modules":
                  form.role==="technicien"?"Stocks, Scanner, OR, Équivalences":
+                 estResponsable(form.role)?"3 sites : Stocks, OR, Sorties, Location, Prêt, Parc, Demandes de devis":
                  form.role==="magasinier"?"Stocks, Scanner, Entrées/Sorties, OR, Équivalences":
                  form.role==="preparateur"?"Stocks, Scanner, OR, Location, Prêt, Équivalences":
                  form.role==="magasinier_preparateur"?"Stocks, Scanner, Entrées/Sorties, OR, Location, Prêt, Équivalences":
@@ -4254,7 +4265,7 @@ function GestionUtilisateurs({ currentUser, siteId }) {
                 type="password"
                 value={resetPwdInput}
                 onChange={e=>setResetPwdInput(e.target.value)}
-                placeholder="Min. 6 caractères"
+                placeholder={`Min. ${MOT_DE_PASSE_MIN} caractères`}
                 autoComplete="new-password"
                 style={{width:"100%",padding:"10px 13px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:13,outline:"none",boxSizing:"border-box"}}
               />
@@ -4264,8 +4275,8 @@ function GestionUtilisateurs({ currentUser, siteId }) {
               <button onClick={()=>{setResetPwdUser(null);setResetPwdInput('');}} style={{flex:1,padding:"12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:10,fontWeight:600,cursor:"pointer"}}>Annuler</button>
               <button
                 onClick={()=>handleAdminResetPassword(resetPwdUser,resetPwdInput)}
-                disabled={resetPwdSaving||resetPwdInput.length<6}
-                style={{flex:2,padding:"12px",background:resetPwdSaving||resetPwdInput.length<6?"var(--bg-e0e0d8)":"var(--bg-d97706)",color:resetPwdSaving||resetPwdInput.length<6?"var(--fg-8a9ab8)":"var(--fg-ffffff)",border:"none",borderRadius:10,fontWeight:700,cursor:resetPwdSaving||resetPwdInput.length<6?"not-allowed":"pointer",fontSize:14}}
+                disabled={resetPwdSaving||resetPwdInput.length<MOT_DE_PASSE_MIN}
+                style={{flex:2,padding:"12px",background:resetPwdSaving||resetPwdInput.length<MOT_DE_PASSE_MIN?"var(--bg-e0e0d8)":"var(--bg-d97706)",color:resetPwdSaving||resetPwdInput.length<MOT_DE_PASSE_MIN?"var(--fg-8a9ab8)":"var(--fg-ffffff)",border:"none",borderRadius:10,fontWeight:700,cursor:resetPwdSaving||resetPwdInput.length<MOT_DE_PASSE_MIN?"not-allowed":"pointer",fontSize:14}}
               >
                 {resetPwdSaving?"En cours…":"Réinitialiser"}
               </button>
@@ -4404,9 +4415,9 @@ export default function App() {
 
   useEffect(() => { definirOperateur(user?.id); }, [user]);
 
-  // Non-admin users are locked to their own site regardless of what was picked at login
+  // Accounts tied to one site are locked to it regardless of what was picked at login
   useEffect(() => {
-    if (user && user.role !== 'admin' && user.site_id) {
+    if (user && !choisitSonSite(user.role) && user.site_id) {
       setSiteId(user.site_id);
       localStorage.setItem('wms_site', user.site_id);
     }
@@ -4740,7 +4751,7 @@ export default function App() {
                     </div>
                   </div>
                 </div>
-                {user.role === 'admin' && (
+                {choisitSonSite(user.role) && (
                   <div style={{marginBottom:8}}>
                     <div style={{fontSize:10,color:"var(--fg-6a7a9a)",fontWeight:700,letterSpacing:0.8,textTransform:"uppercase",marginBottom:4}}>Site actif</div>
                     <div style={{display:"flex",flexDirection:"column",gap:2}}>
@@ -4850,7 +4861,7 @@ export default function App() {
         <div style={{flex:1,display:"flex",flexDirection:"column",overflow:"hidden"}}>
           {barreHaut&&<BarreHaut groupes={groupesDePages(droits)} page={page} onPage={setPage} siteId={siteId}
             pastilles={{ordres:{nombre:orEnCours},mouvements:{nombre:mouvJour},stock:{nombre:stockCritiqueCount,alerte:true},a_commander:{nombre:stockCritiqueCount,alerte:true},stock_critique:{nombre:stockCritiqueCount,alerte:true}}}
-            sites={user.role==="admin"?Object.entries(SITES).map(([id,s])=>({id,label:s.label})):[]} onSite={id=>{setSiteId(id);localStorage.setItem("wms_site",id);}}
+            sites={choisitSonSite(user.role)?Object.entries(SITES).map(([id,s])=>({id,label:s.label})):[]} onSite={id=>{setSiteId(id);localStorage.setItem("wms_site",id);}}
             utilisateur={user} role={ROLES[user.role]?.label||user.role} onParametres={()=>setShowParametres(true)} onMotDePasse={()=>setShowChangePwd(true)} onDeconnexion={handleLogout}/>}
           <div ref={zoneDefilante} className={(page===ACCUEIL&&!ordinateur)||(etroit&&(page==="ordres"||page==="scanner"))?"main-content tel-fond":PAGES_NOUVELLES.has(page)?"main-content":`main-content pc pc-${page}`} style={{flex:1,overflowY:"auto",padding:page===ACCUEIL||page==="dashboard"||(page==="ordres"&&!etroit)?0:"24px",marginTop:0}} id="main-scroll">
             {/* Spacer pour mobile header */}

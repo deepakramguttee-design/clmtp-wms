@@ -3,31 +3,31 @@
 
 // Droit d'ouvrir une page, contrôlé au moment de l'afficher.
 export const NAV_ALL = [
-  { id:"dashboard",    label:"Tableau de bord",      icon:"🏠", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-  { id:"stock",        label:"Stocks",               icon:"📦", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-  { id:"scanner",      label:"Scanner articles",     icon:"📷", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+  { id:"dashboard",    label:"Tableau de bord",      icon:"🏠", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+  { id:"stock",        label:"Stocks",               icon:"📦", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+  { id:"scanner",      label:"Scanner articles",     icon:"📷", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
   { id:"barcodes",     label:"Codes-barres",         icon:"🔲", roles:["admin","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-  { id:"mouvements",   label:"Entrées / Sorties",    icon:"📥", roles:["admin","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-  { id:"ordres",       label:"Ordres de réparation", icon:"🔧", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+  { id:"mouvements",   label:"Entrées / Sorties",    icon:"📥", roles:["admin","responsable_atelier","responsable_materiel","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+  { id:"ordres",       label:"Ordres de réparation", icon:"🔧", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
   { id:"chantiers",   label:"Chantiers",             icon:"🏗️", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-  { id:"location",     label:"Location matériel",    icon:"🔑", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur"], sites:["clmtp_sable","stmf"] },
-  { id:"pret",         label:"Prêt matériels",       icon:"🤝", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur"], sites:["clmtp_sable","stmf"] },
+  { id:"location",     label:"Location matériel",    icon:"🔑", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur"], sites:["clmtp_sable","stmf"] },
+  { id:"pret",         label:"Prêt matériels",       icon:"🤝", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur"], sites:["clmtp_sable","stmf"] },
   // Écran masqué pour tous : roles vide = accès direct refusé. Les lots restent calculés par la base.
   { id:"fifo",         label:"Lots FIFO",            icon:"🏷️", roles:[], sites:["clmtp_sable","claisse_rail","stmf"] },
   { id:"prix",         label:"Gestion des prix",     icon:"💶", roles:["admin"], sites:["clmtp_sable","claisse_rail","stmf"] },
-  { id:"equivalences", label:"Équivalences",         icon:"↔️", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-  { id:"vue_eclatee",  label:"Vue éclatée",           icon:"🔍", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-  { id:"ref_filtres",  label:"Références filtres",    icon:"🔩", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+  { id:"equivalences", label:"Équivalences",         icon:"↔️", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+  { id:"vue_eclatee",  label:"Vue éclatée",           icon:"🔍", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+  { id:"ref_filtres",  label:"Références filtres",    icon:"🔩", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
   { id:"catalogue",    label:"Catalogue articles",   icon:"📋", roles:["admin"], sites:["clmtp_sable","claisse_rail","stmf"] },
-  { id:"parc",          label:"Parc engins",           icon:"🚜", roles:["admin","technicien","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+  { id:"parc",          label:"Parc engins",           icon:"🚜", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
   { id:"utilisateurs",  label:"Utilisateurs",          icon:"👥", roles:["admin"], sites:["clmtp_sable","claisse_rail","stmf"] },
   { id:"seuils",        label:"Seuils critiques",      icon:"⚠️", roles:["admin","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-  { id:"stock_critique",label:"Stock critique",        icon:"🚨", roles:["admin","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-  { id:"a_commander",  label:"À commander",            icon:"🚨", roles:["admin","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+  { id:"stock_critique",label:"Stock critique",        icon:"🚨", roles:["admin","responsable_atelier","responsable_materiel","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+  { id:"a_commander",  label:"À commander",            icon:"🚨", roles:["admin","responsable_atelier","responsable_materiel","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
   { id:"admin",         label:"Administration",        icon:"🛡️", roles:["admin"], sites:["clmtp_sable","claisse_rail","stmf"] },
   { id:"statistiques",  label:"Statistiques",          icon:"📊", roles:["admin"], sites:["clmtp_sable","claisse_rail","stmf"] },
   { id:"fournisseurs",  label:"Fournisseurs",          icon:"🏭", roles:["admin","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-  { id:"bons_commande", label:"Demandes de devis",     icon:"📄", roles:["admin","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+  { id:"bons_commande", label:"Demandes de devis",     icon:"📄", roles:["admin","responsable_atelier","responsable_materiel","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
 ];
 
 // Menu latéral et tiroir (téléphone, tablette).
@@ -35,7 +35,7 @@ export const NAV_SECTIONS = [
   {
     id:"top", standalone:true,
     items:[
-      { id:"dashboard",    label:"Tableau de bord", icon:"🏠", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+      { id:"dashboard",    label:"Tableau de bord", icon:"🏠", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
       { id:"admin",        label:"Administration",  icon:"🛡️", roles:["admin"], sites:["clmtp_sable","claisse_rail","stmf"] },
       { id:"statistiques", label:"Statistiques",    icon:"📊", roles:["admin"], sites:["clmtp_sable","claisse_rail","stmf"] },
     ]
@@ -43,9 +43,9 @@ export const NAV_SECTIONS = [
   {
     id:"magasin", label:"Magasin", icon:"📦", defaultOpen:true,
     items:[
-      { id:"stock",         label:"Stocks",               icon:"📦", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-      { id:"stock_critique",label:"Stock critique",       icon:"🚨", roles:["admin","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-      { id:"mouvements",   label:"Entrées / Sorties",    icon:"📥", roles:["admin","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+      { id:"stock",         label:"Stocks",               icon:"📦", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+      { id:"stock_critique",label:"Stock critique",       icon:"🚨", roles:["admin","responsable_atelier","responsable_materiel","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+      { id:"mouvements",   label:"Entrées / Sorties",    icon:"📥", roles:["admin","responsable_atelier","responsable_materiel","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
       { id:"prix",         label:"Gestion des prix",     icon:"💶", roles:["admin"], sites:["clmtp_sable","claisse_rail","stmf"] },
       { id:"barcodes",     label:"Codes-barres",         icon:"🔲", roles:["admin","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
     ]
@@ -53,27 +53,27 @@ export const NAV_SECTIONS = [
   {
     id:"atelier", label:"Atelier", icon:"🏭", defaultOpen:true,
     items:[
-      { id:"scanner",      label:"Scanner articles",     icon:"📷", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-      { id:"ordres",       label:"Ordres de réparation", icon:"🔧", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-      { id:"equivalences", label:"Équivalences",         icon:"↔️", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-      { id:"vue_eclatee",  label:"Vue éclatée",          icon:"🔍", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-      { id:"ref_filtres",  label:"Références filtres",   icon:"🔩", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+      { id:"scanner",      label:"Scanner articles",     icon:"📷", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+      { id:"ordres",       label:"Ordres de réparation", icon:"🔧", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+      { id:"equivalences", label:"Équivalences",         icon:"↔️", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+      { id:"vue_eclatee",  label:"Vue éclatée",          icon:"🔍", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+      { id:"ref_filtres",  label:"Références filtres",   icon:"🔩", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
       { id:"catalogue",    label:"Catalogue articles",   icon:"📋", roles:["admin"], sites:["clmtp_sable","claisse_rail","stmf"] },
-      { id:"outillage",    label:"Inventaire outillage", icon:"🔨", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+      { id:"outillage",    label:"Inventaire outillage", icon:"🔨", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
     ]
   },
   {
     id:"chantiers-section", label:"Chantiers", icon:"🏗️", defaultOpen:false,
     items:[
       { id:"chantiers",  label:"Chantiers",          icon:"🏗️", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur","lecteur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-      { id:"location",   label:"Location matériel",  icon:"🔑", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur"], sites:["clmtp_sable","stmf"] },
-      { id:"pret",       label:"Prêt matériels",     icon:"🤝", roles:["admin","technicien","magasinier","preparateur","magasinier_preparateur"], sites:["clmtp_sable","stmf"] },
+      { id:"location",   label:"Location matériel",  icon:"🔑", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur"], sites:["clmtp_sable","stmf"] },
+      { id:"pret",       label:"Prêt matériels",     icon:"🤝", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","preparateur","magasinier_preparateur"], sites:["clmtp_sable","stmf"] },
     ]
   },
   {
     id:"parc-section", label:"Parc & Engins", icon:"🚛", defaultOpen:false,
     items:[
-      { id:"parc", label:"Parc véhicules & engins", icon:"🚛", roles:["admin","technicien","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+      { id:"parc", label:"Parc véhicules & engins", icon:"🚛", roles:["admin","responsable_atelier","responsable_materiel","technicien","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
     ]
   },
   {
@@ -87,11 +87,15 @@ export const NAV_SECTIONS = [
     id:"achats", label:"Achats", icon:"🛒", defaultOpen:false,
     items:[
       { id:"fournisseurs",  label:"Fournisseurs",      icon:"🏭", roles:["admin","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-      { id:"a_commander",   label:"À commander",       icon:"🚨", roles:["admin","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
-      { id:"bons_commande", label:"Demandes de devis", icon:"📄", roles:["admin","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+      { id:"a_commander",   label:"À commander",       icon:"🚨", roles:["admin","responsable_atelier","responsable_materiel","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
+      { id:"bons_commande", label:"Demandes de devis", icon:"📄", roles:["admin","responsable_atelier","responsable_materiel","magasinier","magasinier_preparateur"], sites:["clmtp_sable","claisse_rail","stmf"] },
     ]
   },
 ];
+
+/** Responsable d'atelier, responsable matériel et des ateliers : mêmes droits, sur les 3 sites. */
+export const estResponsable = role => role === "responsable_atelier" || role === "responsable_materiel";
+const PAGES_RESPONSABLE = ["dashboard","stock","stock_critique","a_commander","scanner","mouvements","ordres","location","pret","equivalences","vue_eclatee","ref_filtres","outillage","parc","bons_commande"];
 
 // Pages ajoutées aux modules choisis pour un compte.
 export const DEFAULT_PERMISSIONS = {
@@ -100,11 +104,19 @@ export const DEFAULT_PERMISSIONS = {
   magasinier:             ["dashboard","stock","stock_critique","a_commander","scanner","mouvements","ordres","equivalences","vue_eclatee","ref_filtres","fournisseurs","bons_commande","seuils"],
   preparateur:            ["dashboard","stock","scanner","ordres","location","pret","equivalences","vue_eclatee","ref_filtres"],
   magasinier_preparateur: ["dashboard","stock","stock_critique","a_commander","scanner","mouvements","ordres","location","pret","equivalences","vue_eclatee","ref_filtres","fournisseurs","bons_commande","seuils"],
+  responsable_atelier:    PAGES_RESPONSABLE,
+  responsable_materiel:   PAGES_RESPONSABLE,
   lecteur:                ["dashboard","stock","scanner","vue_eclatee","ref_filtres"],
 };
 
+/** Comptes qui choisissent leur site ; les autres restent sur le leur. Même règle que la base (agit_tous_sites). */
+export const choisitSonSite = role => role === "admin" || estResponsable(role);
+
+/** Valeur du stock et coût des sorties : cachés aux responsables. */
+export const voitLesCouts = role => !estResponsable(role);
+
 /** Le technicien consulte le parc sans rien y modifier. Les catégories sont gérées par l'administrateur. */
-export const droitsParc = role => ({ modifier: ["admin", "magasinier", "magasinier_preparateur"].includes(role), categories: role === "admin" });
+export const droitsParc = role => ({ modifier: ["admin", "responsable_atelier", "responsable_materiel", "magasinier", "magasinier_preparateur"].includes(role), categories: role === "admin" });
 
 /** Page montrée dans les menus ? modules : pages choisies pour le compte (null = celles du rôle). */
 export function pageVisible(item, { role, siteId, modules }) {

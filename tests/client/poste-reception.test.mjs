@@ -21,3 +21,7 @@ test('administrateur : reception affichee aussi sur telephone et tablette, pas p
   assert.equal(receptionAffichee({ tactile: true, etroit: false, commencee: false, role: 'admin' }), true)
   for (const role of ['magasinier', 'technicien', 'lecteur', undefined]) assert.equal(surTelephone(role), false)
 })
+
+test('responsables : sorties seulement, sur tous les ecrans', () => {
+  for (const role of ['responsable_atelier', 'responsable_materiel']) assert.equal(receptionAffichee({ tactile: false, etroit: false, commencee: true, role }), false)
+})

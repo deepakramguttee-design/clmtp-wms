@@ -16,7 +16,8 @@ import path from 'node:path'
 import { demarrerBase } from './harness.mjs'
 
 const SITES = ['clmtp_sable', 'claisse_rail', 'stmf']
-const ROLES = ['admin', 'technicien', 'magasinier', 'preparateur', 'magasinier_preparateur', 'lecteur']
+const RESPONSABLES = ['responsable_atelier', 'responsable_materiel']   // 3 sites, ni lots ni suppression d'OR
+const ROLES = ['admin', ...RESPONSABLES, 'technicien', 'magasinier', 'preparateur', 'magasinier_preparateur', 'lecteur']
 const ROLES_MAGASIN = ['admin', 'magasinier', 'magasinier_preparateur']
 const TABLES_SITE = ['stock_overrides', 'seuils_stock', 'mouvements', 'lots_achat', 'ordres_reparation', 'catalogues', 'or_temps_passe']
 const TOUTES_TABLES = [...TABLES_SITE, 'utilisateurs']
@@ -182,11 +183,12 @@ const issueRpc = (id, fn, args, b = base) => comme(b, id, async c => {
 function attenduTable(id, table, op, site) {
   if (id.genre === 'anonyme' || op === 'TRUNCATE') return ['interdit']
   const admin = id.genre === 'actif' && id.role === 'admin'
+  const responsable = id.genre === 'actif' && RESPONSABLES.includes(id.role)
   const chezLui = id.genre === 'actif' && (admin || id.site === site)
   const magasin = admin || ROLES_MAGASIN.includes(id.role)
   // Les OR et leurs heures se lisent depuis tous les sites ; aucune ecriture hors du site.
   if (op === 'SELECT' && ['ordres_reparation', 'or_temps_passe'].includes(table)) return id.genre === 'actif' ? ['effectif'] : REFUS
-  if (op === 'SELECT') return chezLui && (table !== 'lots_achat' || magasin) ? ['effectif'] : REFUS
+  if (op === 'SELECT') return (chezLui || responsable) && (table !== 'lots_achat' || magasin) ? ['effectif'] : REFUS
   if (table === 'stock_overrides') return REFUS
   // seuils_stock ne s'ecrit plus que par definir_seuil(), ordres_reparation ne se cree et ne se modifie plus que par
   // creer_ordre_reparation() / maj_ordre_reparation() / sortir_piece_ordre() : l'ecriture directe contournait la
@@ -195,6 +197,7 @@ function attenduTable(id, table, op, site) {
   // Heures : seulement par les fonctions de chronometre et d'heures (un compte changeait celles d'un collegue).
   if (table === 'or_temps_passe') return REFUS
   if (table === 'ordres_reparation' && op !== 'DELETE') return REFUS
+  if (table === 'ordres_reparation' && responsable) return REFUS
   if (table === 'mouvements') return op === 'DELETE' && admin ? ['effectif'] : REFUS
   if (!chezLui || id.role === 'lecteur') return REFUS
   return table !== 'lots_achat' || magasin ? ['effectif'] : REFUS
@@ -203,7 +206,7 @@ function attenduRpc(id, fn, _op, site) {
   if (id.genre === 'anonyme') return ['42501:']
   if (id.genre === 'sans_sub') return ['42501:NON_AUTHENTIFIE']
   if (id.genre !== 'actif') return ['42501:COMPTE_INACTIF']
-  const chezLui = id.role === 'admin' || id.site === site
+  const chezLui = id.role === 'admin' || RESPONSABLES.includes(id.role) || id.site === site
   const roleOk = id.role !== 'lecteur' && (!RPC_MAGASIN.includes(fn) || ROLES_MAGASIN.includes(id.role))
   // OR d'un autre site : « introuvable », comme un id inexistant (ni son existence ni son site ne sont reveles).
   if (roleOk) return chezLui ? ['ok'] : [['maj_ordre_reparation', 'sortir_piece_ordre'].includes(fn) ? 'WMS03:ORDRE_INTROUVABLE' : '42501:SITE_INTERDIT']
@@ -272,7 +275,7 @@ const RPC_TABLETTE = ['definir_code_atelier', 'debloquer_code_atelier', 'debloqu
 function verifierDroits(etat) {
   const { politiques, authFonctions, ...interdits } = etat
   assert.deepEqual(interdits, Object.fromEntries(Object.keys(interdits).map(k => [k, []])))
-  assert.deepEqual(authFonctions, [...RPC, ...RPC_TABLETTE, 'get_my_role', 'get_my_site', 'is_admin'].sort())
+  assert.deepEqual(authFonctions, [...RPC, ...RPC_TABLETTE, 'get_my_role', 'get_my_site', 'is_admin', 'agit_tous_sites'].sort())
   assert.ok(politiques.length > 0)
 }
 async function empreinte(b, tables = TOUTES_TABLES, filtre = {}) {

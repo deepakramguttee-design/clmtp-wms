@@ -498,7 +498,7 @@ describe('retour arriere puis re-migration (jeu propre)', () => {
     // Un seuil pose sur un article sans ligne de stock n'est pas detruit par le retour arriere.
     assert.deepEqual(sans(await ligne('seuils_stock', 'SAB-ORPHELIN'), 'updated_at'), { article_id: 'SAB-ORPHELIN', site_id: 'clmtp_sable', seuil_min: 6, seuil_min_equivalence: 2 })
     assert.equal((await base.sql(`SELECT count(*)::int AS n FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname NOT IN
-      ('get_my_role', 'get_my_site', 'is_admin', 'prevent_utilisateurs_priv_self_escalation')`))[0].n, 0)
+      ('get_my_role', 'get_my_site', 'is_admin', 'agit_tous_sites', 'prevent_utilisateurs_priv_self_escalation')`))[0].n, 0)
   })
 
   test('apres le retour arriere, l\'ancien client ecrit comme avant ; anon reste ferme', async () => {

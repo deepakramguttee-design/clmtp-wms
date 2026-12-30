@@ -1,0 +1,24 @@
+/* Page de connexion : bandeau nuit et ambre de la maquette C. */
+:where(.cx,.cx *){box-sizing:border-box;margin:0;}
+body:has(.cx){margin:0;}
+.cx{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 16px;background:linear-gradient(180deg,var(--mag-nuit),var(--mag-nuit2));font-family:'DM Sans',sans-serif;font-size:16px;line-height:1.45;}
+.cx-logo{display:grid;place-items:center;flex-shrink:0;padding:6px;border-radius:12px;background:#fff;}
+.cx-logo img{object-fit:contain;}
+.cx-carte{width:min(100%,420px);display:grid;gap:8px;padding:28px;border-radius:12px;background:var(--mag-carte);color:var(--mag-txt);box-shadow:0 24px 60px #0006;}
+.cx .cx-carte h1{font-size:28px;line-height:1.1;letter-spacing:-.5px;font-weight:700;margin-bottom:8px;}
+.cx .cx-carte label{margin-top:8px;font-weight:600;}
+.cx-carte input{width:100%;min-height:52px;padding:0 14px;border:1px solid var(--mag-bord);border-radius:8px;background:var(--mag-carte);color:var(--mag-txt);font:inherit;}
+.cx-carte .mag-fort{margin-top:16px;}
+.cx-carte .mag-fort:disabled{opacity:.6;cursor:default;}
+.cx-carte :focus-visible{outline:3px solid var(--mag-focus);outline-offset:2px;}
+.cx-sites{display:grid;gap:10px;}
+.cx-sites button{display:flex;align-items:center;gap:14px;min-height:68px;padding:6px 14px 6px 8px;border:2px solid var(--mag-trait);border-radius:10px;background:none;color:inherit;font:inherit;font-size:18px;font-weight:700;text-align:left;cursor:pointer;}
+.cx-sites button:hover{background:var(--mag-creux);}
+.cx-sites button[aria-pressed="true"]{border-color:var(--mag-ambre);box-shadow:inset 6px 0 0 var(--mag-ambre);padding-left:14px;}
+.cx-site{color:var(--mag-t2);}
+.cx-site button{margin-left:8px;min-height:32px;border:0;background:none;color:var(--mag-txt);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.cx-erreur{padding:10px 14px;border-radius:8px;background:#fde8e6;color:#a31c13;font-weight:600;}
+.cx-mdp{position:relative;}
+.cx-mdp input{padding-right:84px;}
+.cx-mdp button{position:absolute;right:4px;top:4px;height:44px;padding:0 14px;border:0;border-radius:6px;background:none;color:var(--mag-txt);font:inherit;font-weight:600;cursor:pointer;}
+.cx-aide{margin-top:8px;font-size:15px;color:var(--mag-t2);}

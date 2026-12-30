@@ -69,10 +69,10 @@ function ChampPrix({ ligne, quantite, onModifier }) {
 }
 
 /** Un article du mouvement. Le prix n'est demandé qu'à l'entrée : pour une sortie, ce sont les lots qui le donnent. */
-export default function LigneArticle({ ligne, rang, seule, type, products, siteId, stockDe, onModifier, onRetirer, onCreer }) {
+export default function LigneArticle({ ligne, rang, seule, type, products, siteId, stockDe, voitCout = true, onModifier, onRetirer, onCreer }) {
   const id = useId()
   const entree = type === "entree"
-  const lots = useLots(entree ? null : ligne.article?.id, siteId)
+  const lots = useLots(entree || !voitCout ? null : ligne.article?.id, siteId)
   const avis = avisQuantite(ligne.quantite, { positif: true })
   const quantite = avis ? 0 : lireQuantite(ligne.quantite)
   return (
@@ -86,7 +86,7 @@ export default function LigneArticle({ ligne, rang, seule, type, products, siteI
         {ligne.article && quantite > 0 && <p className="mvt-note">Stock après : <b>{formatQuantite(stockApres(type, stockDe(ligne.article), ligne.quantite))}</b></p>}
       </div>
       {entree && <ChampPrix ligne={ligne} quantite={quantite} onModifier={onModifier}/>}
-      {!entree && ligne.article && <CoutSortie lots={lots} quantite={quantite}/>}
+      {!entree && voitCout && ligne.article && <CoutSortie lots={lots} quantite={quantite}/>}
     </li>
   )
 }

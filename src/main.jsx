@@ -22,6 +22,7 @@ import './theme/retours.css'
 import './theme/mouvements.css'
 import './theme/chantiers.css'
 import './theme/pages-communes.css'
+import './theme/connexion.css'
 import { applyPrefs, loadPrefs } from './theme/prefs.js'
 
 applyPrefs(loadPrefs())

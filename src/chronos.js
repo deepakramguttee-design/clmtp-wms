@@ -28,7 +28,7 @@ export const heuresTotales = (sessions, secondesEnCours) =>
   + secondesEnCours.reduce((n, s) => n + s / 3600, 0);
 
 /** Même règle que la base (demarrer_chrono). */
-export const peutPointerAutrui = role => role === "admin" || role === "magasinier";
+export const peutPointerAutrui = role => ["admin", "magasinier", "responsable_atelier", "responsable_materiel"].includes(role);
 
 /** Fonction nom → vrai si plusieurs comptes portent ce nom. */
 export function homonymes(personnes) {

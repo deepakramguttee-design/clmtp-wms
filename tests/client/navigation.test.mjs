@@ -1,10 +1,10 @@
 // Barre du haut : quatre groupes, mêmes pages et mêmes droits que le menu latéral.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ACCUEIL, NAV_ALL, NAV_SECTIONS, groupesDePages, pageOuvrable, pageVisible } from '../../src/navigation.js'
+import { ACCUEIL, NAV_ALL, NAV_SECTIONS, choisitSonSite, droitsParc, groupesDePages, pageOuvrable, pageVisible, voitLesCouts } from '../../src/navigation.js'
 
 const SITES = ['clmtp_sable', 'claisse_rail', 'stmf']
-const ROLES = ['admin', 'technicien', 'magasinier', 'preparateur', 'magasinier_preparateur', 'lecteur']
+const ROLES = ['admin', 'responsable_atelier', 'responsable_materiel', 'technicien', 'magasinier', 'preparateur', 'magasinier_preparateur', 'lecteur']
 const ids = groupes => groupes.flatMap(g => g.pages.map(p => p.id))
 const menuLateral = droits => NAV_SECTIONS.flatMap(s => s.items).filter(i => pageVisible(i, droits)).map(i => i.id)
 
@@ -45,4 +45,17 @@ test('pageOuvrable : le menu ne suffit pas, le controle a l affichage compte aus
   assert.equal(pageOuvrable('mouvements', { role: 'magasinier', siteId: 'stmf', modules: null }), true)
   assert.equal(pageOuvrable('mouvements', { role: 'technicien', siteId: 'stmf', modules: ['mouvements'] }), false)
   assert.equal(pageOuvrable('inconnue', { role: 'admin', siteId: 'stmf', modules: null }), false)
+})
+
+test('responsables : memes pages, 3 sites, sans prix, statistiques, chantiers ni administration', () => {
+  const pages = role => ids(groupesDePages({ role, siteId: 'stmf', modules: null }))
+  assert.deepEqual(pages('responsable_atelier'), pages('responsable_materiel'))
+  for (const role of ['responsable_atelier', 'responsable_materiel']) {
+    const ouvre = (id, modules = null) => pageOuvrable(id, { role, siteId: 'stmf', modules })
+    for (const id of ['stock', 'ordres', 'mouvements', 'stock_critique', 'a_commander', 'bons_commande', 'location', 'pret', 'parc', 'outillage', 'equivalences']) assert.ok(ouvre(id), id)
+    // Meme coches dans les modules du compte, ces ecrans restent fermes.
+    for (const id of ['prix', 'statistiques', 'chantiers', 'admin', 'utilisateurs', 'catalogue', 'fournisseurs', 'seuils']) assert.ok(!ouvre(id) && !ouvre(id, [id]), id)
+    assert.ok(choisitSonSite(role) && !voitLesCouts(role) && droitsParc(role).modifier && !droitsParc(role).categories)
+  }
+  for (const role of ['technicien', 'magasinier', 'lecteur', undefined]) assert.ok(!choisitSonSite(role) && voitLesCouts(role))
 })

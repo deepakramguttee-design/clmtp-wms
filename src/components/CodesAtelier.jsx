@@ -1,9 +1,10 @@
+import { nomDeConnexion } from "../identifiant.js"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { etatPersonne, finBlocage, verifierNouveauCode } from "../codesAtelier.js"
 import { getUtilisateursSite } from "../db.js"
 import { debloquerPersonne, debloquerTablette, definirCode, definirTablette, etatCodes } from "../tabletteDb.js"
 
-const nomCompte = u => [u.prenom, u.nom].filter(Boolean).join(" ") || u.email
+const nomCompte = u => [u.prenom, u.nom].filter(Boolean).join(" ") || nomDeConnexion(u.email)
 const seulementChiffres = texte => texte.replace(/\D/g, "").slice(0, 4)
 
 /** Code tapé deux fois, masqué, oublié dès l'envoi. */

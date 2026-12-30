@@ -9,7 +9,7 @@ const PART_MINIMUM = 66 // le trait du minimum est aux deux tiers de la jauge
  * Tableau de bord. stock : { total, ok, faible, rupture } ; valeur : euros ou null ; alertes : [{ id, nom, detail, stock, minimum }].
  * derniers : [{ id, numero, machine, site, statut, etat }] ; flux : [{ libelle, nombre }]. Les actions valent null sans le droit.
  */
-export default function TableauBord({ stock, valeur, noteValeur, alertes, ordres, enCours, derniers, flux, onAdmin, onStock, onCritique, onOrdres }) {
+export default function TableauBord({ stock, valeurCachee, valeur, noteValeur, alertes, ordres, enCours, derniers, flux, onAdmin, onStock, onCritique, onOrdres }) {
   const mois = useMemo(() => ordresParMois(ordres), [ordres])
   const autres = Math.max(0, stock.total - stock.ok - stock.faible - stock.rupture)
   const parts = [["ok", "En stock", stock.ok, onStock], ["faible", "Sous le minimum", stock.faible, onCritique], ["autres", "Sans alerte", autres, onStock], ["rupture", "À zéro", stock.rupture, onCritique]].filter(p => p[2] > 0)
@@ -22,10 +22,10 @@ export default function TableauBord({ stock, valeur, noteValeur, alertes, ordres
           {onAdmin && <button type="button" className="tdb-admin" onClick={onAdmin}>Administration</button>}
         </div>
         <div className="tdb-stock">
-          <p><b>{valeur == null ? "Valeur non calculée" : `${Math.round(valeur).toLocaleString("fr-FR")} €`}</b> de stock, {stock.total.toLocaleString("fr-FR")} références</p>
+          <p>{!valeurCachee && <><b>{valeur == null ? "Valeur non calculée" : `${Math.round(valeur).toLocaleString("fr-FR")} €`}</b> de stock, </>}{stock.total.toLocaleString("fr-FR")} références</p>
           <div className="tdb-bande" aria-hidden="true">{parts.map(([id, , n]) => <i key={id} className={id} style={{ "--n": n }}/>)}</div>
           <ul>{parts.map(([id, libelle, n, action]) => <li key={id}><button type="button" className={id} onClick={action}>{libelle} <b>{n.toLocaleString("fr-FR")}</b></button></li>)}</ul>
-          {noteValeur && <small>{noteValeur}</small>}
+          {noteValeur && !valeurCachee && <small>{noteValeur}</small>}
         </div>
       </header>
       <div className="mag-corps">

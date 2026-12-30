@@ -14,7 +14,7 @@ describe('28 — parc en lecture seule', { timeout: 120_000 }, () => {
   let base
   const u = {}
   before(async () => {
-    base = await demarrerBase({ migration: false })
+    base = await demarrerBase({ migration: false, sauf: ['20261230200000_roles_responsables.sql'] })   // elle change ces memes regles : voir 41
     for (const role of ['admin', 'magasinier', 'magasinier_preparateur', 'technicien', 'preparateur', 'lecteur', 'tablette']) {
       u[role] = await base.creerUtilisateur({ role: role === 'tablette' ? 'lecteur' : role, site: 'claisse_rail' })
     }

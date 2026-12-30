@@ -27,14 +27,14 @@ function InfosEntree({ infos, onInfos }) {
 }
 
 /** Saisie d'une entrée ou d'une sortie, d'un ou plusieurs articles. pour : useDestination ; manque : ce qui empêche de valider. */
-export default function FormulaireMouvement({ type, lignes, infos, pour, products, siteId, stockDe, bloque, manque, erreur, onLigne, onAjouter, onRetirer, onInfos, onCreer, onValider }) {
+export default function FormulaireMouvement({ type, lignes, infos, pour, products, siteId, stockDe, voitCout, bloque, manque, erreur, onLigne, onAjouter, onRetirer, onInfos, onCreer, onValider }) {
   const entree = type === "entree"
   return (
     <form className="mag-bloc mvt-form" aria-label={entree ? "Nouvelle entrée" : "Nouvelle sortie"} onSubmit={e => { e.preventDefault(); if (!manque && !bloque) onValider() }}>
       <div className="mvt-gauche">
         <h2>{entree ? "Nouvelle entrée" : "Nouvelle sortie"}</h2>
         <ul>
-          {lignes.map((l, i) => <LigneArticle key={l.cle} ligne={l} rang={i + 1} seule={lignes.length === 1} type={type} products={products} siteId={siteId} stockDe={stockDe}
+          {lignes.map((l, i) => <LigneArticle key={l.cle} ligne={l} rang={i + 1} seule={lignes.length === 1} type={type} products={products} siteId={siteId} stockDe={stockDe} voitCout={voitCout}
             onModifier={champs => onLigne(l.cle, champs)} onRetirer={() => onRetirer(l.cle)} onCreer={onCreer}/>)}
         </ul>
         <Bouton onClick={onAjouter}>Ajouter un autre article</Bouton>

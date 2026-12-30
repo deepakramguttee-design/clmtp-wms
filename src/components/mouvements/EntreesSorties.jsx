@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { appliquerMouvement, appliquerMouvements, listerDestinations } from "../../db.js"
 import { estRefusDestination, libelleChoix, phraseSortie } from "../../destination.js"
+import { estResponsable, voitLesCouts } from "../../navigation.js"
 import { ECRAN_ETROIT, POINTEUR_TACTILE, receptionAffichee } from "../../posteReception.js"
 import { AVIS_REPRISE, INFOS_VIDES, MOTIFS_ENTREE, ajouterEnTete, analyserLignes, avisInfos, demandeMouvement, nouvelleLigne } from "../../saisieMouvement.js"
 import { useControleBl } from "../ControleBl.jsx"
@@ -92,14 +93,14 @@ export default function EntreesSorties({ mouvements, setMouvements, stockOverrid
       <header className="mvt-tete"><h1>{reception ? "Entrées et sorties" : "Sorties de stock"}</h1><Totaux mouvements={mouvements} siteId={siteId}/></header>
       {reception
         ? <ChoixSaisie choix={actif} onChoix={c => { setErreur(""); setFait(null); setChoix(c) }}/>
-        : <p className="mvt-note">Les réceptions de marchandises se font sur l'ordinateur du magasin.</p>}
+        : <p className="mvt-note">{estResponsable(user.role) ? "Les entrées de marchandises sont faites par le magasin." : "Les réceptions de marchandises se font sur l'ordinateur du magasin."}</p>}
       <div ref={zoneAvis} className="mvt-avis">
         {fait && <Avis ton={fait.reprise ? "attention" : "succes"} titre={fait.titre}><p>{[fait.texte, fait.reprise && AVIS_REPRISE].filter(Boolean).join(". ")}</p><Bouton onClick={() => setFait(null)}>Fermer</Bouton></Avis>}
       </div>
       {/* Prix : cette page les montre à tous ceux qui y ont accès */}
       {actif === "scan"
         ? <ReceptionScan role={user.role} key={`${user.id} ${siteId}`} products={products} siteId={siteId} utilisateur={user.id} voitPrix onEnregistre={recevoir}/>
-        : <FormulaireMouvement type={type} lignes={lignes} infos={infos} pour={pour} products={products} siteId={siteId} stockDe={stockDe} bloque={envoi} manque={manque} erreur={recap ? "" : erreur}
+        : <FormulaireMouvement type={type} voitCout={voitLesCouts(user.role)} lignes={lignes} infos={infos} pour={pour} products={products} siteId={siteId} stockDe={stockDe} bloque={envoi} manque={manque} erreur={recap ? "" : erreur}
           onLigne={(cle, champs) => setLignes(prev => prev.map(l => (l.cle === cle ? { ...l, ...champs } : l)))} onAjouter={() => setLignes(prev => [...prev, nouvelleLigne()])}
           onRetirer={cle => setLignes(prev => prev.filter(l => l.cle !== cle))} onInfos={setInfos} onCreer={creerArticle} onValider={() => { setErreur(""); setRecap(true) }}/>}
       <HistoriqueMouvements siteId={siteId} mouvements={mouvements} admin={user.role === "admin"} onSupprime={m => setMouvements(prev => prev.filter(x => String(x.id) !== String(m.id)))}/>

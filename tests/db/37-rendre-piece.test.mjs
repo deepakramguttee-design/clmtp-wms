@@ -419,6 +419,7 @@ describe('37 — rendre une piece', { timeout: 240_000 }, () => {
       await temoin.sql('ROLLBACK').catch(() => {})
       await temoin.sql(await lire('STATS_SETUP.sql'))
       await temoin.appliquerMigrations()
+      await temoin.sql(await lire('supabase/rollback/20261230200000_roles_responsables.down.sql'))
       await temoin.sql(await lire('supabase/rollback/20261227210000_couts_chantiers.down.sql'))   // le plus recent d'abord
       const avec = await etat(temoin)
       await temoin.sql(retour)
@@ -427,7 +428,7 @@ describe('37 — rendre une piece', { timeout: 240_000 }, () => {
       assert.deepEqual(avec.map(f => f.f).filter(f => !noms.has(f) && !f.startsWith('wms_')).sort(),
         ['lister_sorties_rendables(text)', 'rendre_piece(bigint,numeric,uuid)', 'tablette_lister_sorties_rendables(text)', 'tablette_rendre_piece(text,bigint,numeric,uuid)'])
     } finally { await temoin.arreter() }
-    const sans = await demarrerBase({ migration: false, sauf: [`${NOM}.sql`, '20261227210000_couts_chantiers.sql'] })
+    const sans = await demarrerBase({ migration: false, sauf: [`${NOM}.sql`, '20261227210000_couts_chantiers.sql', '20261230200000_roles_responsables.sql'] })
     try {
       await sans.sql(await lire('STATS_SETUP.sql'))
       await sans.appliquerMigrations()
