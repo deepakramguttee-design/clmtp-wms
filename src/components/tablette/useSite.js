@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from "react"
-import { getCatalogueComplet, getOrdresSite, getParcVehicules, getStockOverridesSite, listerChargementsRates, reinitialiserChargementsRates } from "../../db.js"
+import { getCatalogueComplet, getOrdresTousSites, getParcVehicules, getStockOverridesSite, listerChargementsRates, reinitialiserChargementsRates } from "../../db.js"
 
 const VIDE = { articles: [], retires: [], stocks: {}, ordres: [], parc: [], pret: false, chargement: false, panne: "" }
 
-/** Données du site en lecture (aucune donnée personnelle). Relues à chaque ouverture de session. */
+/** Données du site en lecture (aucune donnée personnelle), et les OR de tous les sites. Relues à chaque ouverture de session. */
 export function useSite(siteId) {
   const [donnees, setDonnees] = useState(VIDE)
   const demande = useRef(0)
@@ -14,7 +14,7 @@ export function useSite(siteId) {
     reinitialiserChargementsRates()
     let lues = null
     try {
-      lues = await Promise.all([getCatalogueComplet(siteId), getStockOverridesSite(siteId), getOrdresSite(siteId), getParcVehicules()])
+      lues = await Promise.all([getCatalogueComplet(siteId), getStockOverridesSite(siteId), getOrdresTousSites(), getParcVehicules()])
     } catch { /* annoncé par la panne ci-dessous */ }
     if (numero !== demande.current) return
     const rates = listerChargementsRates()

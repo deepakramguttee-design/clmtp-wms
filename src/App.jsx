@@ -25,7 +25,7 @@ import AccueilMagasin from "./components/AccueilMagasin.jsx";
 import AccueilAtelier from "./components/AccueilAtelier.jsx";
 import ListeOrdres from "./components/ListeOrdres.jsx";
 import FicheOrdreLecture from "./components/FicheOrdreLecture.jsx";
-import { filtrerOrdres } from "./listeOrdres.js";
+import { filtrerOrdres, nomAutreSite as nomSiteSiAutre } from "./listeOrdres.js";
 import { OR_STATUTS, PANNE_OPTIONS } from "./ordreChoix.js";
 import CodesAtelier from "./components/CodesAtelier.jsx";
 import { ArticleInconnu, ChoixArticle, DerniersScans, FicheArticle, MouvementFait, SaisieCode, ZoneCamera } from "./components/ScannerVues.jsx";
@@ -1620,7 +1620,7 @@ function OrdresReparation({ ouverture, ordres, setOrdres, mouvements, setMouveme
 
   const canDelete = user && (user.role==="admin" || user.role==="magasinier");
   // OR d'un autre site : lecture seule. "" pour un OR du site affiché.
-  const nomAutreSite=o=>o.site_id&&o.site_id!==siteId?(SITES[o.site_id]?.label??o.site_id):"";
+  const nomAutreSite=o=>nomSiteSiAutre(o,siteId);
   const ordresDuSite=ordres.filter(o=>!nomAutreSite(o));
   const [selectedVehicle,setSelectedVehicle]=useState(null);
   const [form,setForm]=useState({machine:"",immat:"",typePanne:"",technicien:"",technicien2:"",technicien3:"",priorite:"normale",description:""});

@@ -8,7 +8,7 @@ import { texteEquipe } from "../techniciensOrdre.js"
 const jour = d => (d ? new Date(d).toLocaleDateString("fr-FR") : "—")
 
 /** Fiche d'un OR d'un autre site : lecture et export seulement, aucune écriture possible. */
-export default function FicheOrdreLecture({ ordre, statut, nomSite, onClose }) {
+export default function FicheOrdreLecture({ ordre, statut, nomSite, sansPdf = false, onClose }) {
   const [temps, setTemps] = useState(null)
   const [erreur, setErreur] = useState("")
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function FicheOrdreLecture({ ordre, statut, nomSite, onClose }) {
         <header>
           <div><h2 id="orl-titre">{ordre.numero}</h2><p>{ordre.machine}</p></div>
           <div className="orl-actions">
-            <button type="button" className="mag-second" disabled={!temps} onClick={exporter}>PDF</button>
+            {!sansPdf && <button type="button" className="mag-second" disabled={!temps} onClick={exporter}>PDF</button>}
             <button type="button" className="mag-second" autoFocus onClick={onClose}>Fermer</button>
           </div>
         </header>
