@@ -11,7 +11,9 @@ test.describe('Catalogue — Import Excel (F-004)', () => {
     // CLMTP SABLÉ utilise un catalogue statique (pas d'import) : on bascule
     // sur CLAISSE RAIL, où l'import Excel est actif. Changement purement
     // client (setSiteId + localStorage), sans écriture en base.
-    await page.getByRole('button', { name: /CLAISSE RAIL/ }).click();
+    await page.getByTitle('Changer de site').click();
+    await page.getByRole('button', { name: 'CLAISSE RAIL', exact: true }).click();
+    await page.getByRole('button', { name: 'Gestion', exact: true }).click();
     await page.getByRole('button', { name: /Catalogue articles/ }).click();
     await expect(page.getByRole('heading', { name: /Catalogue/ })).toBeVisible({ timeout: 15000 });
   });

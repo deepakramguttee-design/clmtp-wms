@@ -1,0 +1,164 @@
+/* Tablette partagée de l'atelier, et codes côté administration. Couleurs --mag-* (magasin.css).
+   Lue à bout de bras, touchée avec des gants : texte de 18px au moins, cibles de 56px au moins. */
+.tab{min-height:100dvh;background:var(--mag-fond);color:var(--mag-txt);font-family:var(--font-body,'DM Sans',system-ui,sans-serif);font-size:20px;line-height:1.45;-webkit-text-size-adjust:100%;touch-action:manipulation;}
+.tab *,.tab *::before,.tab *::after{box-sizing:border-box;}
+/* :where : ces remises à zéro ne passent jamais devant les marges des écrans réutilisés. */
+:where(.tab) :where(h1,h2,h3,p,ul,dl,dd){margin:0;padding:0;}
+:where(.tab) :where(ul){list-style:none;}
+body:has(.tab){margin:0;}
+.tab :is(button,input,select,textarea){font-family:inherit;font-size:20px;}
+.tab :is(button,input,select){min-height:60px;}
+.tab button:disabled{opacity:.55;cursor:not-allowed;}
+.tab :focus-visible{outline:4px solid var(--mag-focus);outline-offset:3px;}
+.tab .mag-second{min-height:60px;padding:8px 20px;border-width:2px;background:var(--mag-carte);font-size:19px;font-weight:600;}
+.tab button.mag-fort{min-height:64px;color:var(--mag-sur-ambre);font-size:20px;font-weight:700;}
+/* Au doigt, le survol du PC resterait affiché après le toucher. */
+.tab .mag-second:hover:not(:disabled){background:var(--mag-carte);color:var(--mag-txt);}
+.tab .mag-second:active:not(:disabled){background:var(--mag-creux);}
+.tab .tab-danger:hover:not(:disabled){color:var(--mag-rouge);}
+.tab small{font-size:17px;}
+
+.tab-tete{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px 14px;min-height:92px;padding:12px 14px;background:var(--mag-nuit);color:#fff;}
+.tab-tete h1{flex:1;min-width:0;font-size:32px;line-height:1.15;font-weight:700;overflow-wrap:anywhere;}
+.tab-tete>span:last-child{color:var(--mag-sur-nuit);}
+/* Fond blanc dans les deux thèmes : les logos sont dessinés pour du blanc. */
+.tab-logo{flex:none;display:grid;place-items:center;min-height:64px;padding:4px;border-radius:10px;background:#fff;color:#171b46;font-weight:700;}
+.tab-logo img{display:block;width:60px;height:60px;object-fit:contain;}
+.tab-logo-grand{padding:10px;border-radius:18px;}
+.tab-logo-grand img{width:130px;height:130px;}
+.tab-tete-noms{gap:28px;padding:20px 24px;}
+.tab-tete-noms h1{font-size:40px;}
+.tab-dialogue{width:min(620px,calc(100vw - 48px));margin:auto;padding:28px;border:3px solid var(--mag-rouge);border-radius:18px;background:var(--mag-carte);color:var(--mag-txt);}
+.tab-dialogue::backdrop{background:rgba(10,13,40,.7);}
+.tab-dialogue h2{margin-bottom:12px;font-size:28px;}
+.tab-dialogue .tab-actions{margin-top:24px;}
+.tab-tete :focus-visible{outline-color:#fff;}
+.tab-retour{min-height:64px;padding:0 16px;border:2px solid var(--mag-bord-nuit);border-radius:10px;background:var(--mag-nuit2);color:#fff;font-weight:600;cursor:pointer;}
+.tab button.tab-terminer{min-width:190px;min-height:68px;font-size:24px;}
+/* En-tête et bandeau de fin collés ensemble : un nom sur trois lignes ne cache pas le bandeau. */
+.tab-haut{position:sticky;top:0;z-index:20;}
+.tab-bandeau{padding:14px 24px!important;background:var(--mag-ambre);color:var(--mag-sur-ambre);font-weight:700;}
+.tab-page{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:1100px;margin:0 auto;padding:24px;}
+.tab-attente{display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;}
+.tab-note{color:var(--mag-t2);}
+.tab-refus{color:var(--mag-rouge);font-weight:700;}
+.tab-avis{padding:16px 20px!important;border:1px solid var(--mag-bord);border-left:8px solid var(--c,var(--mag-orange));border-radius:12px;background:var(--mag-carte);font-weight:600;overflow-wrap:anywhere;}
+.tab-avis[data-ton="ok"]{--c:var(--mag-vert);}
+.tab-avis[data-ton="refus"]{--c:var(--mag-rouge);}
+.tab-avis>button,.tab-avis .tab-actions{margin-top:14px;}
+.tab-actions{display:flex;flex-wrap:wrap;gap:12px;}
+
+/* Noms */
+.tab-noms{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+.tab-noms button{width:100%;height:100%;min-height:112px;padding:16px 22px;border:2px solid var(--mag-bord);border-radius:16px;background:var(--mag-carte);color:var(--mag-txt);font-size:27px;line-height:1.2;font-weight:700;text-align:left;overflow-wrap:anywhere;cursor:pointer;}
+.tab-noms button:active{border-color:var(--mag-ambre);background:var(--mag-ambre);color:var(--mag-sur-ambre);}
+.tab-pied{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px;padding-top:20px;border-top:1px solid var(--mag-trait);}
+.tab .tab-danger{color:var(--mag-rouge);}
+
+/* Code */
+.tab-code{grid-template-columns:minmax(0,1fr) minmax(320px,440px);align-items:start;gap:40px;padding-top:32px;}
+.tab-code-etat{display:grid;gap:18px;}
+.tab-code h2{font-size:30px;}
+.tab-points{display:flex;gap:20px;}
+.tab-points i{width:34px;height:34px;border:4px solid var(--mag-bord);border-radius:50%;}
+.tab-points i[data-plein]{border-color:var(--mag-ambre);background:var(--mag-ambre);}
+.tab-pave{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.tab .tab-pave button{min-height:110px;border:2px solid var(--mag-bord);border-radius:16px;background:var(--mag-carte);color:var(--mag-txt);font-size:42px;font-weight:700;cursor:pointer;}
+.tab .tab-pave .tab-pave-mot{padding:0 4px;font-size:22px;}
+.tab .tab-pave button:active:not(:disabled){background:var(--mag-creux);}
+
+/* Accueil */
+.tab-accueil,.tab-fiche{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;}
+.tab .tel{font-size:20px;}
+.tab-tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+.tab .tab-tuiles button{min-height:128px;padding:20px 24px;border:2px solid var(--mag-bord);border-radius:18px;background:var(--mag-carte);font-size:28px;line-height:1.2;font-weight:700;text-align:left;}
+.tab-tuiles small{display:block;margin-top:6px;color:var(--mag-t2);font-size:19px;font-weight:400;}
+.tab .tab-tuiles .tel-scanner{grid-column:1/-1;min-height:170px;border:0;background:var(--mag-ambre);font-size:34px;}
+.tab .tab-tuiles .tel-scanner:active{filter:brightness(.92);}
+.tab .chr{font-size:20px;}
+.tab .chr small,.tab .chr-note{font-size:17px;}
+.tab :is(.chr h2,.chr h3){margin:0;font-size:23px;}
+.tab .chr-duree{font-size:34px;}
+.tab .chr>.mag-second{justify-self:start;}
+
+/* Sortie : les tailles de l'écran Scanner, plus grandes */
+.tab .tab-scan{max-width:none;width:100%;margin:0;}
+.tab .tab-scan .scan-hero{margin:0;border-radius:18px;}
+.tab .scan-hero h1{display:none;}
+.tab .tel-scanner:not(.scan-reduit){min-height:130px;}
+.tab .scan-saisie input,.tab .ors-hero input{min-height:64px;font-size:22px;}
+.tab .scan-pas{grid-template-columns:110px minmax(0,1fr) 110px;}
+.tab .scan-pas button,.tab .scan-pas input{min-height:88px;}
+.tab .scan-duo button{min-height:72px!important;}
+.tab :is(.scan-t2,.scan-ligne span,.scan-fiche dt){font-size:18px;}
+.tab .scan-ligne{min-height:72px;}
+.tab .scan-ligne span b{font-size:20px;}
+.tab-fait h2{margin-bottom:8px;}
+.tab .scan-fiche h2{font-size:24px;}
+
+/* Ordres */
+.tab .ors-hero{margin:0;border-radius:18px;}
+.tab .ors-hero h1{font-size:26px;}
+.tab .ors-filtres{flex-wrap:wrap;margin:0;padding:16px 0;}
+.tab .ors-filtres button{min-height:60px;padding:0 20px;border-radius:30px;font-size:18px;}
+.tab .tel-or{padding:18px 22px;}
+.tab .tel-or span{font-size:19px;}
+.tab .tel-or-tete b,.tab .tel-or .tel-or-machine{font-size:22px;}
+.tab-fiche-titre{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;}
+.tab-fiche-titre h2{flex:1;margin:0;font-size:28px;}
+.tab-resume{display:grid;gap:8px;justify-items:start;padding:20px;border:1px solid var(--mag-trait);border-radius:14px;background:var(--mag-carte);overflow-wrap:anywhere;}
+.tab-machine{font-size:26px;font-weight:700;}
+.tab-texte{white-space:pre-wrap;}
+.tab-statuts{display:flex;flex-wrap:wrap;gap:12px;}
+.tab .tab-statuts button[aria-pressed="true"]:is(*,:hover){border-color:var(--mag-ambre);background:var(--mag-ambre);color:var(--mag-sur-ambre);opacity:1;}
+.tab-techniciens{border:1px solid var(--mag-trait);border-radius:14px;background:var(--mag-carte);}
+.tab .tech-or{padding:20px;border:0;font-size:20px;}
+.tab :is(.tech-or-ligne span,.tech-or-choix small){font-size:17px;}
+.tab .tech-or-choix ul{max-height:none;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));}
+.tab .tech-or-choix li button{min-height:68px;border-width:2px;border-color:var(--mag-bord);}
+
+/* Formulaires */
+.tab .heu-form{font-size:20px;}
+.tab .heu-form label>span,.tab .heu small{font-size:18px;}
+.tab .heu-form :is(input,select,textarea){min-height:64px;font-size:21px;}
+.tab .heu-form textarea{width:100%;padding:12px;border:1px solid var(--mag-bord);border-radius:8px;background:var(--mag-carte);color:var(--mag-txt);line-height:1.4;resize:vertical;}
+.tab-propositions{display:grid;gap:8px;}
+.tab-propositions button{text-align:left;}
+.tab-propositions small{display:block;font-weight:400;}
+.tab-equipe{display:grid;gap:12px;}
+/* Le formulaire du PC fixe ses tailles dans le style des balises. */
+.tab-equipe label{display:block!important;color:var(--mag-t2)!important;font-size:18px!important;font-weight:400!important;}
+.tab-equipe select{min-height:64px!important;font-size:21px!important;background:var(--mag-carte)!important;border-color:var(--mag-bord)!important;}
+.tab .heu{font-size:20px;}
+.tab .heu li{padding:18px 20px;}
+.tab :is(.scan-saisie,.scan-quantite) label{font-size:20px;color:var(--mag-txt);}
+.tab-duree{display:block;font-size:26px;}
+.tab-ligne{display:block;}
+.tab-verifier{display:grid;gap:18px;justify-items:start;max-width:760px;padding:28px;border:3px solid var(--mag-orange);border-radius:18px;background:var(--mag-carte);}
+.tab-verifier h2{font-size:28px;}
+.tab-verifier-quoi{font-size:24px;font-weight:700;overflow-wrap:anywhere;}
+
+@media(max-width:860px){
+  .tab-code{grid-template-columns:minmax(0,1fr);justify-items:center;gap:24px;}
+  .tab-code-etat{justify-items:center;text-align:center;}
+  .tab-pave{width:min(100%,480px);}
+}
+@media(max-width:520px){.tab-tete{flex-wrap:wrap;}.tab-tuiles{grid-template-columns:minmax(0,1fr);}}
+
+/* ───────── Administration des codes (page Utilisateurs) ───────── */
+.cod{display:grid;gap:14px;margin-top:20px;font-size:16px;line-height:1.45;}
+.cod :is(h2,h3,p,ul){margin:0;}
+.cod h3{font-size:17px;}
+.cod-liste{display:grid;gap:8px;padding:0;list-style:none;}
+.cod-liste li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--mag-trait);border-radius:10px;}
+.cod-liste li>div{flex:1 1 200px;min-width:0;overflow-wrap:anywhere;}
+.cod-liste small{display:block;color:var(--mag-t2);font-size:14px;}
+.cod button{min-height:56px;}
+.cod button:disabled{opacity:.55;cursor:not-allowed;}
+.cod-form{display:flex;flex-wrap:wrap;align-items:end;gap:10px;flex-basis:100%;}
+.cod-form label{display:grid;gap:4px;flex:1 1 210px;max-width:360px;}
+.cod-form :is(input,select){width:100%;min-height:56px;padding:0 14px;border:1px solid var(--mag-bord);border-radius:8px;background:var(--mag-carte);color:var(--mag-txt);font:inherit;font-size:18px;}
+.cod-form input{letter-spacing:.4em;}
+.cod-form p{flex-basis:100%;}
+.cod .cod-refus{color:var(--mag-rouge);font-weight:700;}
+.cod-ok{color:var(--mag-vert);font-weight:700;}

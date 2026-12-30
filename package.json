@@ -9,9 +9,13 @@
     "preview": "vite preview",
     "serve": "vite preview --host --port 5173",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "test:db": "node --test --test-concurrency=2 \"tests/db/*.test.mjs\"",
+    "test:client": "node --experimental-test-module-mocks --test \"tests/client/*.test.mjs\""
   },
   "dependencies": {
+    "@fontsource/chakra-petch": "^6.0.0",
+    "@fontsource/ibm-plex-sans": "^6.0.0",
     "@supabase/supabase-js": "^2.43.0",
     "bcryptjs": "^3.0.3",
     "express": "^5.2.1",
@@ -26,6 +30,8 @@
   "devDependencies": {
     "@playwright/test": "^1.62.0",
     "@vitejs/plugin-react": "^4.2.1",
+    "embedded-postgres": "^17.12.0-beta.19",
+    "pg": "^8.23.1",
     "playwright": "^1.60.0",
     "vite": "^5.2.0",
     "vite-plugin-pwa": "^0.19.8",

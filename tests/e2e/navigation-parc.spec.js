@@ -9,8 +9,8 @@ test.describe('Navigation — Parc véhicules & engins', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('button', { name: /Tableau de bord/ }).first()).toBeVisible({ timeout: 20000 });
-    // Déplier la section sidebar "Parc & Engins" puis ouvrir l'onglet
-    await page.getByRole('button', { name: /Parc & Engins/ }).click();
+    // Barre du haut : groupe Matériel, puis la page
+    await page.getByRole('button', { name: 'Matériel', exact: true }).click();
     await page.getByRole('button', { name: /Parc véhicules & engins/ }).click();
     await expect(page.locator('table')).toBeVisible({ timeout: 15000 });
   });

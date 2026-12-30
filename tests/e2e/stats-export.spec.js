@@ -8,6 +8,7 @@ test.describe('Statistiques — Export Excel', () => {
     await page.goto('/');
     await expect(page.getByRole('button', { name: /Tableau de bord/ }).first()).toBeVisible({ timeout: 20000 });
 
+    await page.getByRole('button', { name: 'Gestion', exact: true }).click();
     await page.getByRole('button', { name: /Statistiques/ }).first().click();
     await expect(page.getByRole('heading', { name: /Statistiques/ })).toBeVisible({ timeout: 15000 });
 

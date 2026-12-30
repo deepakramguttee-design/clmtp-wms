@@ -15,6 +15,7 @@ function autoAcceptDialogs(page) {
 async function gotoOrdres(page) {
   await page.goto('/');
   await expect(page.getByRole('button', { name: /Tableau de bord/ }).first()).toBeVisible({ timeout: 20000 });
+  await page.getByRole('button', { name: 'Atelier', exact: true }).click();
   await page.getByRole('button', { name: /Ordres de réparation/ }).click();
   await expect(page.getByRole('heading', { name: /Ordres de réparation/ })).toBeVisible({ timeout: 15000 });
 }

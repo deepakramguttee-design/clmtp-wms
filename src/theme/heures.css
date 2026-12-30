@@ -1,0 +1,39 @@
+/* Heures de la fiche OR : ajout, liste, correction. Couleurs --mag-* (magasin.css). */
+.heu{display:grid;gap:12px;color:var(--mag-txt);font-size:16px;line-height:1.4;}
+.heu h3,.heu p,.heu-form p{margin:0;}
+.heu h3{font-size:17px;}
+.heu ul{display:grid;gap:10px;margin:0;padding:0;list-style:none;}
+.heu ul:empty{display:none;}
+.heu li{display:grid;gap:12px;padding:12px 14px;border:1px solid var(--mag-trait);border-radius:12px;background:var(--mag-carte);}
+.heu li.heu-actif{border:2px solid var(--mag-ambre);}
+.heu-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;}
+.heu-ligne>div:first-child{flex:1 1 200px;min-width:0;overflow-wrap:anywhere;}
+.heu small{display:block;font-size:14px;color:var(--mag-t2);}
+.heu-cout{color:var(--mag-vert);font-weight:700;}
+.heu-total{text-align:right;font-weight:700;}
+.heu-note{color:var(--mag-t2);}
+.heu-actions{display:flex;flex-wrap:wrap;gap:8px;}
+.heu button,.heu-form button,.heu-ajout>button{min-height:48px;}
+.heu button:disabled,.heu-form button:disabled,.heu-ajout button:disabled{opacity:.55;cursor:not-allowed;}
+.heu .heu-supprimer{color:var(--mag-rouge);}
+.heu-ajout{display:grid;gap:12px;justify-items:start;color:var(--mag-txt);font-size:16px;line-height:1.4;}
+.heu-ajout p{margin:0;}
+.heu-ajout>form{justify-self:stretch;}
+.heu-form{display:grid;gap:12px;padding:16px;border:1px solid var(--mag-bord);border-radius:14px;background:var(--mag-carte);color:var(--mag-txt);font-size:16px;line-height:1.4;}
+.heu li .heu-form{padding:12px 0 0;border:0;border-top:1px solid var(--mag-trait);border-radius:0;}
+.heu-form fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;margin:0;padding:0;border:0;}
+.heu-form label{display:grid;gap:4px;min-width:0;align-content:start;}
+.heu-form label>span{font-size:15px;color:var(--mag-t2);}
+.heu-form input,.heu-form select{width:100%;min-width:0;min-height:48px;box-sizing:border-box;padding:0 12px;border:1px solid var(--mag-bord);border-radius:8px;background:var(--mag-carte);color:var(--mag-txt);font:inherit;}
+.heu-large{grid-column:1/-1;}
+.heu-modes{display:flex;flex-wrap:wrap;gap:8px;}
+.heu-modes button[aria-pressed="true"]{background:var(--mag-nuit2);color:#fff;}
+.heu-refus{color:var(--mag-rouge);font-weight:700;}
+.heu-form>.mag-fort{justify-self:start;}
+.heu :focus-visible,.heu-ajout :focus-visible{outline:3px solid var(--mag-focus);outline-offset:2px;}
+
+/* Écran Stocks : saisie ancienne gardée sur l'appareil. Catalogue : état du signal de la base. */
+.avis-appareil{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border:2px solid var(--mag-orange);border-radius:12px;background:var(--mag-carte);color:var(--mag-txt);font-size:15px;line-height:1.4;}
+.avis-appareil p{flex:1 1 220px;min-width:0;margin:0;overflow-wrap:anywhere;}
+.avis-appareil button{min-height:48px;}
+@media(max-width:768px){.heu-form>.mag-fort{justify-self:stretch;}}

@@ -13,10 +13,12 @@ test.describe('Visibilité des modules admin', () => {
   });
 
   test('le bouton Administration est visible pour un admin', async ({ page }) => {
+    await page.getByRole('button', { name: 'Gestion', exact: true }).click();
     await expect(page.getByRole('button', { name: /Administration/ }).first()).toBeVisible();
   });
 
   test('la page Statistiques est accessible (pas de blocage 403)', async ({ page }) => {
+    await page.getByRole('button', { name: 'Gestion', exact: true }).click();
     await page.getByRole('button', { name: /Statistiques/ }).first().click();
     await expect(page.getByRole('heading', { name: /Statistiques/ })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText('Accès réservé aux administrateurs')).toHaveCount(0);

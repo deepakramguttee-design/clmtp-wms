@@ -1,0 +1,47 @@
+/* Accueil de l'atelier et barre du bas, sur téléphone. Couleurs : variables --mag-* de magasin.css. */
+.tel-fond{background:var(--mag-fond);}
+.tel{font-size:16px;line-height:1.45;color:var(--mag-txt);}
+.tel button{font:inherit;color:inherit;cursor:pointer;}
+.tel ul{list-style:none;}
+.tel :focus-visible{outline:3px solid var(--mag-focus);outline-offset:2px;}
+/* La zone de page a 12px de marge : la bande bleue va d'un bord à l'autre. */
+.tel-hero{margin:-12px -12px 0;padding:20px 20px 22px;background:linear-gradient(180deg,var(--mag-nuit),var(--mag-nuit2));color:#fff;}
+.tel-hero h1{font-size:24px;line-height:1.2;font-weight:700;margin-bottom:14px;overflow-wrap:anywhere;}
+.tel .tel-hero :focus-visible{outline-color:#fff;}
+.tel .tel-scanner{display:flex;flex-direction:column;justify-content:space-between;gap:16px;width:100%;min-height:150px;padding:22px;border:0;border-radius:18px;background:var(--mag-ambre);color:var(--mag-sur-ambre);font-size:25px;line-height:1.2;font-weight:700;text-align:left;}
+.tel-barres{height:58px;border-radius:3px;opacity:.85;background:repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 7px,#000 7px 12px,transparent 12px 15px,#000 15px 17px,transparent 17px 23px);}
+.tel-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 24px;}
+.tel-duo button,.tel .tel-or{border:1px solid var(--mag-trait);border-radius:14px;background:var(--mag-carte);text-align:left;box-shadow:0 3px 12px #171b4614;}
+.tel .tel-duo button{min-height:92px;padding:12px 16px;font-size:18px;font-weight:700;}
+.tel-duo b{display:block;font-size:26px;line-height:1.25;color:var(--mag-entree);font-variant-numeric:tabular-nums;}
+.tel h2{font-size:20px;font-weight:700;margin-bottom:12px;}
+.tel .tel-or{display:block;width:100%;padding:14px 16px;margin-bottom:10px;overflow-wrap:anywhere;}
+.tel-or>span{display:block;}
+.tel-or .tel-or-tete{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;}
+.tel-or-tete span,.tel-or-pieces{color:var(--mag-t2);font-size:15px;}
+.tel-or .mag-jauge{height:8px;margin-top:10px;--c:var(--mag-vert);}
+.tel-or .mag-jauge::after{display:none;}
+.tel-vide{padding:18px 16px;border:1px solid var(--mag-trait);border-radius:14px;background:var(--mag-carte);color:var(--mag-t2);}
+.tel .tel-tout{width:100%;min-height:48px;}
+
+.tel-societe{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 8px;border:0;background:none;color:var(--fg-1a1a1a);font:inherit;font-size:14px;font-weight:800;cursor:pointer;}
+
+.tel-societe img{object-fit:contain;padding:2px;background:#fff;border-radius:6px;}
+
+/* L'affichage selon la largeur reste réglé par .mobile-bottom-nav (App.jsx). */
+.bb{position:fixed;inset:auto 0 0;z-index:200;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--mag-nuit);color:var(--mag-sur-nuit);}
+.bb button{position:relative;flex:1 1 0;min-width:48px;min-height:58px;padding:0 2px;border:0;background:none;color:inherit;font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+.bb-libelle{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bb button::before{content:"";position:absolute;top:0;left:8px;right:8px;height:4px;background:var(--mag-ambre);transform:scaleX(0);transition:transform .35s var(--ease-out);}
+.bb button[aria-current]{color:#fff;}
+.bb button[aria-current]::before{transform:none;}
+.bb :focus-visible{outline:3px solid var(--mag-ambre);outline-offset:-4px;}
+.bb .bh-pastille{position:absolute;top:7px;right:4px;min-width:18px;padding:0 5px;line-height:16px;}
+@media(prefers-reduced-motion:reduce){.tel button,.bb button::before{transition:none!important;}}
+
+/* Une page animée par transform enferme ses fenêtres (Nouvel OR, fiche) : sur une longue page elles s'ouvraient hors
+   de l'écran. Sur téléphone, l'entrée de page ne joue que sur l'opacité et ne laisse rien après elle. */
+@keyframes tel-apparait{from{opacity:0}}
+@media(max-width:768px){[data-anim="on"] #main-scroll > *{animation:tel-apparait .3s var(--ease-out) backwards;}}
+/* Affichage agrandi : la réserve sous l'en-tête dépasse, elle prend la couleur de la bande. */
+.tel-fond > .mobile-header{margin:0 -12px;background:var(--mag-nuit)!important;border:0;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}

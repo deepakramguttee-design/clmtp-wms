@@ -1,0 +1,31 @@
+/* « Rendre une pièce », téléphone et tablette. Base : scanner.css. */
+.ret{display:grid;gap:12px;--c:var(--mag-nuit2);}
+[data-theme="neon"] .ret{--c:var(--mag-bord);}
+.ret :is(h2,h3,p){margin:0;}
+.ret h3{font-size:1.25em;line-height:1.25;}
+.ret>input{width:100%;min-height:56px;padding:0 14px;border:1px solid var(--mag-bord);border-radius:10px;background:var(--mag-carte);color:var(--mag-txt);font:inherit;}
+.ret>input::placeholder{color:var(--mag-t2);opacity:1;}
+.ret ul{display:grid;gap:10px;margin:0;padding:0;list-style:none;}
+.ret .ret-ligne{display:grid;gap:2px;width:100%;min-height:72px;padding:12px 16px;border:2px solid var(--mag-bord);border-radius:14px;background:var(--mag-carte);color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer;}
+.ret .ret-ligne:active{background:var(--mag-creux);}
+.ret-ligne b{font-size:1.1em;}
+.ret-ligne span{color:var(--mag-t2);font-size:.95em;}
+.ret-ligne .ret-pour{color:var(--mag-txt);font-weight:700;font-size:1em;}
+.ret-ligne strong{margin-top:4px;}
+.ret .scan-quantite{display:grid;gap:12px;}
+.ret .scan-pas{margin-top:0;}
+.ret-avis{color:var(--mag-orange);font-weight:600;}
+.ret-refus{display:grid;gap:8px;color:var(--mag-rouge);font-weight:700;}
+.ret-pied{display:flex;flex-wrap:wrap;gap:10px;}
+.ret-pied button{flex:1 1 200px;}
+.tel.scan .ret-ouvrir{width:100%;min-height:56px;}
+.tel .scan-trio{grid-template-columns:repeat(3,minmax(0,1fr));}
+.tel.scan .scan-duo button{min-height:56px;}
+@media(max-width:420px){.scan-duo:has(.ret-bouton),.ret .scan-duo{grid-template-columns:minmax(0,1fr);}}
+@media(pointer:coarse) and (min-width:769px){
+  .scan .ret,.scan .scan-fiche{font-size:20px;}
+  .tel.scan :is(.ret-ouvrir,.scan-duo button,.ret-pied button){min-height:72px;font-size:20px;}
+}
+.tab .ret{font-size:20px;}
+.tab .ret>input{min-height:64px;font-size:21px;}
+.tab .ret-pied button{min-height:72px;}

@@ -1,0 +1,20 @@
+/* Page « Chantiers » : stock consommé. Couleurs --mag-* (magasin.css). Texte de 15 px au moins. */
+.cch-avis{margin:0;padding:12px 16px;border-left:5px solid var(--mag-orange);border-radius:8px;background:var(--mag-carte);color:var(--mag-txt);font-size:16px;line-height:1.45;}
+.cch-avis b{color:var(--mag-orange);}
+.cch-carte{margin-top:10px;font-size:15px;color:var(--mag-txt);}
+.cch-carte p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin:0;}
+.cch-carte span{color:var(--mag-t2);}
+.cch-jauge{height:6px;margin:8px 0 4px;overflow:hidden;border-radius:99px;background:var(--mag-trait);}
+.cch-jauge i{display:block;height:100%;background:var(--mag-vert);}
+.cch-jauge[data-niveau="moyen"] i{background:var(--mag-orange);}
+.cch-jauge[data-niveau="haut"] i{background:var(--mag-rouge);}
+.cch-carte .cch-part{justify-content:flex-end;color:var(--mag-t2);}
+.cch-hors{padding:20px 22px;border-radius:12px;background:var(--mag-carte);color:var(--mag-txt);box-shadow:var(--mag-ombre);font-size:16px;line-height:1.45;}
+.cch-hors h2{margin:0 0 6px;font-size:20px;font-weight:700;}
+.cch-hors>p{margin:0 0 12px;color:var(--mag-t2);}
+.cch-tableau{overflow-x:auto;}
+.cch-hors table{width:100%;border-collapse:collapse;}
+.cch-hors :is(th,td){padding:10px 12px;border-top:1px solid var(--mag-trait);text-align:left;overflow-wrap:anywhere;}
+.cch-hors th{color:var(--mag-t2);font-size:15px;font-weight:600;}
+.cch-hors .droite{text-align:right;font-variant-numeric:tabular-nums;}
+.cch-note{margin:0;color:var(--mag-t2);font-size:15px;line-height:1.45;}

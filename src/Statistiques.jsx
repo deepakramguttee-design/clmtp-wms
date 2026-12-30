@@ -3,6 +3,7 @@ import {
   BarChart, Bar, LineChart, Line, PieChart, Pie,
   XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, Cell,
 } from "recharts";
+import { classeurStatistiques } from "./exportStatistiques.js";
 import {
   statsKpi, statsTopProduits, statsTopConsommateurs,
   statsOrParTechnicien, statsOrMensuel, statsSortiesMensuel, statsParSite,
@@ -46,7 +47,7 @@ const AXIS_TICK = { fill: "#666", fontSize: 11 };
 
 // ── SUB-COMPONENTS ────────────────────────────────────────────────────────────
 function Skeleton({ h = 100 }) {
-  return <div style={{ background: "#e8e8e2", borderRadius: 12, height: h, animation: "pulse 1.5s ease-in-out infinite" }} />;
+  return <div style={{ background: "var(--bg-e8e8e2)", borderRadius: 12, height: h, animation: "pulse 1.5s ease-in-out infinite" }} />;
 }
 
 function KPICard({ icon, label, value, sub, color, loading }) {
@@ -55,8 +56,8 @@ function KPICard({ icon, label, value, sub, color, loading }) {
     <div style={{ ...CARD, padding: "18px 20px" }}>
       <div style={{ fontSize: 24, marginBottom: 8 }}>{icon}</div>
       <div style={{ fontSize: 24, fontWeight: 900, color, letterSpacing: -1, lineHeight: 1.1 }}>{value}</div>
-      <div style={{ fontSize: 12, color: "#666", marginTop: 6, fontWeight: 500 }}>{label}</div>
-      {sub && <div style={{ fontSize: 11, color: "#999", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{sub}</div>}
+      <div style={{ fontSize: 12, color: "var(--fg-666666)", marginTop: 6, fontWeight: 500 }}>{label}</div>
+      {sub && <div style={{ fontSize: 11, color: "var(--fg-999999)", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{sub}</div>}
     </div>
   );
 }
@@ -65,15 +66,15 @@ function Panel({ title, subtitle, children, loading, error, empty, h = 300 }) {
   return (
     <div style={{ ...CARD, padding: "20px 20px 12px", display: "flex", flexDirection: "column" }}>
       <div style={{ marginBottom: 14 }}>
-        <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: "#1a1a1a" }}>{title}</h3>
-        {subtitle && <p style={{ margin: "3px 0 0", fontSize: 11, color: "#999" }}>{subtitle}</p>}
+        <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: "var(--fg-1a1a1a)" }}>{title}</h3>
+        {subtitle && <p style={{ margin: "3px 0 0", fontSize: 11, color: "var(--fg-999999)" }}>{subtitle}</p>}
       </div>
       {error
         ? <p style={{ color: ACCENT.red, fontSize: 13 }}>{error}</p>
         : loading
         ? <Skeleton h={h - 40} />
         : empty
-        ? <div style={{ color: "#999", fontSize: 13, textAlign: "center", padding: "48px 0" }}>Aucune donnée sur la période</div>
+        ? <div style={{ color: "var(--fg-999999)", fontSize: 13, textAlign: "center", padding: "48px 0" }}>Aucune donnée sur la période</div>
         : children}
     </div>
   );
@@ -140,17 +141,7 @@ export default function Statistiques({ user, navigateTo }) {
   // ── EXPORT EXCEL ────────────────────────────────────────────────────────────
   const exportExcel = async () => {
     const XLSX = await import("xlsx");
-    const wb = XLSX.utils.book_new();
-    const add = (rows, name) => {
-      if (rows && rows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), name.slice(0, 31));
-    };
-    add(data.topProduits.map(r => ({ Article: r.article_name, Réf: r.article_id, Quantité: r.total_qte, "Coût FIFO €": r.total_cout, "Nb sorties": r.nb_sorties })), "Top produits");
-    add(data.conso.map(r => ({ [consoDim === "technicien" ? "Technicien" : "Machine"]: r.label, Quantité: r.total_qte, "Coût FIFO €": r.total_cout, "Nb OR": r.nb_or })), "Top consommateurs");
-    add(data.orTech.map(r => ({ Technicien: r.technicien, "Nb OR": r.nb_or })), "OR par technicien");
-    add(data.sortiesMensuel.map(r => ({ Mois: r.mois, Quantité: r.total_qte, "Coût FIFO €": r.total_cout })), "Volume mensuel");
-    add(data.orMensuel.map(r => ({ Mois: r.mois, "Nb OR": r.nb_or })), "OR mensuel");
-    add(data.parSite.map(r => ({ Site: SITE_META[r.site]?.label || r.site, Quantité: r.total_qte, "Coût FIFO €": r.total_cout, "Nb OR": r.nb_or })), "Répartition site");
-    if (data.kpi) add([{ "Sorties du mois": data.kpi.sorties_mois, "Valeur consommée €": data.kpi.cout_mois, "OR du mois": data.kpi.nb_or_mois, "Réf la plus demandée": data.kpi.ref_top_name, "Qté réf top": data.kpi.ref_top_qte }], "KPI");
+    const wb = classeurStatistiques(XLSX, data, { dimension: consoDim, nomSite: s => SITE_META[s]?.label || s });
     const stamp = new Date().toISOString().slice(0, 10);
     XLSX.writeFile(wb, `statistiques_${site.key}_${period.key}_${stamp}.xlsx`);
   };
@@ -161,7 +152,7 @@ export default function Statistiques({ user, navigateTo }) {
 
   // ── RENDER ──────────────────────────────────────────────────────────────────
   return (
-    <div style={{ padding: 24, color: "#1a1a1a", minHeight: "100vh" }}>
+    <div style={{ padding: 24, color: "var(--fg-1a1a1a)", minHeight: "100vh" }}>
       <style>{`@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}@keyframes spin{to{transform:rotate(360deg)}}`}</style>
 
       {/* HEADER */}
@@ -169,7 +160,7 @@ export default function Statistiques({ user, navigateTo }) {
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           {navigateTo && (
             <button onClick={() => navigateTo("admin")}
-              style={{ background: "#fff", border: "1px solid #e0e0d8", borderRadius: 8, color: "#1a1a1a", cursor: "pointer", fontSize: 13, fontWeight: 600, padding: "6px 12px" }}>
+              style={{ background: "var(--bg-ffffff)", border: "1px solid var(--bd-e0e0d8)", borderRadius: 8, color: "var(--fg-1a1a1a)", cursor: "pointer", fontSize: 13, fontWeight: 600, padding: "6px 12px" }}>
               ← Administration
             </button>
           )}
@@ -177,11 +168,11 @@ export default function Statistiques({ user, navigateTo }) {
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button onClick={exportExcel} disabled={loading}
-            style={{ padding: "10px 18px", borderRadius: 10, border: "1px solid #bbf7d0", background: "#f0fdf4", color: "#065f46", fontWeight: 700, cursor: loading ? "not-allowed" : "pointer", fontSize: 13 }}>
+            style={{ padding: "10px 18px", borderRadius: 10, border: "1px solid var(--bd-bbf7d0)", background: "var(--bg-f0fdf4)", color: "var(--fg-065f46)", fontWeight: 700, cursor: loading ? "not-allowed" : "pointer", fontSize: 13 }}>
             ⬇️ Export Excel
           </button>
           <button onClick={fetchAll} disabled={loading}
-            style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid #e0e0d8", background: loading ? "#e0e0d8" : "#1e2330", color: loading ? "#475569" : "#fff", fontWeight: 700, cursor: loading ? "not-allowed" : "pointer", fontSize: 13, display: "flex", alignItems: "center", gap: 8 }}>
+            style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid var(--bd-e0e0d8)", background: loading ? "var(--bg-e0e0d8)" : "var(--bg-1e2330)", color: loading ? "var(--fg-475569)" : "var(--fg-ffffff)", fontWeight: 700, cursor: loading ? "not-allowed" : "pointer", fontSize: 13, display: "flex", alignItems: "center", gap: 8 }}>
             <span style={{ display: "inline-block", animation: loading ? "spin 1s linear infinite" : "none" }}>⟳</span>
             {loading ? "Chargement…" : "Actualiser"}
           </button>
@@ -191,8 +182,8 @@ export default function Statistiques({ user, navigateTo }) {
       {/* GLOBAL FILTERS */}
       <div style={{ ...CARD, padding: "12px 16px", marginBottom: 22, display: "flex", gap: 20, alignItems: "center", flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ fontSize: 12, color: "#777", fontWeight: 700 }}>PÉRIODE</span>
-          <div style={{ display: "flex", gap: 4, background: "#f5f5f0", padding: 4, borderRadius: 10 }}>
+          <span style={{ fontSize: 12, color: "var(--fg-777777)", fontWeight: 700 }}>PÉRIODE</span>
+          <div style={{ display: "flex", gap: 4, background: "var(--bg-f5f5f0)", padding: 4, borderRadius: 10 }}>
             {PERIODS.map(p => (
               <button key={p.key} onClick={() => setPeriodKey(p.key)}
                 style={{ padding: "6px 12px", borderRadius: 7, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700,
@@ -203,9 +194,9 @@ export default function Statistiques({ user, navigateTo }) {
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ fontSize: 12, color: "#777", fontWeight: 700 }}>SITE</span>
+          <span style={{ fontSize: 12, color: "var(--fg-777777)", fontWeight: 700 }}>SITE</span>
           <select value={siteKey} onChange={e => setSiteKey(e.target.value)}
-            style={{ padding: "8px 12px", borderRadius: 9, border: "1px solid #e0e0d8", background: "#fff", color: "#1a1a1a", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>
+            style={{ padding: "8px 12px", borderRadius: 9, border: "1px solid var(--bd-e0e0d8)", background: "var(--bg-ffffff)", color: "var(--fg-1a1a1a)", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>
             {SITE_OPTIONS.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
           </select>
         </div>
@@ -241,7 +232,7 @@ export default function Statistiques({ user, navigateTo }) {
           title="👷 TOP consommateurs"
           subtitle={`Par ${dimLabel} · quantité sortie · sorties liées à un OR uniquement`}
           loading={loading} error={errors.conso} empty={!loading && data.conso.length === 0} h={400}>
-          <div style={{ display: "flex", gap: 4, marginBottom: 12, background: "#f5f5f0", padding: 4, borderRadius: 9, width: "fit-content" }}>
+          <div style={{ display: "flex", gap: 4, marginBottom: 12, background: "var(--bg-f5f5f0)", padding: 4, borderRadius: 9, width: "fit-content" }}>
             {[["machine", "🚜 Véhicule / engin"], ["technicien", "🧑‍🔧 Technicien"]].map(([k, lbl]) => (
               <button key={k} onClick={() => setConsoDim(k)}
                 style={{ padding: "6px 12px", borderRadius: 6, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700,
@@ -255,7 +246,7 @@ export default function Statistiques({ user, navigateTo }) {
               <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} allowDecimals={false} />
               <YAxis type="category" dataKey="label" width={180} tick={{ fill: "#444", fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => truncate(v, 26)} />
               <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "#00000008" }}
-                formatter={(v, n, p) => [`${fmt(v)} pièces · ${fmtEur(p?.payload?.total_cout)} · ${fmt(p?.payload?.nb_or)} OR`, "Consommation"]} />
+                formatter={(v, n, p) => [`${fmt(v)} sortis · ${fmtEur(p?.payload?.total_cout)} · ${fmt(p?.payload?.nb_or)} OR`, "Consommation"]} />
               <Bar dataKey="total_qte" name="Quantité" fill={ACCENT.green} radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -269,7 +260,7 @@ export default function Statistiques({ user, navigateTo }) {
                 label={({ label, percent }) => `${label} ${(percent * 100).toFixed(0)}%`} labelLine={false}>
                 {parSiteChart.map(r => <Cell key={r.site} fill={SITE_META[r.site]?.color || "#94a3b8"} />)}
               </Pie>
-              <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v, n, p) => [`${fmt(v)} pièces · ${fmt(p?.payload?.nb_or)} OR`, p?.payload?.label]} />
+              <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v, n, p) => [`${fmt(v)} sortis · ${fmt(p?.payload?.nb_or)} OR`, p?.payload?.label]} />
               <Legend wrapperStyle={{ fontSize: 12, color: "#666" }} />
             </PieChart>
           </ResponsiveContainer>
@@ -309,7 +300,7 @@ export default function Statistiques({ user, navigateTo }) {
         <ResponsiveContainer width="100%" height={320}>
           <LineChart data={data.sortiesMensuel} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
             <XAxis dataKey="mois" tickFormatter={monthLabel} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-            <YAxis yAxisId="q" tick={AXIS_TICK} axisLine={false} tickLine={false} allowDecimals={false} />
+            <YAxis yAxisId="q" tick={AXIS_TICK} axisLine={false} tickLine={false} />
             <YAxis yAxisId="c" orientation="right" tick={AXIS_TICK} axisLine={false} tickLine={false} tickFormatter={v => `${Math.round(v / 1000)}k`} />
             <Tooltip contentStyle={TOOLTIP_STYLE} labelFormatter={monthLabel}
               formatter={(v, n) => n === "total_cout" ? [fmtEur(v), "Valeur consommée"] : [fmt(v), "Quantité"]} />

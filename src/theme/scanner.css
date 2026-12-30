@@ -1,0 +1,80 @@
+/* Liste des OR sur téléphone et écran Scanner. Base : .tel (telephone.css), couleurs --mag-* (magasin.css). */
+.tel :is(.ors-hero,.scan-saisie,.scan-pas) input{width:100%;min-width:0;min-height:52px;padding:0 14px;border:1px solid var(--mag-bord);border-radius:10px;background:var(--mag-carte);color:var(--mag-txt);font:inherit;}
+.tel :is(.ors-hero,.scan-saisie) input::placeholder{color:var(--mag-t2);opacity:1;}
+
+/* ───────── Liste des OR ───────── */
+.ors-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding-bottom:16px;}
+.tel .ors-hero h1{margin:0;font-size:19px;}
+.tel .ors-hero .mag-fort{padding:0 14px;color:var(--mag-sur-ambre);font-weight:700;}
+.ors-hero input{grid-column:1/-1;}
+/* Une seule rangée qui défile : la liste reste visible dès le haut de l'écran. */
+.ors-filtres{display:flex;gap:8px;margin:0 -12px;padding:12px;overflow-x:auto;scrollbar-width:none;}
+.ors-filtres::-webkit-scrollbar{display:none;}
+.ors-filtres button{flex:none;min-height:48px;padding:0 14px;border:1px solid var(--mag-bord);border-radius:24px;background:var(--mag-carte);}
+.tel .ors-filtres button{font-size:15px;font-weight:600;}
+.tel .ors-filtres button[aria-pressed="true"]{border-color:var(--mag-ambre);background:var(--mag-ambre);color:var(--mag-sur-ambre);}
+.ors-filtres b{font-variant-numeric:tabular-nums;}
+.ors-ligne{position:relative;}
+.ors-supprimer{position:absolute;right:4px;bottom:20px;width:48px;height:48px;border:0;border-radius:10px;background:none;}
+.ors-ligne:has(.ors-supprimer) :is(.tel-or-pieces,.mag-jauge){margin-right:44px;}
+.tel-or .tel-or-alerte{color:var(--mag-rouge);font-size:15px;font-weight:700;}
+.ors-export{display:flex;align-items:center;gap:4px;color:var(--mag-t2);font-size:15px;}
+.ors-export button{min-width:48px;min-height:48px;padding:0 10px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;}
+.tel-vide .tel-tout{margin-top:12px;}
+
+/* ───────── Scanner ───────── */
+.scan{display:flex;flex-direction:column;gap:14px;max-width:600px;margin:0 auto;}
+.tel .tel-scanner.scan-reduit{min-height:60px;padding:0 20px;justify-content:center;font-size:19px;}
+.scan-camera{position:relative;overflow:hidden;border-radius:18px;background:#000;}
+.scan-camera video{display:block;width:100%;height:min(52vh,420px);object-fit:cover;}
+.scan-viseur{position:absolute;inset:0;margin:auto;width:min(76%,300px);height:140px;border:4px solid var(--mag-ambre);border-radius:14px;box-shadow:0 0 0 2000px #0007;pointer-events:none;}
+.scan-viseur i{position:absolute;left:8px;right:8px;top:50%;height:3px;background:var(--mag-laser);animation:scanline 1.5s ease-in-out infinite;}
+.scan-camera p{position:absolute;inset:14px 0 auto;text-align:center;font-weight:700;text-shadow:0 1px 4px #000;}
+.tel .scan-camera button{position:absolute;inset:auto 14px 14px;min-height:52px;border:0;border-radius:10px;background:#fff;color:#171b2e;font-weight:700;}
+.scan-erreur{margin-top:12px;padding:12px 14px;border-radius:10px;background:#fff3cd;color:#5c3700;font-weight:600;}
+.scan-saisie{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;}
+.scan-saisie label{grid-column:1/-1;font-weight:600;}
+.tel .scan :is(.mag-second,.mag-fort),.tel.scan :is(.mag-second,.mag-fort){min-height:52px;font-weight:700;}
+.tel.scan .mag-fort{color:var(--mag-sur-ambre);}
+.tel.scan .mag-second:disabled{opacity:.55;cursor:not-allowed;}
+.scan-avis,.scan-fiche{padding:16px;border:1px solid var(--mag-trait);border-left:6px solid var(--c,var(--mag-vert));border-radius:14px;background:var(--mag-carte);overflow-wrap:anywhere;}
+.scan-avis>b{display:block;}
+.scan-avis>b:has(+ button){margin-bottom:10px;}
+:is(.scan-avis[data-ton="refus"],.scan-fiche[data-etat="rupture"]){--c:var(--mag-rouge);}
+:is(.scan-avis[data-ton="attention"],.scan-fiche[data-etat="warning"]){--c:var(--mag-orange);}
+.tel .scan-ligne{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;margin-bottom:8px;border:1px solid var(--mag-trait);border-radius:10px;background:var(--mag-carte);text-align:left;overflow-wrap:anywhere;}
+.scan-ligne span{min-width:0;color:var(--mag-t2);font-size:14px;}
+.scan-ligne span b{display:block;color:var(--mag-txt);font-size:16px;}
+.scan-ligne strong{flex:none;font-size:18px;font-variant-numeric:tabular-nums;}
+.tel .scan-fiche h2{margin-bottom:2px;}
+.scan-t2{color:var(--mag-t2);font-size:15px;}
+.scan-fiche dl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 24px;margin:12px 0 16px;}
+.scan-fiche dt{color:var(--mag-t2);font-size:14px;}
+.scan-fiche dd{margin:0;font-size:20px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums;}
+.scan-fiche .scan-stock dd{color:var(--c,var(--mag-vert));font-size:40px;line-height:1;}
+.scan-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.scan-quantite .scan-duo{grid-template-columns:minmax(0,2fr) minmax(0,3fr);}
+.scan-duo button{padding:0 8px;}
+/* Marge : les boutons restent au-dessus de la barre du bas. */
+.scan-quantite{scroll-margin-bottom:100px;}
+.scan-quantite label{font-weight:700;}
+.scan-pas{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:10px;margin-top:8px;}
+.tel .scan-pas button{min-height:72px;border:1px solid var(--mag-bord);border-radius:14px;background:var(--mag-creux);font-size:34px;line-height:1;font-weight:700;}
+/* !important : la règle générale du téléphone fixe les champs à 16px (App.jsx). */
+.tel .scan-pas input{min-height:72px;font-size:32px!important;font-weight:700;text-align:center;}
+.scan-apres{margin:10px 0 12px;}
+.scan-rupture{margin-top:12px;color:var(--mag-orange);font-weight:600;}
+.scan-derniers{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;}
+.tel .scan-derniers h2{margin:0;}
+.scan-derniers ul{grid-column:1/-1;}
+@media(min-width:769px){.scan .scan-hero{width:100%;margin:0;border-radius:18px;}}
+@media(prefers-reduced-motion:reduce){.scan-viseur i{animation:none!important;}}
+[data-anim="off"] .scan-viseur i{animation:none!important;}
+
+/* ───────── Fiche OR sur téléphone : les champs gardaient leur largeur de base et dépassaient à droite ───────── */
+@media(max-width:768px){
+  .fiche-or :is(input,select,textarea){min-width:0;max-width:100%;}
+  .fiche-or [style*="grid-template-columns"]>*{min-width:0;}
+  .fiche-or .fiche-or-techniciens{flex-wrap:wrap;}
+  .fiche-or .fiche-or-techniciens input{flex:1 1 160px!important;}
+}

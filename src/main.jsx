@@ -2,11 +2,32 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import { AuthProvider } from './AuthContext.jsx'
+import ErrorBoundary from './ErrorBoundary.jsx'
+import PorteTablette from './components/tablette/PorteTablette.jsx'
+import './theme/tokens.css'
+import './theme/theme.css'
+import './theme/magasin.css'
+import './theme/telephone.css'
+import './theme/scanner.css'
+import './theme/techniciens.css'
+import './theme/chronos.css'
+import './theme/heures.css'
+import './theme/remplacer.css'
+import './theme/tablette.css'
+import './theme/destination.css'
+import './theme/retours.css'
+import './theme/mouvements.css'
+import './theme/chantiers.css'
+import { applyPrefs, loadPrefs } from './theme/prefs.js'
+
+applyPrefs(loadPrefs())
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <AuthProvider>
-      <App />
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <PorteTablette><App /></PorteTablette>
+      </AuthProvider>
+    </ErrorBoundary>
   </React.StrictMode>,
 )

@@ -1,5 +1,6 @@
 import XLSX from 'xlsx';
 import { createClient } from '@supabase/supabase-js';
+import { analyserQuantiteOuZero } from './src/quantites.js';
 
 process.loadEnvFile(new URL('.env', import.meta.url));
 
@@ -18,6 +19,15 @@ const wb   = XLSX.readFile(FILE);
 const ws   = wb.Sheets[wb.SheetNames[0]];
 const data = XLSX.utils.sheet_to_json(ws);
 
+// Quantite au millieme (279,75 m). Illisible ou plus de 3 decimales : aucun arrondi, l'import entier est refuse.
+const refus = [];
+function quantite(row, colonnes, article) {
+  const saisie = colonnes.map(c => row[c]).find(v => v !== undefined && v !== null && v !== '');
+  const { valeur, erreur } = analyserQuantiteOuZero(saisie);
+  if (erreur) refus.push(`${article} — ${colonnes[0]} « ${saisie} » : ${erreur}`);
+  return valeur;
+}
+
 let idx = 1;
 const rows = [];
 for (const row of data) {
@@ -31,14 +41,19 @@ for (const row of data) {
     sku:        String(row['article_id'] || row['SKU'] || row['Référence'] || article_id),
     categorie:  String(row['CATEGORIE']  || row['Catégorie'] || 'Général'),
     fournisseur:String(row['FOURNISSEUR']|| row['Fournisseur'] || ''),
-    stock:      parseInt(row['Stock']    || row['QTÉ'] || row['Quantité'] || 0) || 0,
-    stock_min:  parseInt(row['Min']      || row['Minimum'] || row['Stock min'] || 0) || 0,
+    stock:      quantite(row, ['Stock', 'QTÉ', 'Quantité'], article_id),
+    stock_min:  quantite(row, ['Min', 'Minimum', 'Stock min'], article_id),
     location:   String(row['Location']   || row['Emplacement'] || ''),
     prix_ht:    parseFloat(row['prix_unitaire'] || row['Prix HT'] || row['Prix'] || 0) || 0,
     unite:      String(row['unité']      || row['Unité'] || 'pcs'),
     actif:      true,
   });
   idx++;
+}
+
+if (refus.length > 0) {
+  console.error(`❌ Import annulé, ${refus.length} quantité(s) refusée(s) :\n  ${refus.join('\n  ')}`);
+  process.exit(1);
 }
 
 if (rows.length === 0) {

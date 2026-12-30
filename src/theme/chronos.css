@@ -1,0 +1,27 @@
+/* Chronomètres de la fiche OR. Couleurs --mag-* (magasin.css). */
+.chr{display:grid;gap:12px;padding:16px;border:1px solid var(--mag-trait);border-radius:14px;background:var(--mag-carte);color:var(--mag-txt);font-size:16px;line-height:1.4;}
+.chr h3,.chr p{margin:0;}
+.chr h3{font-size:17px;}
+.chr ul{display:grid;gap:10px;margin:0;padding:0;list-style:none;}
+.chr ul:empty{display:none;}
+.chr li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 14px;border:1px solid var(--mag-bord);border-radius:12px;}
+.chr li.chr-moi{border:2px solid var(--mag-ambre);}
+.chr li>div{flex:1 1 150px;min-width:0;overflow-wrap:anywhere;}
+.chr small{display:block;font-size:14px;color:var(--mag-t2);}
+.chr-duree{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;}
+.chr button,.chr select{min-height:48px;}
+.chr button:disabled{opacity:.55;cursor:not-allowed;}
+.chr-lancer{justify-self:start;}
+.chr-vide,.chr-note{color:var(--mag-t2);}
+.chr-note{font-size:14px;}
+.chr-oubli{flex-basis:100%;color:var(--mag-orange);font-weight:700;}
+.chr form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding-top:12px;border-top:1px solid var(--mag-trait);}
+.chr label{grid-column:1/-1;font-size:15px;color:var(--mag-t2);}
+.chr select{min-width:0;padding:0 12px;border:1px solid var(--mag-bord);border-radius:8px;background:var(--mag-carte);color:var(--mag-txt);font:inherit;}
+.chr :focus-visible{outline:3px solid var(--mag-focus);outline-offset:2px;}
+.chr-avis{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 26px;border-bottom:2px solid currentColor;background:var(--mag-carte);color:var(--mag-txt);font-size:16px;line-height:1.4;overflow-wrap:anywhere;}
+.chr-avis button{min-height:48px;}
+.chr-avis p{flex:1 1 180px;min-width:0;margin:0;font-weight:600;}
+.chr-erreur{color:var(--mag-rouge);}
+.chr-ok{color:var(--mag-vert);}
+@media(max-width:768px){.chr-avis{padding:8px 16px;}.chr-lancer{justify-self:stretch;}}
