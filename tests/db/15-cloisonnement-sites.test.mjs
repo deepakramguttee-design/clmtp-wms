@@ -11,6 +11,8 @@ import { demarrerBase } from './harness.mjs'
 const SITES = ['clmtp_sable', 'claisse_rail', 'stmf']
 const INTERDIT = '42501'
 const REFUS = [INTERDIT, '22023', '22021']   // interdit, parametre invalide, octet nul refuse par Postgres
+// Lisibles de tous les sites depuis le 30/12/2026 : ordres_reparation et or_temps_passe.
+const TABLES_CLOISONNEES = ['stock_overrides', 'seuils_stock', 'lots_achat', 'mouvements', 'catalogues']
 const TABLES = ['stock_overrides', 'seuils_stock', 'lots_achat', 'mouvements', 'ordres_reparation', 'catalogues']
 const DELAI = { timeout: 150_000 }
 
@@ -112,19 +114,21 @@ describe('cloisonnement entre sites sur le schema migre', DELAI, () => {
   })
   after(() => base?.arreter())
 
-  test('lecture directe : un compte de claisse_rail ne voit aucune ligne des autres sites', async () => {
+  test('lecture directe : un compte de claisse_rail ne voit aucune ligne des autres sites, sauf les OR et leurs heures', async () => {
     const anomalies = []
     for (const [nom, utilisateur] of [['magasinier', u.magCr], ['technicien', u.techCr], ['lecteur', u.lecteurCr]]) {
       await base.commeUtilisateur(utilisateur, async c => {
-        for (const table of TABLES) {
+        for (const table of TABLES_CLOISONNEES) {
           const { rows: [vu] } = await c.query(`SELECT count(*) FILTER (WHERE site_id IS DISTINCT FROM 'claisse_rail')::int AS etrangers, count(*)::int AS total,
             (SELECT count(*)::int FROM public.${table} WHERE site_id IN ('clmtp_sable', 'stmf')) AS cible FROM public.${table}`)
           const [{ n }] = await base.sql(`SELECT count(*)::int AS n FROM public.${table} WHERE site_id = 'claisse_rail'`)
           const attendu = table === 'lots_achat' && nom !== 'magasinier' ? 0 : n   // les prix d'achat sont reserves aux magasiniers
           if (vu.etrangers !== 0 || vu.cible !== 0 || vu.total !== attendu) anomalies.push({ nom, table, vu, attendu })
         }
+        const { rows: ordres } = await c.query(`SELECT id FROM public.ordres_reparation`)
+        if (ordres.length !== 4) anomalies.push({ nom, table: 'ordres_reparation', vus: ordres.length })
         const { rows } = await c.query(`SELECT id FROM public.or_temps_passe`)
-        if (rows.some(r => r.id === ids.tempsSable) || rows.length !== 1) anomalies.push({ nom, table: 'or_temps_passe', rows })
+        if (rows.length !== 2) anomalies.push({ nom, table: 'or_temps_passe', rows })
         const { rows: comptes } = await c.query(`SELECT site_id FROM public.utilisateurs`)
         if (comptes.length !== 1) anomalies.push({ nom, table: 'utilisateurs', vus: comptes.length })
       })
@@ -406,7 +410,7 @@ describe('cloisonnement entre sites sur le schema migre', DELAI, () => {
     assert.equal(new Set(crees.map(o => o.numero)).size, 3 * PAR_SITE)
     assert.deepEqual(crees.map(o => o.site_id), SITES.flatMap(s => Array(PAR_SITE).fill(s)))
     for (const site of SITES) {
-      const { rows } = await base.commeUtilisateur(createurs[site], c => c.query(`SELECT site_id, count(*)::int AS n FROM public.ordres_reparation WHERE machine LIKE 'Conc %' GROUP BY site_id`))
+      const { rows } = await base.commeUtilisateur(createurs[site], c => c.query(`SELECT site_id, count(*)::int AS n FROM public.ordres_reparation WHERE machine LIKE 'Conc %' AND site_id = '${site}' GROUP BY site_id`))
       assert.deepEqual(rows, [{ site_id: site, n: PAR_SITE }])
     }
     assert.deepEqual(issues.map(r => (r.ok ? 'ok' : r.code)), issues.map((_, i) => (i === 4 ? 'ok' : 'WMS03')))
@@ -469,7 +473,7 @@ describe('cloisonnement entre sites sur le schema migre', DELAI, () => {
           if (r.ok || r.code !== INTERDIT) anomalies.push({ nom, site, libelle, ok: r.ok, code: r.code })
         }
         const interdits = nom === 'lecteur' ? ['clmtp_sable', 'stmf'] : nom === 'inactif' ? SITES : ['claisse_rail', 'stmf']
-        for (const table of TABLES) {
+        for (const table of nom === 'inactif' ? TABLES : TABLES_CLOISONNEES) {
           const { rowCount } = await c.query(`SELECT 1 FROM public.${table} WHERE site_id = ANY ($1)`, [interdits])
           if (rowCount) anomalies.push({ nom, table, lignesLues: rowCount })
         }
@@ -547,10 +551,10 @@ describe('cloisonnement des donnees heritees de l\'ancien client, puis migration
       { vus: { claisse_rail: ['RAIL-UIC60'], clmtp_sable: ['FILTRE-S'], stmf: [] }, coutFifoSortieCr: 50, lot: { site_id: 'claisse_rail', qty_restante: 6 } })
   })
 
-  test('les lignes heritees sans site restent a clmtp_sable et invisibles de claisse_rail ; un article peut ensuite vivre sur deux sites', async () => {
+  test('les lignes heritees sans site restent a clmtp_sable et non modifiables par claisse_rail ; un article peut ensuite vivre sur deux sites', async () => {
     const { rows } = await base.commeUtilisateur(magCr, c => c.query(`SELECT 'or' AS t, numero AS cle FROM public.ordres_reparation
       UNION ALL SELECT 'mvt', article_id FROM public.mouvements WHERE article_id = 'FILTRE-S' UNION ALL SELECT 'stock', article_id FROM public.stock_overrides ORDER BY 1, 2`))
-    assert.deepEqual(rows, [{ t: 'or', cle: 'OR2026070602' }, { t: 'stock', cle: 'RAIL-UIC60' }])
+    assert.deepEqual(rows, [{ t: 'or', cle: 'OR2026070601' }, { t: 'or', cle: 'OR2026070602' }, { t: 'stock', cle: 'RAIL-UIC60' }])
     const [sansSite] = await base.sql(`SELECT id FROM public.ordres_reparation WHERE numero = 'OR2026070601'`)
     const r = await tente(() => base.commeUtilisateur(techCr, c => rpc(c, 'maj_ordre_reparation', { p_id: sansSite.id, p_version_attendue: 1, p_modifs: { statut: 'annule' } })))
     assert.deepEqual([r.ok, r.code], [false, 'WMS03'])

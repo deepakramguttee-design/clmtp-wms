@@ -184,6 +184,8 @@ function attenduTable(id, table, op, site) {
   const admin = id.genre === 'actif' && id.role === 'admin'
   const chezLui = id.genre === 'actif' && (admin || id.site === site)
   const magasin = admin || ROLES_MAGASIN.includes(id.role)
+  // Les OR et leurs heures se lisent depuis tous les sites ; aucune ecriture hors du site.
+  if (op === 'SELECT' && ['ordres_reparation', 'or_temps_passe'].includes(table)) return id.genre === 'actif' ? ['effectif'] : REFUS
   if (op === 'SELECT') return chezLui && (table !== 'lots_achat' || magasin) ? ['effectif'] : REFUS
   if (table === 'stock_overrides') return REFUS
   // seuils_stock ne s'ecrit plus que par definir_seuil(), ordres_reparation ne se cree et ne se modifie plus que par

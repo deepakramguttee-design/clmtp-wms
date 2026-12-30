@@ -1000,6 +1000,14 @@ export async function getOrdresSite(siteId) {
   return (data || []).map(versOrdreClient)
 }
 
+/** OR de tous les sites, pour la page des OR. Un OR ne se modifie que depuis son site. */
+export async function getOrdresTousSites() {
+  const { data, error } = await lireToutesLesPages(() => supabase
+    .from('ordres_reparation').select('*').order('created_at', { ascending: false }).order('id', { ascending: false }))
+  if (error) { chargementRate("les ordres de réparation", error); return []; }
+  return data.map(versOrdreClient)
+}
+
 // ── Chronomètres d'OR ──
 // Personnes à choisir sur un OR : [{ id, nom, homonyme }].
 export async function listerPersonnes(siteId) {

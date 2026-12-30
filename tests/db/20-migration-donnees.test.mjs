@@ -262,10 +262,12 @@ describe('jeu realiste + cas sales : migration, rejeu, ancien client', () => {
       assert.deepEqual(s, { seuil_min: 5, seuil_min_equivalence: 0 })
     })
 
-    test('chaque utilisateur lit apres la migration exactement ce qu\'il lisait avant (stock, seuils, mouvements, OR)', async () => {
+    test('chaque utilisateur lit apres la migration exactement ce qu\'il lisait avant (stock, seuils, mouvements) et tous les OR', async () => {
       for (const [nom, qui] of Object.entries(u)) {
         const apres = await vue(base, qui)
-        for (const table of ['stock', 'mouvements', 'ordres']) assert.deepEqual(apres[table], vuAvant[nom][table], `${nom} / ${table}`)
+        for (const table of ['stock', 'mouvements']) assert.deepEqual(apres[table], vuAvant[nom][table], `${nom} / ${table}`)
+        const lus = new Set(apres.ordres.map(o => JSON.stringify(o)))
+        assert.ok(vuAvant[nom].ordres.every(o => lus.has(JSON.stringify(o))), `${nom} / ordres`)
       }
     })
 
