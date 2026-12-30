@@ -6,7 +6,8 @@ import { mouvementsNets } from "./retours.js";
 import { formatQuantite } from "./quantites.js";
 import { additionnerValeurs, noteValeurStock, valoriserStock } from "./valeurStock.js";
 import { lireLotsOuverts } from "./lotsOuverts.js";
-import { getStockOverridesSite, getCatalogue, getCatalogueComplet, getUtilisateurs } from "./db.js";
+import { getStockOverridesSite, getCatalogue, getCatalogueComplet, getUtilisateurs, getSeuilsOverridesSite, getEquivalences } from "./db.js";
+import { articlesACommander } from "./accueilMagasin.js";
 import { articlesDuSite } from "./catalogueSite.js";
 import { lireSignal } from "./signalCatalogue.js";
 import {
@@ -67,7 +68,7 @@ function KPICard({ icon, label, value, color, loading }) {
   );
 }
 
-function SiteCard({ siteKey, products, valeur, loading, error }) {
+function SiteCard({ siteKey, products, faibles, valeur, loading, error }) {
   const meta = SITE_META[siteKey];
   if (loading) return <Skeleton h={150} />;
   if (error) return (
@@ -81,7 +82,6 @@ function SiteCard({ siteKey, products, valeur, loading, error }) {
   const total   = products.length;
   const enStock = products.filter(p => p.stock > 0).length;
   const ruptures = products.filter(p => p.stock === 0).length;
-  const faibles  = products.filter(p => p.min > 0 && p.stock > 0 && p.stock < p.min).length;
   const note     = noteValeurStock(valeur);
   const pct      = total > 0 ? Math.round((enStock / total) * 100) : 0;
   return (
@@ -124,6 +124,8 @@ function SiteCard({ siteKey, products, valeur, loading, error }) {
 }
 
 // ── MAIN COMPONENT ────────────────────────────────────────────────────────────
+const MAX_ALERTES = 15;
+
 export default function AdminDashboard({ user, navigateTo }) {
   const [loading,      setLoading]      = useState(false);
   const [lastRefresh,  setLastRefresh]  = useState(null);
@@ -131,6 +133,8 @@ export default function AdminDashboard({ user, navigateTo }) {
   const [stockSable,   setStockSable]   = useState([]);
   const [stockClaisse, setStockClaisse] = useState([]);
   const [stockStmf,    setStockStmf]    = useState([]);
+  const [seuils,       setSeuils]       = useState({}); // minimums saisis, par site
+  const [equivalences, setEquivalences] = useState({});
   const [lots,         setLots]         = useState({}); // lots ouverts par site, null si non lus
   const [mouvements,   setMouvements]   = useState([]);
   const [ordres,       setOrdres]       = useState([]);
@@ -143,7 +147,7 @@ export default function AdminDashboard({ user, navigateTo }) {
     setErrors({});
     const since30 = new Date(Date.now() - 30 * 86400000).toISOString();
 
-    const [siRes, ovRes, saRes, clRes, stRes, clOvRes, stOvRes, mvRes, prRes, orRes, usRes, ...lotsRes] =
+    const [siRes, ovRes, saRes, clRes, stRes, clOvRes, stOvRes, mvRes, prRes, orRes, usRes, eqRes, ...reste] =
       await Promise.allSettled([
         lireSignal("clmtp_sable"),
         getStockOverridesSite("clmtp_sable"),
@@ -165,9 +169,14 @@ export default function AdminDashboard({ user, navigateTo }) {
           .from("ordres_reparation")
           .select("id,statut,site_id,created_at"),
         getUtilisateurs(),
+        getEquivalences(),
         ...Object.keys(SITE_META).map(lireLotsOuverts),
+        ...Object.keys(SITE_META).map(getSeuilsOverridesSite),
       ]);
-    setLots(Object.fromEntries(Object.keys(SITE_META).map((site, i) => [site, lotsRes[i].value ?? null])));
+    const sites = Object.keys(SITE_META);
+    setLots(Object.fromEntries(sites.map((site, i) => [site, reste[i].value ?? null])));
+    setSeuils(Object.fromEntries(sites.map((site, i) => [site, reste[sites.length + i].value ?? {}])));
+    setEquivalences(eqRes.value ?? {});
 
     const errs = {};
 
@@ -276,10 +285,12 @@ export default function AdminDashboard({ user, navigateTo }) {
   ];
 
   // Alertes stock bas — triées par criticité
-  const alertes = allProducts
-    .filter(p => p.min > 0 && p.stock < p.min)
-    .sort((a, b) => (a.stock / a.min) - (b.stock / b.min))
-    .slice(0, 15);
+  const aCommander = [["clmtp_sable", stockSable], ["claisse_rail", stockClaisse], ["stmf", stockStmf]]
+    .flatMap(([site, produits]) => articlesACommander(produits, { stockOverrides: {}, seuilsOverrides: seuils[site] ?? {}, equivalences })
+      .articles.map(a => ({ ...a, site })))
+    .sort((a, b) => (a.stock / a.minimum) - (b.stock / b.minimum));
+  const faiblesDe = site => aCommander.filter(a => a.site === site && a.stock > 0).length;
+  const alertes = aCommander.slice(0, MAX_ALERTES);
 
   // 8 dernières connexions
   const recentUsers = [...utilisateurs]
@@ -372,9 +383,9 @@ export default function AdminDashboard({ user, navigateTo }) {
 
       {/* ── STOCK PAR SITE ─────────────────────────────────────────────────── */}
       <div style={{ display: "flex", gap: 14, marginBottom: 24, flexWrap: "wrap" }}>
-        <SiteCard siteKey="clmtp_sable"  products={stockSable} valeur={valeurs.clmtp_sable}   loading={loading} error={errors.stockSable} />
-        <SiteCard siteKey="claisse_rail" products={stockClaisse} valeur={valeurs.claisse_rail} loading={loading} error={errors.stockClaisse} />
-        <SiteCard siteKey="stmf"         products={stockStmf} valeur={valeurs.stmf}    loading={loading} error={errors.stockStmf} />
+        <SiteCard siteKey="clmtp_sable"  products={stockSable} faibles={faiblesDe("clmtp_sable")} valeur={valeurs.clmtp_sable}   loading={loading} error={errors.stockSable} />
+        <SiteCard siteKey="claisse_rail" products={stockClaisse} faibles={faiblesDe("claisse_rail")} valeur={valeurs.claisse_rail} loading={loading} error={errors.stockClaisse} />
+        <SiteCard siteKey="stmf"         products={stockStmf} faibles={faiblesDe("stmf")} valeur={valeurs.stmf}    loading={loading} error={errors.stockStmf} />
       </div>
 
       {/* ── MOUVEMENTS 7J + ALERTES ────────────────────────────────────────── */}
@@ -431,7 +442,7 @@ export default function AdminDashboard({ user, navigateTo }) {
           border: "1px solid #e0e0d8", display: "flex", flexDirection: "column",
         }}>
           <h3 style={{ margin: "0 0 14px", fontSize: 15, fontWeight: 800, color: "var(--fg-1a1a1a)" }}>
-            ⚠️ Alertes stock bas
+            ⚠️ Alertes stock bas{alertes.length < aCommander.length && ` (${alertes.length} sur ${aCommander.length})`}
           </h3>
           {loading
             ? <Skeleton h={220} />
@@ -446,24 +457,25 @@ export default function AdminDashboard({ user, navigateTo }) {
                 {alertes.map((p, i) => {
                   const isRupture = p.stock === 0;
                   return (
-                    <div key={`${p.id} ${i}`} style={{
+                    <div key={`${p.site} ${p.id} ${i}`} style={{
                       padding: "8px 12px", borderRadius: 8,
-                      background: isRupture ? "#3f1212" : "#3f2a0a",
+                      background: isRupture ? "var(--bg-fef2f2)" : "var(--bg-fffbeb)",
+                      border: `1px solid ${isRupture ? "var(--bd-fecaca)" : "var(--bd-fde68a)"}`,
                       display: "flex", justifyContent: "space-between", alignItems: "center",
                     }}>
                       <div style={{ flex: 1, overflow: "hidden", marginRight: 8 }}>
                         <div style={{
-                          fontWeight: 600, fontSize: 12, color: "#1a1a1a",
+                          fontWeight: 600, fontSize: 14, color: "var(--fg-1a1a1a)",
                           whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-                        }}>{p.name}</div>
-                        <div style={{ fontSize: 11, color: "var(--fg-777777)" }}>{p.fournisseur || "—"}</div>
+                        }}>{p.nom}</div>
+                        <div style={{ fontSize: 12, color: "var(--fg-555555)" }}>{p.fournisseur || "—"}</div>
                       </div>
                       <div style={{ textAlign: "right", flexShrink: 0 }}>
                         <div style={{
                           fontWeight: 900, fontSize: 16,
-                          color: isRupture ? "#f87171" : "#fbbf24",
+                          color: isRupture ? "var(--fg-dc2626)" : "var(--fg-b45309)",
                         }}>{formatQuantite(p.stock)}</div>
-                        <div style={{ fontSize: 10, color: "var(--fg-777777)" }}>min: {p.min}</div>
+                        <div style={{ fontSize: 12, color: "var(--fg-555555)" }}>min : {formatQuantite(p.minimum)}</div>
                       </div>
                     </div>
                   );
