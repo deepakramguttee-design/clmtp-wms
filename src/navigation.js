@@ -138,7 +138,7 @@ const LIBELLES_COURTS = {
 export const libelleCourt = ({ id, label, court }) => court ?? LIBELLES_COURTS[id] ?? label.split(" ")[0];
 
 // ── BARRE DU HAUT (ordinateur) ───────────────────────────────────────────────
-// Mêmes pages et mêmes droits que NAV_SECTIONS, rangés en quatre groupes. "accueil" : accueil du magasin sur ordinateur, de
+// Mêmes pages et mêmes droits que NAV_SECTIONS, rangés en cinq groupes. direct : cliquer sur le groupe ouvre sa page. "accueil" : accueil du magasin sur ordinateur, de
 // l'atelier sur téléphone.
 export const ACCUEIL = "accueil";
 
@@ -146,15 +146,16 @@ const GROUPES = [
   { id:"magasin",  label:"Magasin",  pages:["stock","mouvements","a_commander","stock_critique","bons_commande","fournisseurs","barcodes","dashboard"] },
   { id:"atelier",  label:"Atelier",  pages:["ordres","scanner","chantiers","equivalences","vue_eclatee","ref_filtres"] },
   { id:"materiel", label:"Matériel", pages:["parc","outillage","location","pret"] },
-  { id:"gestion",  label:"Gestion",  pages:["statistiques","prix","catalogue","seuils","utilisateurs","admin"] },
+  { id:"gestion",  label:"Gestion",  pages:["statistiques","prix","catalogue","seuils","utilisateurs"] },
+  { id:"administration", label:"Administration", direct:true, pages:["admin"] },
 ];
 
 /** Groupes à montrer, sans groupe vide : [{ id, label, pages: [{ id, label }] }]. */
 export function groupesDePages(droits) {
   const visibles = new Map(NAV_SECTIONS.flatMap(s => s.items).filter(i => pageVisible(i, droits)).map(i => [i.id, i.label]));
-  return GROUPES.map(({ id, label, pages }) => {
+  return GROUPES.map(({ id, label, pages, direct }) => {
     const siennes = pages.filter(p => visibles.has(p)).map(p => ({ id: p, label: visibles.get(p) }));
-    return { id, label, pages: id === "magasin" ? [{ id: ACCUEIL, label: "Accueil" }, ...siennes] : siennes };
+    return { id, label, ...(direct && { direct }), pages: id === "magasin" ? [{ id: ACCUEIL, label: "Accueil" }, ...siennes] : siennes };
   }).filter(g => g.pages.length > 0);
 }
 

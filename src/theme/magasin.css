@@ -49,6 +49,7 @@
 .bh-pastille{min-width:20px;padding:1px 6px;border-radius:99px;background:var(--mag-ambre);color:var(--mag-sur-ambre);font-size:12px;font-weight:700;text-align:center;}
 .bh-pastille.alerte{background:#c2261c;color:#fff;}
 @media(max-width:1000px){.bh-ligne{padding:0 16px;}.bh .bh-groupes button{padding:0 11px;}.bh-groupes button::after{left:11px;right:11px;}.bh .bh-logo{margin-right:6px;}.bh-menu-bouton{max-width:150px;overflow:hidden;}}
+@media(max-width:860px){.bh .bh-groupes button{padding:0 8px;font-size:15px;}.bh-groupes button::after{left:8px;right:8px;}.bh-menu-bouton{max-width:130px;}}
 @media(pointer:coarse){.bh .bh-pages button,.bh .bh-menu-bouton,.bh .bh-panneau button{min-height:48px;}}
 
 /* ───────── Éléments communs ───────── */

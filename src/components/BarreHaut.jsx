@@ -50,7 +50,7 @@ export default function BarreHaut({ groupes, page, onPage, pastilles, siteId, si
         </button>
         <nav className="bh-groupes" aria-label="Groupes de pages">
           {groupes.map(g => (
-            <button key={g.id} type="button" className={g.id === groupe.id ? "choisi" : ""} aria-expanded={g.id === groupe.id} aria-controls="bh-pages" onClick={() => setChoisi(g.id)}>{g.label}</button>
+            <button key={g.id} type="button" className={g.id === groupe.id ? "choisi" : ""} aria-expanded={g.id === groupe.id} aria-controls="bh-pages" onClick={() => { setChoisi(g.id); if (g.direct) onPage(g.pages[0].id) }}>{g.label}</button>
           ))}
         </nav>
         <div className="bh-droite">

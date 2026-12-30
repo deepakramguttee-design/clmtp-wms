@@ -17,7 +17,8 @@ test('chaque role, site et choix de modules : exactement les pages du menu later
 
 test('administrateur : quatre groupes dans l ordre, accueil en premier', () => {
   const groupes = groupesDePages({ role: 'admin', siteId: 'clmtp_sable', modules: null })
-  assert.deepEqual(groupes.map(g => g.label), ['Magasin', 'Atelier', 'Matériel', 'Gestion'])
+  assert.deepEqual(groupes.map(g => g.label), ['Magasin', 'Atelier', 'Matériel', 'Gestion', 'Administration'])
+  assert.deepEqual(groupes.at(-1), { id: 'administration', label: 'Administration', direct: true, pages: [{ id: 'admin', label: 'Administration' }] })
   assert.equal(groupes[0].pages[0].id, ACCUEIL)
 })
 
