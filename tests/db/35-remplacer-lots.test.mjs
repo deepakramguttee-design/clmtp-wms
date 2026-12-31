@@ -124,7 +124,7 @@ describe('remplacer le stock avec les lots du fichier', () => {
   test('prix inconnu : coût inconnu, pas faux ; saisi ensuite, il sert ; un poste ne peut pas en créer', async () => {
     await mouvement('sortie', 'B', 1)
     assert.equal(await cout('B'), null)
-    const poste = (texte, params) => base.commeUtilisateur(magasinier, c => c.query(texte, params))
+    const poste = (texte, params) => base.commeUtilisateur(admin, c => c.query(texte, params))
     await poste(`UPDATE public.lots_achat SET prix_unitaire = 6 WHERE article_id = 'B' AND prix_unitaire IS NULL`)
     await mouvement('sortie', 'B', 2)   // 1 à 6 + 1 à 4
     assert.equal(Number(await cout('B')), 10)

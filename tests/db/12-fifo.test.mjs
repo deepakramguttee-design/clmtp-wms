@@ -263,7 +263,7 @@ describe('FIFO apres migration', () => {
     await refuse(sortir(magB, SITE_A, 'CLOIS', 1), INTERDIT, 'SITE_INTERDIT')
     await refuse(base.commeUtilisateur(magB, c => rpc(c, 'sortir_piece_ordre', { p_ordre_id: ordreA, p_article_id: 'CLOIS' })), 'WMS03', 'ORDRE_INTROUVABLE')
     // Ni deplacer un de ses lots vers B, ni lire ou modifier un lot de B.
-    assert.ok(await erreurDe(base.commeUtilisateur(magA, c => c.query('UPDATE public.lots_achat SET site_id = $1 WHERE id = $2', [SITE_B, idA]))),
+    assert.equal(await base.commeUtilisateur(magA, async c => (await c.query('UPDATE public.lots_achat SET site_id = $1 WHERE id = $2', [SITE_B, idA])).rowCount), 0,
       'un magasinier ne doit pas pouvoir pousser un lot vers un autre site')
     await base.commeUtilisateur(magA, async c => {
       assert.equal((await c.query(`SELECT 1 FROM public.lots_achat WHERE site_id = $1`, [SITE_B])).rowCount, 0)
@@ -562,8 +562,8 @@ describe('FIFO apres migration', () => {
     ]
     const acceptes = []
     for (const [libelle, ecriture] of cas) {
-      // Le magasinier est le role autorise a gerer les lots : c'est la donnee qui doit etre refusee, pas lui.
-      if (!(await erreurDe(base.commeUtilisateur(magA, ecriture)))) acceptes.push(libelle)
+      // L'administrateur est le seul role autorise a ecrire un lot en direct : c'est la donnee qui doit etre refusee, pas lui.
+      if (!(await erreurDe(base.commeUtilisateur(admin, ecriture)))) acceptes.push(libelle)
     }
     assert.deepEqual(acceptes, [])
   })

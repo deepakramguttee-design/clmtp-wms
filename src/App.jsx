@@ -503,7 +503,7 @@ function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverr
                     <td style={{padding:"10px 14px"}}><Badge status={st}/></td>
                     <td style={{padding:"10px 14px"}}>
                       <div style={{display:"flex",gap:6}}>
-                        <button onClick={()=>openEdit(p)} style={{padding:"5px 12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,cursor:"pointer",fontSize:12,fontWeight:600,color:"var(--fg-555555)",whiteSpace:"nowrap"}}>Modifier</button>
+                        {isAdmin&&<button onClick={()=>openEdit(p)} style={{padding:"5px 12px",background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,cursor:"pointer",fontSize:12,fontWeight:600,color:"var(--fg-555555)",whiteSpace:"nowrap"}}>Modifier</button>}
                         {canDelete&&(
                           <button onClick={()=>setConfirmDelete(p)} style={{padding:"5px 10px",background:"var(--bg-fee2e2)",border:"1px solid var(--bd-fca5a5)",borderRadius:8,cursor:"pointer",fontSize:12,color:"var(--fg-dc2626)",fontWeight:600}}>🗑</button>
                         )}

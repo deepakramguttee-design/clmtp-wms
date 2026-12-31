@@ -4,7 +4,7 @@
 //   - lecteur, compte inactif, jeton sans ligne utilisateurs, jeton sans sub : aucune ecriture ;
 //   - personne (admin compris) ne modifie stock_overrides en direct ;
 //   - personne ne modifie un mouvement, seul un admin en supprime ;
-//   - cloisonnement par site (sauf admin) ; lots d'achat reserves a admin / magasinier / magasinier_preparateur.
+//   - cloisonnement par site (sauf admin) ; articles reserves au magasin, lots d'achat ecrits en direct par l'admin seul.
 // 17 identites x 7 tables x 3 sites x 5 operations + 9 fonctions, puis charge concurrente reelle.
 import { test, describe, before, after } from 'node:test'
 import assert from 'node:assert/strict'
@@ -197,10 +197,12 @@ function attenduTable(id, table, op, site) {
   // Heures : seulement par les fonctions de chronometre et d'heures (un compte changeait celles d'un collegue).
   if (table === 'or_temps_passe') return REFUS
   if (table === 'ordres_reparation' && op !== 'DELETE') return REFUS
-  if (table === 'ordres_reparation' && responsable) return REFUS
+  if (table === 'ordres_reparation') return chezLui && ['admin', 'magasinier'].includes(id.role) ? ['effectif'] : REFUS
   if (table === 'mouvements') return op === 'DELETE' && admin ? ['effectif'] : REFUS
+  if (table === 'lots_achat') return admin ? ['effectif'] : REFUS // crees et consommes par les fonctions de stock
+  if (table === 'catalogues') return chezLui && magasin ? ['effectif'] : REFUS
   if (!chezLui || id.role === 'lecteur') return REFUS
-  return table !== 'lots_achat' || magasin ? ['effectif'] : REFUS
+  return ['effectif']
 }
 function attenduRpc(id, fn, _op, site) {
   if (id.genre === 'anonyme') return ['42501:']

@@ -36,7 +36,7 @@ describe('revue adverse : schema migre', () => {
   test('lots : un id choisi par un poste ne reserve rien, les receptions des autres sites passent ; id et date figes', async () => {
     const [{ suivant }] = await base.sql(`SELECT last_value + 1 AS suivant FROM public.lots_achat_id_seq`)
     const pirates = Array.from({ length: 20 }, (_, i) => Number(suivant) + i)
-    const { rows } = await base.commeUtilisateur(u.magCr, c => c.query(
+    const { rows } = await base.commeUtilisateur(u.admin, c => c.query(
       `INSERT INTO public.lots_achat (id, article_id, article_name, date_achat, qty_initiale, qty_restante, prix_unitaire, site_id)
        SELECT g, 'PIRATE', 'x', current_date, 1, 1, 1, 'claisse_rail' FROM unnest($1::bigint[]) g RETURNING id`, [pirates]))
     for (let i = 0; i < 25; i++) {
@@ -45,10 +45,10 @@ describe('revue adverse : schema migre', () => {
     }
     assert.equal((await base.sql(`SELECT count(*)::int AS n FROM public.lots_achat WHERE site_id = 'stmf'`))[0].n, 25)
     const id = rows[0].id
-    await refuse(base.commeUtilisateur(u.magCr, c => c.query(`UPDATE public.lots_achat SET id = id + 100000 WHERE id = $1`, [id])), '42501', 'LOT_PROTEGE')
-    await refuse(base.commeUtilisateur(u.magCr, c => c.query(`UPDATE public.lots_achat SET created_at = now() - interval '1 year' WHERE id = $1`, [id])), '42501', 'LOT_PROTEGE')
-    // Les champs descriptifs restent modifiables par le magasinier du site.
-    await base.commeUtilisateur(u.magCr, c => c.query(`UPDATE public.lots_achat SET notes = 'ok', prix_unitaire = 2 WHERE id = $1`, [id]))
+    await refuse(base.commeUtilisateur(u.admin, c => c.query(`UPDATE public.lots_achat SET id = id + 100000 WHERE id = $1`, [id])), '42501', 'LOT_PROTEGE')
+    await refuse(base.commeUtilisateur(u.admin, c => c.query(`UPDATE public.lots_achat SET created_at = now() - interval '1 year' WHERE id = $1`, [id])), '42501', 'LOT_PROTEGE')
+    // Les champs descriptifs restent modifiables par l'administrateur.
+    await base.commeUtilisateur(u.admin, c => c.query(`UPDATE public.lots_achat SET notes = 'ok', prix_unitaire = 2 WHERE id = $1`, [id]))
   })
 
   test('lot cree par l\'ancien client (sans site_id) : refuse pour tous, admin compris, rien n\'est range sur clmtp_sable', async () => {
