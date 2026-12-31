@@ -25,7 +25,7 @@ const RPC_TABLETTE = ['definir_code_atelier', 'debloquer_code_atelier', 'debloqu
   'saisir_heures', 'corriger_heures', 'supprimer_heures',
   'apercu_remplacement_stock', 'remplacer_stock', 'lister_sauvegardes_stock', 'apercu_restauration_stock', 'restaurer_stock', 'catalogue_en_base',
   'lister_destinations', 'tablette_lister_destinations',
-  'rendre_piece', 'tablette_rendre_piece', 'lister_sorties_rendables', 'tablette_lister_sorties_rendables', 'couts_chantiers', 'valeur_stock']
+  'rendre_piece', 'tablette_rendre_piece', 'lister_sorties_rendables', 'tablette_lister_sorties_rendables', 'couts_chantiers', 'valeur_stock', 'noter_connexion']
 const FONCTIONS_IDENTITE = ['get_my_role', 'get_my_site', 'is_admin', 'agit_tous_sites']
 const INTERNES = ['wms_quantite', 'wms_quantite_json', 'wms_lignes_empreinte', 'wms_texte_quantite', 'wms_incrementer_version', 'wms_verifier_acces', 'wms_verrouiller_stock', 'wms_mouvement', 'wms_mouvement_interne', 'wms_refuser_article_retire',
   'wms_reserver_cle', 'wms_conclure_cle', 'wms_num_bl', 'wms_cle_texte', 'wms_garder_prix_lot', 'wms_lots_controler', 'wms_lots_apercu', 'wms_prix_fichier',

@@ -55,7 +55,7 @@ import RemplacerStock from "./components/RemplacerStock.jsx";
 import { SITE_STATIQUE, articlesDuSite, trouverRetire } from "./catalogueSite.js";
 import TauxHoraires from "./components/TauxHoraires.jsx";
 import { lireSignal, oublierSignal } from "./signalCatalogue.js";
-import { emailDeConnexion, estIdentifiant, MOT_DE_PASSE_MIN, nomDeConnexion, proposerIdentifiant, refusConnexion } from "./identifiant.js";
+import { emailDeConnexion, MOT_DE_PASSE_MIN, nomDeConnexion, proposerIdentifiant, refusConnexion } from "./identifiant.js";
 import { articleAffiche, ecrireEditions, lireEditions, resumeEdition, sansEdition, stockAffiche } from "./editionsLocales.js";
 import { clesUniques } from "./clesListe.js";
 import SaisieHeures from "./components/SaisieHeures.jsx";
@@ -79,7 +79,7 @@ import ChoixDestination from "./components/ChoixDestination.jsx";
 import useDestination from "./components/useDestination.js";
 import { phraseSortie } from "./destination.js";
 import {
-  getUtilisateurs, listerPersonnes, createUtilisateur, createUtilisateurSite, updateUtilisateur, deleteUtilisateur,
+  getUtilisateurs, listerPersonnes, createUtilisateur, createUtilisateurSite, updateUtilisateur, deleteUtilisateur, detailErreurFonction,
   getParcVehicules, createParcVehicule, updateParcVehicule, deleteParcVehicule,
   getCatalogueComplet,
   addCatalogueArticle, updateCatalogueArticle, deleteCatalogueArticle,
@@ -3947,15 +3947,15 @@ function GestionUtilisateurs({ currentUser, siteId }) {
     const email=emailDeConnexion(form.email);
     setSaving(true);
     if(editUser) {
-      const upd = {nom:form.nom,prenom:form.prenom,email,role:form.role,site_id:form.site};
-      await updateUtilisateur(editUser.id, upd);
+      const upd = {nom:form.nom,prenom:form.prenom,role:form.role,site_id:form.site}; // l'identifiant ne se change pas ici : Supabase garderait l'ancien
+      if(!await updateUtilisateur(editUser.id, upd)){ alert("Rien n'a été modifié : la base a refusé."); setSaving(false); return; }
       setUsers(prev=>prev.map(u=>u.id===editUser.id?{...u,...upd}:u));
     } else {
       const { data, error } = await supabase.functions.invoke('create-auth-user', {
         body: { email, password: form.password, nom: form.nom, prenom: form.prenom, role: form.role, site_id: form.site },
       });
       if(error || data?.error) {
-        const detail=data?.error||(await error?.context?.json?.().catch(()=>null))?.error||error?.message||"";
+        const detail=await detailErreurFonction(data,error);
         alert(/already|duplicate/i.test(detail)?`« ${form.email} » est déjà pris : choisissez un autre identifiant.`:`Le compte n'a pas été créé : ${detail}`);
         setSaving(false); return;
       }
@@ -3973,14 +3973,15 @@ function GestionUtilisateurs({ currentUser, siteId }) {
 
   const handleToggle = async (u) => {
     if(u.id===currentUser.id){alert("Impossible de désactiver votre propre compte.");return;}
-    await updateUtilisateur(u.id,{actif:!u.actif});
+    if(u.actif&&!confirm(`Désactiver ${u.prenom} ${u.nom} ?\n\nSes appareils seront déconnectés et la connexion sera refusée jusqu'à la réactivation.`)) return;
+    if(!await updateUtilisateur(u.id,{actif:!u.actif})){ alert(`${u.prenom} ${u.nom} reste ${u.actif?"actif":"inactif"} : la base a refusé.`); return; }
     setUsers(prev=>prev.map(x=>x.id===u.id?{...x,actif:!x.actif}:x));
   };
 
   const handleDelete = async (u) => {
     if(u.id===currentUser.id){alert("Impossible de supprimer votre propre compte.");return;}
-    if(!confirm(`Supprimer ${u.prenom} ${u.nom} ?`)) return;
-    await deleteUtilisateur(u.id);
+    if(!confirm(`Supprimer ${u.prenom} ${u.nom} ?\n\nSa fiche, sa connexion et ses droits seront effacés définitivement. Pour une absence, désactivez plutôt le compte.`)) return;
+    if(!await deleteUtilisateur(u.id)){ alert(`${u.prenom} ${u.nom} n'a pas été supprimé : la base a refusé.`); return; }
     setUsers(prev=>prev.filter(x=>x.id!==u.id));
   };
 
@@ -3992,12 +3993,12 @@ function GestionUtilisateurs({ currentUser, siteId }) {
     });
     setResetPwdSaving(false);
     if (error || data?.error) {
-      alert(`Erreur : ${data?.error || error?.message}`);
+      alert(`Le mot de passe n'a pas été changé : ${await detailErreurFonction(data,error)}`);
       return;
     }
     setResetPwdUser(null);
     setResetPwdInput('');
-    alert(`✅ Mot de passe de ${u.prenom} ${u.nom} réinitialisé.`);
+    alert(`✅ Mot de passe de ${u.prenom} ${u.nom} réinitialisé. Ses appareils devront se reconnecter.`);
   };
 
   return (
@@ -4016,7 +4017,7 @@ function GestionUtilisateurs({ currentUser, siteId }) {
           <div key={role} style={{background:"var(--bg-ffffff)",borderRadius:14,padding:"16px 18px",border:"1px solid var(--bd-e0e0d8)"}}>
             <div style={{fontSize:22,marginBottom:6}}>{conf.icon}</div>
             <div style={{fontSize:22,fontWeight:900,color:conf.color}}>{users.filter(u=>u.role===role&&u.actif).length}</div>
-            <div style={{fontSize:12,color:"var(--fg-6b7280)",marginTop:3}}>{conf.label}s</div>
+            <div style={{fontSize:12,color:"var(--fg-6b7280)",marginTop:3}}>{conf.label}</div>
           </div>
         ))}
         <div style={{background:"var(--bg-ffffff)",borderRadius:14,padding:"16px 18px",border:"1px solid var(--bd-e0e0d8)"}}>
@@ -4095,7 +4096,7 @@ function GestionUtilisateurs({ currentUser, siteId }) {
                           {u.actif?"🔒":"🔓"}
                         </button>
                         <button onClick={()=>handleDelete(u)} disabled={isMe} style={{padding:"5px 10px",background:isMe?"var(--bg-f3f4f6)":"var(--bg-fee2e2)",border:"none",borderRadius:7,cursor:isMe?"not-allowed":"pointer",fontSize:12,color:isMe?"var(--fg-8a9ab8)":"var(--fg-dc2626)"}}>🗑</button>
-                        {currentUser.role==='admin'&&u.auth_id&&!isMe&&(
+                        {currentUser.role==='admin'&&u.auth_id&&u.role!=='admin'&&!isMe&&(
                           <button onClick={()=>{setResetPwdUser(u);setResetPwdInput('');}} title="Réinitialiser le mot de passe" style={{padding:"5px 10px",background:"var(--bg-fff7ed)",border:"none",borderRadius:7,cursor:"pointer",fontSize:12,color:"var(--fg-d97706)"}}>🔑</button>
                         )}
                       </div>
@@ -4176,7 +4177,7 @@ function GestionUtilisateurs({ currentUser, siteId }) {
               <div>
                 <label style={{fontSize:12,fontWeight:600,color:"var(--fg-555555)",display:"block",marginBottom:5}}>Identifiant de connexion (ou email) *</label>
                 <input type="text" value={form.email} onChange={e=>setForm(p=>({...p,email:e.target.value}))} placeholder={proposerIdentifiant(form.prenom,form.nom)||"j.dupont"}
-                  disabled={!!editUser&&estIdentifiant(editUser.email)} autoComplete="off" autoCapitalize="none" spellCheck={false}
+                  disabled={!!editUser} autoComplete="off" autoCapitalize="none" spellCheck={false}
                   onFocus={()=>{if(!editUser&&!form.email)setForm(p=>({...p,email:proposerIdentifiant(p.prenom,p.nom)}))}}
                   style={{width:"100%",padding:"10px 13px",border:"1px solid var(--bd-e0e0d8)",borderRadius:10,fontSize:13,outline:"none",boxSizing:"border-box"}}/>
                 <div style={{fontSize:13,color:"var(--fg-6b7280)",marginTop:3}}>{editUser?"Pour se connecter, cette personne garde ce qui a été choisi à la création du compte.":"C'est ce que la personne tape pour se connecter. Sans email, vous seul pouvez lui donner un nouveau mot de passe."}</div>
@@ -4258,7 +4259,7 @@ function GestionUtilisateurs({ currentUser, siteId }) {
               <button onClick={()=>{setResetPwdUser(null);setResetPwdInput('');}} style={{background:"var(--bg-f3f4f6)",border:"none",borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:15}}>✕</button>
             </div>
             <div style={{background:"var(--bg-fff7ed)",borderRadius:10,padding:"10px 14px",marginBottom:16,fontSize:13,color:"var(--fg-92400e)",fontWeight:600}}>
-              {resetPwdUser.prenom} {resetPwdUser.nom} · <span style={{fontWeight:400}}>{resetPwdUser.email}</span>
+              {resetPwdUser.prenom} {resetPwdUser.nom} · <span style={{fontWeight:400}}>{nomDeConnexion(resetPwdUser.email)}</span>
             </div>
             <div style={{marginBottom:16}}>
               <label style={{fontSize:12,fontWeight:600,color:"var(--fg-555555)",display:"block",marginBottom:5}}>Nouveau mot de passe *</label>

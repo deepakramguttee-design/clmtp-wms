@@ -13,6 +13,9 @@ CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
 $$ SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 GRANT USAGE ON SCHEMA auth, public TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated, service_role;
+-- Ce que la gestion des comptes touche dans auth.* : colonnes utiles seulement, sans droit pour les roles client.
+CREATE TABLE auth.users (id uuid PRIMARY KEY, email text, banned_until timestamptz);
+CREATE TABLE auth.sessions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE);
 
 -- ── Tables (colonnes, defauts et contraintes identiques a la production) ────
 CREATE TABLE public.utilisateurs (
@@ -22,6 +25,8 @@ CREATE TABLE public.utilisateurs (
   actif boolean DEFAULT true, derniere_connexion timestamptz,
   site_id text DEFAULT 'clmtp_sable', permissions jsonb, auth_id uuid UNIQUE,
   CONSTRAINT utilisateurs_email_site_unique UNIQUE (email, site_id));
+
+CREATE TABLE public.user_permissions (user_id bigint PRIMARY KEY, modules text[], updated_at timestamptz DEFAULT now());
 
 CREATE TABLE public.stock_overrides (
   article_id text PRIMARY KEY,                      -- defaut de prod : cle sur l'article SEUL
@@ -120,6 +125,9 @@ ALTER TABLE public.catalogues ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.chantiers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.or_temps_passe ENABLE ROW LEVEL SECURITY;
 
+ALTER TABLE public.user_permissions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY user_permissions_select ON public.user_permissions FOR SELECT USING (user_id = (SELECT id FROM utilisateurs WHERE auth_id = auth.uid()) OR is_admin());
+CREATE POLICY user_permissions_write ON public.user_permissions FOR ALL USING (is_admin()) WITH CHECK (is_admin());
 CREATE POLICY utilisateurs_select ON public.utilisateurs FOR SELECT USING (auth_id = auth.uid() OR is_admin());
 CREATE POLICY utilisateurs_insert ON public.utilisateurs FOR INSERT WITH CHECK (is_admin());
 CREATE POLICY utilisateurs_update ON public.utilisateurs FOR UPDATE USING (auth_id = auth.uid() OR is_admin()) WITH CHECK (auth_id = auth.uid() OR is_admin());

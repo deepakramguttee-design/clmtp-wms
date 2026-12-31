@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from './AuthContext.jsx'
 import Signature from './components/Signature.jsx'
-import { emailDeConnexion } from './identifiant.js'
+import { emailDeConnexion, messageConnexion } from './identifiant.js'
 import { SITE_LOGOS, SITE_LABELS } from './logoSociete.js'
 
 const SITES = ["clmtp_sable", "claisse_rail", "stmf"]
@@ -29,12 +29,14 @@ function ChoixSite({ siteId, onSite, onSuite }) {
 }
 
 function Connexion({ siteId, onRetour }) {
-  const { signIn } = useAuth()
+  const { signIn, refus } = useAuth()
   const [saisie, setSaisie] = useState('')
   const [motDePasse, setMotDePasse] = useState('')
   const [visible, setVisible] = useState(false)
   const [enCours, setEnCours] = useState(false)
   const [erreur, setErreur] = useState('')
+
+  useEffect(() => { if (refus) setEnCours(false) }, [refus])
 
   const connecter = async e => {
     e.preventDefault()
@@ -42,7 +44,7 @@ function Connexion({ siteId, onRetour }) {
     setEnCours(true); setErreur('')
     const { error } = await signIn(emailDeConnexion(saisie), motDePasse)
     if (!error) return
-    setErreur(error.status === 400 ? 'Identifiant ou mot de passe incorrect.' : 'La connexion a échoué. Vérifiez le réseau, puis réessayez.')
+    setErreur(messageConnexion(error))
     setEnCours(false)
   }
 
@@ -65,12 +67,14 @@ function Connexion({ siteId, onRetour }) {
 }
 
 export default function Login({ siteId, setSiteId }) {
+  const { refus } = useAuth()
   const [etape, setEtape] = useState('site')
   const suite = () => { localStorage.setItem('wms_site', siteId); setEtape('connexion') }
   return (
     <main className="cx">
       <style>{`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap');`}</style>
       <Logo siteId={siteId} taille={76}/>
+      {refus && <p className="cx-erreur" role="alert">{refus}</p>}
       {etape === 'site'
         ? <ChoixSite siteId={siteId} onSite={setSiteId} onSuite={suite}/>
         : <Connexion siteId={siteId} onRetour={() => setEtape('site')}/>}

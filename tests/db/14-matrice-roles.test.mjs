@@ -271,7 +271,7 @@ const RPC_TABLETTE = ['definir_code_atelier', 'debloquer_code_atelier', 'debloqu
   'saisir_heures', 'corriger_heures', 'supprimer_heures',
   'apercu_remplacement_stock', 'remplacer_stock', 'lister_sauvegardes_stock', 'apercu_restauration_stock', 'restaurer_stock', 'catalogue_en_base',
   'lister_destinations', 'tablette_lister_destinations',
-  'rendre_piece', 'tablette_rendre_piece', 'lister_sorties_rendables', 'tablette_lister_sorties_rendables', 'couts_chantiers', 'valeur_stock']
+  'rendre_piece', 'tablette_rendre_piece', 'lister_sorties_rendables', 'tablette_lister_sorties_rendables', 'couts_chantiers', 'valeur_stock', 'noter_connexion']
 function verifierDroits(etat) {
   const { politiques, authFonctions, ...interdits } = etat
   assert.deepEqual(interdits, Object.fromEntries(Object.keys(interdits).map(k => [k, []])))

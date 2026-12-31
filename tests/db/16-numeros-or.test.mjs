@@ -371,8 +371,9 @@ describe('numeros d\'OR : base migree et vide', () => {
       .replace('public.creer_ordre_reparation(', 'public.creer_or_horloge_test(')
       .replace(HORLOGE, lu => (/current_date/i.test(lu) ? 'public.horloge_test()::date'
         : /localtimestamp/i.test(lu) ? 'public.horloge_test()::timestamp' : 'public.horloge_test()'))
+    // Dates lointaines, jamais atteintes : les OR du jour reel fausseraient le rang. 2055 a le calendrier de 2027.
     await base.sql('CREATE TABLE public.horloge_test_valeur (t timestamptz NOT NULL)')
-    await base.sql(`INSERT INTO public.horloge_test_valeur VALUES ('2027-01-01T12:00:00Z')`)
+    await base.sql(`INSERT INTO public.horloge_test_valeur VALUES ('2055-01-01T12:00:00Z')`)
     await base.sql('CREATE FUNCTION public.horloge_test() RETURNS timestamptz LANGUAGE sql VOLATILE AS $$ SELECT t FROM public.horloge_test_valeur $$')
     await base.sql(double)
     await base.sql('GRANT EXECUTE ON FUNCTION public.creer_or_horloge_test(text, jsonb, uuid) TO authenticated')
@@ -385,32 +386,32 @@ describe('numeros d\'OR : base migree et vide', () => {
     try {
       // Sonde a midi UTC (meme jour dans tous les fuseaux) : si la date ne suit pas, la numerotation lit
       // l'horloge ailleurs que dans cette fonction et le passage de minuit n'est pas simulable ainsi.
-      if (!(await a('2027-01-15T12:00:00Z')).startsWith('OR20270115')) {
+      if (!(await a('2055-01-15T12:00:00Z')).startsWith('OR20550115')) {
         t.skip('la numerotation ne lit pas l\'horloge dans creer_ordre_reparation : injection impossible')
         return
       }
-      // Hiver : 23:59:59,9 a Paris le 27 mars 2027, puis 00:00:00,1 le 28 (jour du passage a l'heure d'ete).
-      assert.equal(await a('2027-03-27T22:59:59.900Z'), 'OR2027032701')
-      assert.equal(await a('2027-03-27T22:59:59.950Z', 'stmf'), 'OR2027032702')
-      assert.equal(await a('2027-03-27T22:59:59.990Z', 'clmtp_sable'), 'OR2027032703')
-      assert.equal(await a('2027-03-27T23:00:00.100Z'), 'OR2027032801', 'le rang repart a 01 a minuit, heure de Paris')
-      assert.equal(await a('2027-03-28T21:59:59.900Z'), 'OR2027032802', '23:59:59 en heure d\'ete : encore le 28')
-      assert.equal(await a('2027-03-28T22:00:00.100Z'), 'OR2027032901', '00:00 en heure d\'ete : le 29')
+      // Hiver : 23:59:59,9 a Paris le 27 mars 2055, puis 00:00:00,1 le 28 (jour du passage a l'heure d'ete).
+      assert.equal(await a('2055-03-27T22:59:59.900Z'), 'OR2055032701')
+      assert.equal(await a('2055-03-27T22:59:59.950Z', 'stmf'), 'OR2055032702')
+      assert.equal(await a('2055-03-27T22:59:59.990Z', 'clmtp_sable'), 'OR2055032703')
+      assert.equal(await a('2055-03-27T23:00:00.100Z'), 'OR2055032801', 'le rang repart a 01 a minuit, heure de Paris')
+      assert.equal(await a('2055-03-28T21:59:59.900Z'), 'OR2055032802', '23:59:59 en heure d\'ete : encore le 28')
+      assert.equal(await a('2055-03-28T22:00:00.100Z'), 'OR2055032901', '00:00 en heure d\'ete : le 29')
       // Horloge qui recule (resynchronisation) : pas de doublon, la suite du jour precedent reprend.
-      assert.equal(await a('2027-03-27T22:59:59.995Z'), 'OR2027032704')
+      assert.equal(await a('2055-03-27T22:59:59.995Z'), 'OR2055032704')
       // Nouvel an : 23:00 UTC le 31 decembre, c'est deja le 1er janvier a Paris.
-      assert.equal(await a('2026-12-31T22:59:59.900Z'), 'OR2026123101')
-      assert.equal(await a('2026-12-31T23:00:00.100Z'), 'OR2027010101', 'la date est celle de Paris, pas celle d\'UTC')
+      assert.equal(await a('2054-12-31T22:59:59.900Z'), 'OR2054123101')
+      assert.equal(await a('2054-12-31T23:00:00.100Z'), 'OR2055010101', 'la date est celle de Paris, pas celle d\'UTC')
       // Ete : 22:00 UTC le 30 juin, c'est deja le 1er juillet a Paris.
-      assert.equal(await a('2027-06-30T21:59:59.900Z'), 'OR2027063001')
-      assert.equal(await a('2027-06-30T22:00:00.100Z'), 'OR2027070101')
-      // Retour a l'heure d'hiver (journee de 25 h le 31 octobre 2027).
-      assert.equal(await a('2027-10-31T00:30:00Z'), 'OR2027103101')
-      assert.equal(await a('2027-10-31T01:30:00Z'), 'OR2027103102')
-      assert.equal(await a('2027-10-31T22:59:59.900Z'), 'OR2027103103')
-      assert.equal(await a('2027-10-31T23:00:00.100Z'), 'OR2027110101')
+      assert.equal(await a('2055-06-30T21:59:59.900Z'), 'OR2055063001')
+      assert.equal(await a('2055-06-30T22:00:00.100Z'), 'OR2055070101')
+      // Retour a l'heure d'hiver (journee de 25 h le 31 octobre 2055).
+      assert.equal(await a('2055-10-31T00:30:00Z'), 'OR2055103101')
+      assert.equal(await a('2055-10-31T01:30:00Z'), 'OR2055103102')
+      assert.equal(await a('2055-10-31T22:59:59.900Z'), 'OR2055103103')
+      assert.equal(await a('2055-10-31T23:00:00.100Z'), 'OR2055110101')
       // 29 fevrier d'une annee bissextile.
-      assert.equal(await a('2028-02-28T23:00:00.100Z'), 'OR2028022901')
+      assert.equal(await a('2056-02-28T23:00:00.100Z'), 'OR2056022901')
     } finally {
       await base.sql('DROP FUNCTION IF EXISTS public.creer_or_horloge_test(text, jsonb)')
       await base.sql('DROP FUNCTION IF EXISTS public.horloge_test()')

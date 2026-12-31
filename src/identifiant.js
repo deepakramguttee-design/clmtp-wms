@@ -37,3 +37,11 @@ export function proposerIdentifiant(prenom, nom) {
   const [p, n] = [prenom, nom].map(t => nettoyer(t).replace(/[^a-z0-9]/g, ""))
   return p && n ? `${p[0]}.${n}`.slice(0, LONGUEUR_MAX) : ""
 }
+
+export const COMPTE_DESACTIVE = "Votre compte est désactivé. Adressez-vous à un administrateur."
+
+/** Erreur de connexion de Supabase → phrase affichée. */
+export function messageConnexion(erreur) {
+  if (erreur.code === "user_banned" || /banned/i.test(erreur.message)) return COMPTE_DESACTIVE
+  return erreur.status === 400 ? "Identifiant ou mot de passe incorrect." : "La connexion a échoué. Vérifiez le réseau, puis réessayez."
+}

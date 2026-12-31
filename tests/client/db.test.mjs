@@ -301,3 +301,26 @@ test('getAllLots : lit toutes les pages, ordre stable ; une page en échec ne re
   repondre(lots(1000), { data: null, error: { message: 'coupure' } })
   assert.deepEqual(await db.getAllLots('stmf'), [])
 })
+
+test('updateUtilisateur et deleteUtilisateur : true seulement si la base a ecrit la ligne', async () => {
+  for (const agir of [() => db.updateUtilisateur(5, { actif: false }), () => db.deleteUtilisateur(5)]) {
+    repondre({ data: [{ id: 5 }], error: null }, { data: [], error: null }, { data: null, error: { code: '42501', message: 'refus' } })
+    assert.deepEqual([await agir(), await agir(), await agir()], [true, false, false])
+  }
+})
+
+test('getUtilisateurs lit auth_id : sans lui, le bouton du mot de passe ne s affiche pas', async () => {
+  for (const lire of [() => db.getUtilisateurs(), () => db.getUtilisateursSite('stmf')]) {
+    appels.length = 0
+    repondre({ data: [], error: null })
+    await lire()
+    assert.ok(appels[0].filtres.find(f => f[0] === 'select')[1].split(',').includes('auth_id'))
+  }
+})
+
+test('detailErreurFonction : la raison du serveur avant le message general', async () => {
+  const refus = { message: 'non-2xx', context: { json: async () => ({ error: 'Rôle invalide' }) } }
+  assert.equal(await db.detailErreurFonction(null, refus), 'Rôle invalide')
+  assert.equal(await db.detailErreurFonction(null, { message: 'Failed to fetch' }), 'Failed to fetch')
+  assert.equal(await db.detailErreurFonction(null, { message: 'non-2xx', context: { json: async () => { throw new Error('vide') } } }), 'non-2xx')
+})

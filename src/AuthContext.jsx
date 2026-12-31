@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { estCompteInconnu, garderSiIdentique } from './profilStable.js'
+import { COMPTE_DESACTIVE } from './identifiant.js'
 import { supabase } from './supabase.js'
+
+const CACHE_DONNEES = 'supabase-cache' // nom fixé dans vite.config.js
 
 const AuthContext = createContext(null)
 
@@ -9,6 +12,7 @@ export function AuthProvider({ children }) {
   const [profil, setProfil] = useState(null)
   const [modules, setModules] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [refus, setRefus] = useState('') // pourquoi l'app vient de renvoyer à l'écran de connexion
 
   const compte = useRef(null) // dernier compte demandé
 
@@ -27,6 +31,12 @@ export function AuthProvider({ children }) {
       if (memeCompte && !estCompteInconnu(error)) return // réseau coupé : on ne renvoie pas à l'écran de connexion
       setProfil(null); setModules(null); return
     }
+    if (!p.actif) {
+      setProfil(null); setModules(null); setRefus(COMPTE_DESACTIVE)
+      await supabase.auth.signOut({ scope: 'local' })
+      return
+    }
+    if (!memeCompte) supabase.rpc('noter_connexion').then(({ error: e }) => { if (e) console.warn('Dernière connexion non notée', e.message) })
     const { data: pm, error: erreurDroits } = await supabase
       .from('user_permissions')
       .select('modules')
@@ -54,7 +64,9 @@ export function AuthProvider({ children }) {
       setAuthUser(session?.user ?? null)
       loadProfil(session?.user ?? null).finally(() => setLoading(false))
     })
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((evenement, session) => {
+      // Tablette partagée : la personne suivante ne doit rien relire des données de la précédente.
+      if (evenement === 'SIGNED_OUT') globalThis.caches?.delete(CACHE_DONNEES).catch(() => {})
       const au = session?.user ?? null
       setAuthUser(ancien => garderSiIdentique(ancien, au))
       loadProfil(au)
@@ -63,6 +75,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   async function signIn(email, password) {
+    setRefus('')
     return supabase.auth.signInWithPassword({ email, password })
   }
 
@@ -72,7 +85,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider value={{
-      authUser, profil, role: profil?.role ?? null, modules, loading,
+      authUser, profil, role: profil?.role ?? null, modules, loading, refus,
       signIn, signOut, refreshModules,
     }}>
       {children}

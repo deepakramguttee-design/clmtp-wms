@@ -680,7 +680,7 @@ export async function addHistoriquePrix(h) {
 export async function getUtilisateurs() {
   const { data, error } = await supabase
     .from('utilisateurs')
-    .select('id,nom,prenom,email,role,actif,created_at,derniere_connexion,site_id,permissions')
+    .select('id,nom,prenom,email,role,actif,created_at,derniere_connexion,site_id,permissions,auth_id')
     .order('created_at', { ascending: false })
   if (error) { signalerErreur(error); return []; }
   return data || []
@@ -702,21 +702,22 @@ export async function createUtilisateur(user) {
   return data?.[0]
 }
 
-export async function updateUtilisateur(id, updates) {
-  const { error } = await supabase
-    .from('utilisateurs')
-    .update(updates)
-    .eq('id', id)
+/** true si la base a enregistré. Une ligne refusée par les règles d'accès ne lève pas d'erreur : elle manque dans la réponse. */
+async function ecrireUtilisateur(requete) {
+  const { data, error } = await requete.select('id')
   if (error) signalerErreur(error)
+  return !error && data?.length === 1
 }
 
-export async function deleteUtilisateur(id) {
-  const { error } = await supabase
-    .from('utilisateurs')
-    .delete()
-    .eq('id', id)
-  if (error) signalerErreur(error)
-}
+export const updateUtilisateur = (id, updates) =>
+  ecrireUtilisateur(supabase.from('utilisateurs').update(updates).eq('id', id))
+
+export const deleteUtilisateur = id =>
+  ecrireUtilisateur(supabase.from('utilisateurs').delete().eq('id', id))
+
+/** Raison donnée par une fonction serveur (create-auth-user, reset-user-password) : sur un refus, elle est dans la réponse jointe à l'erreur. */
+export const detailErreurFonction = async (data, error) =>
+  data?.error || (await error?.context?.json?.().catch(() => null))?.error || error?.message || ''
 
 // ── LOTS ACHAT (FIFO) ─────────────────────────────────────────────────────────
 // Les lots sont cloisonnes par site (un admin voit tous les sites : on filtre donc ici).
@@ -1057,7 +1058,7 @@ export function supprimerHeures(id) {
 export async function getUtilisateursSite(siteId) {
   const { data, error } = await supabase
     .from('utilisateurs')
-    .select('id,nom,prenom,email,role,actif,created_at,derniere_connexion,site_id,permissions')
+    .select('id,nom,prenom,email,role,actif,created_at,derniere_connexion,site_id,permissions,auth_id')
     .eq('site_id', siteId)
     .order('created_at', { ascending: false })
   if (error) { signalerErreur(error); return []; }
