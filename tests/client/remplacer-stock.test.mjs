@@ -2,8 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as XLSX from 'xlsx'
 import { analyserCatalogue } from '../../src/importCatalogue.js'
-import { ALL_PRODUCTS } from '../../src/products.js'
-import { nomConfirme, preparerDepart, preparerLignes, resumerApercu, signalerRisques } from '../../src/remplacerStock.js'
+import { nomConfirme, preparerLignes, resumerApercu, signalerRisques } from '../../src/remplacerStock.js'
 
 const analyser = lignes => analyserCatalogue(XLSX, XLSX.utils.aoa_to_sheet(lignes))
 const COMPLET = [['SKU', 'Nom', 'Stock', 'Minimum', 'Prix HT'], ['A1', 'Filtre', 10, 2, 15.5], ['00123', 'Joint', '2,5', '', '']]
@@ -48,14 +47,6 @@ test('lignes : case minimum vide = null (ancien minimum gardé), 0 écrit = 0, i
   assert.deepEqual(a.articles.map(x => x.min), [0, 0, 0, 0, 4])
 })
 
-test('départ : products.js complet, doublons laissés au serveur, entrées sans code ignorées', () => {
-  const d = preparerDepart(ALL_PRODUCTS)
-  assert.equal(d.length, 4299); assert.equal(new Set(d.map(x => x.id)).size, 4299 - 71)
-  assert.deepEqual(Object.keys(d[0]).sort(), ['fournisseur', 'id', 'location', 'minimum', 'nom', 'prix', 'sku', 'stock'])
-  assert.deepEqual(preparerDepart([null, { id: ' ' }, { id: 'X', name: 'x', stock: 2 }]).map(x => x.id), ['X'])
-  assert.deepEqual(preparerDepart(undefined), [])
-})
-
 test('aperçu : résumé français, accords, alertes', () => {
   const r = resumerApercu({ empreinte: 'e'.repeat(64), nb_fichier: 1, ajoutes: 1, retires: 4, reactives: 2, quantites_changees: 3, prix_changes: 0,
     minimums_changes: 1, stock_total_avant: 21, stock_total_apres: 2.5, codes_casse_repris: 1, prix_vides_gardes: 2, minimums_vides_gardes: 1, depart_doublons_ignores: 70 })
@@ -63,11 +54,6 @@ test('aperçu : résumé français, accords, alertes', () => {
   assert.match(r.lignes[3], /21 avant, 2,5 après/); assert.equal(r.alertes.length, 6); assert.match(r.alertes.at(-1), /Attention/)
   assert.equal(r.empreinte, 'e'.repeat(64))
   assert.throws(() => resumerApercu({}), /illisible/)
-})
-
-test('départ : aucun stock négatif, le serveur refuserait tout l\'aperçu', () => {
-  assert.ok(ALL_PRODUCTS.some(p => p.stock < 0))
-  assert.ok(preparerDepart(ALL_PRODUCTS).every(d => d.stock >= 0 && (d.minimum ?? 0) >= 0 && (d.prix ?? 0) >= 0))
 })
 
 test('risques : beaucoup de retirés, stock effondré, cases vides, onglets non lus', () => {

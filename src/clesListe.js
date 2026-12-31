@@ -1,5 +1,5 @@
-// Clés React d'une liste d'articles. products.js contient environ 70 codes sur deux lignes, souvent avec deux
-// désignations : l'id seul ne suffit pas. Première ligne : le code ; suivantes : « code (2) »…
+// Clés React d'une liste d'articles : un code peut y figurer sur plusieurs lignes, l'id seul ne suffit pas.
+// Première ligne : le code ; suivantes : « code (2) »…
 export function clesUniques(articles) {
   const prises = new Set()
   return articles.map(({ id }) => {

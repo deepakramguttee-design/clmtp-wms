@@ -45,12 +45,12 @@ export function classerEchec(erreur, reprise) {
 }
 
 /** → { etat: 'fait', resultat } | { etat: 'perime' | 'occupe' | 'refus' | 'inconnu', message }. */
-export async function envoyerDemande(demande, depart, reprise = false) {
+export async function envoyerDemande(demande, reprise = false) {
   garderDemande(demande)
   try {
     const resultat = demande.type === 'restauration'
-      ? await restaurerStock(demande, depart)
-      : await remplacerStock(demande, depart)
+      ? await restaurerStock(demande)
+      : await remplacerStock(demande)
     oublierDemande(demande)
     return { etat: 'fait', resultat }
   } catch (e) {

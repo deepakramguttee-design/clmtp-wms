@@ -1,7 +1,5 @@
-// Modifications d'articles gardées dans ce navigateur (écran Stocks), jamais envoyées à la base.
-// Catalogue statique : elles s'affichent à la place des valeurs de products.js, seul endroit où elles existent.
-// Catalogue en base (autres sites, ou clmtp_sable remplacé) : la base prime ; une ancienne saisie reste
-// ici, signalée, jusqu'à ce qu'elle soit reprise ou oubliée.
+// Anciennes modifications d'articles gardées dans ce navigateur (écran Stocks), jamais envoyées à la base.
+// La base prime : une ancienne saisie reste ici, signalée, jusqu'à ce qu'elle soit reprise ou oubliée.
 import { formatQuantite } from './quantites.js'
 
 const CLE = 'logiwms_stock_edits'
@@ -14,14 +12,6 @@ export function lireEditions() {
 }
 export const ecrireEditions = editions => globalThis.localStorage.setItem(CLE, JSON.stringify(editions))
 export const sansEdition = (editions, id) => Object.fromEntries(Object.entries(editions).filter(([cle]) => cle !== id))
-
-export const articleAffiche = (article, editions, baseFaitFoi) =>
-  (baseFaitFoi ? article : { ...article, ...editions[article.id] })
-
-export function stockAffiche(article, stocks, editions, baseFaitFoi) {
-  if (stocks[article.id] !== undefined) return stocks[article.id]
-  return (baseFaitFoi ? undefined : editions[article.id]?.stock) ?? article.stock
-}
 
 // Le stock n'en fait pas partie : il a toujours été envoyé à la base au moment de la saisie.
 const CHAMPS = [

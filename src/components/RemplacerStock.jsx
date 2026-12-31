@@ -1,9 +1,7 @@
-import { useMemo, useState } from "react"
-import { ALL_PRODUCTS } from "../products.js"
-import { SITE_STATIQUE } from "../catalogueSite.js"
+import { useState } from "react"
 import { lireDemande, oublierDemande } from "../envoiStock.js"
 import { lireFichierStock } from "../fichierStock.js"
-import { preparerDepart, preparerLignes } from "../remplacerStock.js"
+import { preparerLignes } from "../remplacerStock.js"
 import { Avis, Bouton } from "./ReceptionScanVues.jsx"
 import OperationStock from "./OperationStock.jsx"
 import SauvegardesStock from "./SauvegardesStock.jsx"
@@ -26,8 +24,6 @@ export default function RemplacerStock({ site, utilisateur, onRemplace, onModele
   const [erreur, setErreur] = useState("")
   const [lecture, setLecture] = useState(false)
   const [occupe, setOccupe] = useState(false)
-  // Le serveur lit l'état avant dans la base ; pour clmtp_sable, il lui faut aussi le catalogue statique de l'application.
-  const depart = useMemo(() => (site.id === SITE_STATIQUE ? preparerDepart(ALL_PRODUCTS) : []), [site.id])
   const demandeACompleter = !operation && estIncomplete(enAttente) ? enAttente : null
 
   // Une demande restée sans réponse passe avant un nouveau remplacement.
@@ -61,7 +57,7 @@ export default function RemplacerStock({ site, utilisateur, onRemplace, onModele
         <button type="button" aria-pressed={vue === "remplacer"} disabled={occupe} onClick={() => allerA("remplacer")}>Remplacer</button>
         <button type="button" aria-pressed={vue === "sauvegardes"} disabled={occupe} onClick={() => allerA("sauvegardes")}>Sauvegardes</button>
       </div>
-      {operation && <OperationStock key={`${operation.type} ${operation.sauvegardeId ?? ""}`} operation={operation} site={site} depart={depart} utilisateur={utilisateur}
+      {operation && <OperationStock key={`${operation.type} ${operation.sauvegardeId ?? ""}`} operation={operation} site={site} utilisateur={utilisateur}
         onOccupe={setOccupe} onFait={() => { setEnAttente(null); return onRemplace() }} onTerminer={onFermer}
         onAnnuler={() => allerA(vue)} onAbandonner={() => allerA("sauvegardes")}/>}
       {!operation && vue === "sauvegardes" && <SauvegardesStock site={site}

@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from "react";
-import { ALL_PRODUCTS } from "./products.js";
 import { supabase } from "./supabase.js";
 import { estEntreeComptee, estSortieComptee } from "./mouvementsComptes.js";
 import { mouvementsNets } from "./retours.js";
@@ -9,7 +8,6 @@ import { lireLotsOuverts } from "./lotsOuverts.js";
 import { getStockOverridesSite, getCatalogue, getCatalogueComplet, getUtilisateurs, getSeuilsOverridesSite, getEquivalences } from "./db.js";
 import { articlesACommander } from "./accueilMagasin.js";
 import { articlesDuSite } from "./catalogueSite.js";
-import { lireSignal } from "./signalCatalogue.js";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, Legend,
   ResponsiveContainer, Cell,
@@ -147,9 +145,8 @@ export default function AdminDashboard({ user, navigateTo }) {
     setErrors({});
     const since30 = new Date(Date.now() - 30 * 86400000).toISOString();
 
-    const [siRes, ovRes, saRes, clRes, stRes, clOvRes, stOvRes, mvRes, prRes, orRes, usRes, eqRes, ...reste] =
+    const [ovRes, saRes, clRes, stRes, clOvRes, stOvRes, mvRes, prRes, orRes, usRes, eqRes, ...reste] =
       await Promise.allSettled([
-        lireSignal("clmtp_sable"),
         getStockOverridesSite("clmtp_sable"),
         getCatalogueComplet("clmtp_sable"),
         getCatalogue("claisse_rail"),
@@ -180,15 +177,13 @@ export default function AdminDashboard({ user, navigateTo }) {
 
     const errs = {};
 
-    // Stock SABLÉ — statique (ou base si le stock a été remplacé) + overrides
+    // Stock SABLÉ — catalogue + overrides live
     const lignesSable = saRes.status === "fulfilled" ? saRes.value : null;
-    const signal = siRes.value; // ne lève jamais
-    if (signal.etat === "inconnu") errs.stockSable = "SABLÉ : la base n'a pas répondu, la liste est peut-être l'ancienne";
     if (!lignesSable) errs.stockSable = "Erreur chargement catalogue SABLÉ";
     const ov = ovRes.status === "fulfilled" ? ovRes.value : null;
     if (!ov) errs.stockSable = "Erreur chargement overrides SABLÉ";
     setStockSable(
-      (lignesSable ? articlesDuSite("clmtp_sable", lignesSable, ALL_PRODUCTS, signal.enBase).produits : []).map(p => ({
+      (lignesSable ? articlesDuSite(lignesSable).produits : []).map(p => ({
         ...p,
         stock: ov && ov[p.id] !== undefined ? ov[p.id] : p.stock,
       }))

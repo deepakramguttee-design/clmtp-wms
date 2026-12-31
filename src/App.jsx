@@ -2,7 +2,6 @@ import { formatDecimal, formatMontant } from "./montants.js"
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import Parametres from './theme/Parametres.jsx';
 import { applyPrefs, loadPrefs, savePrefs } from './theme/prefs.js';
-import { ALL_PRODUCTS } from "./products.js";
 import AdminDashboard from "./AdminDashboard.jsx";
 import Statistiques from "./Statistiques.jsx";
 import VueEclatee from "./VueEclatee.jsx";
@@ -52,11 +51,10 @@ import { SANS_PRIX, dateLot, formatPrix, formatTotal, noteSansPrix, prixArticle,
 import { useValeurStock } from "./valeurSite.js";
 import ImportCatalogue from "./components/ImportCatalogue.jsx";
 import RemplacerStock from "./components/RemplacerStock.jsx";
-import { SITE_STATIQUE, articlesDuSite, trouverRetire } from "./catalogueSite.js";
+import { articlesDuSite, trouverRetire } from "./catalogueSite.js";
 import TauxHoraires from "./components/TauxHoraires.jsx";
-import { lireSignal, oublierSignal } from "./signalCatalogue.js";
 import { emailDeConnexion, MOT_DE_PASSE_MIN, nomDeConnexion, proposerIdentifiant, refusConnexion } from "./identifiant.js";
-import { articleAffiche, ecrireEditions, lireEditions, resumeEdition, sansEdition, stockAffiche } from "./editionsLocales.js";
+import { ecrireEditions, lireEditions, resumeEdition, sansEdition } from "./editionsLocales.js";
 import { clesUniques } from "./clesListe.js";
 import SaisieHeures from "./components/SaisieHeures.jsx";
 import HistoriqueHeures from "./components/HistoriqueHeures.jsx";
@@ -220,7 +218,7 @@ function Dashboard({ siteId, stockOverrides, mouvements, ordres, products, user,
 const TAILLES_PAGE=[20,50,100], CLE_PAR_PAGE="wms_stock_par_page";
 const lireParPage=()=>{try{const n=Number(localStorage.getItem(CLE_PAR_PAGE));return TAILLES_PAGE.includes(n)?n:TAILLES_PAGE[1];}catch{return TAILLES_PAGE[1];}};
 
-function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverrides, setMouvements, products, user, siteId, customArticles=[], setCustomArticles, retires=[], remplace=false, onArticleModifie, autoOpenNewArticle, setAutoOpenNewArticle }) {
+function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverrides, setMouvements, products, user, siteId, customArticles=[], setCustomArticles, retires=[], onArticleModifie, autoOpenNewArticle, setAutoOpenNewArticle }) {
   const [search,setSearch]=useState("");
   const [status,setStatus]=useState("tous");
   const [fourn,setFourn]=useState("");
@@ -230,7 +228,6 @@ function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverr
   const changerParPage=n=>{setPage(Math.floor((safe-1)*parPage/n)+1);setParPage(n);try{localStorage.setItem(CLE_PAR_PAGE,String(n));}catch{/* choix gardé pour cette visite seulement */}};
   const [editArticle,setEditArticle]=useState(null);
   const [editForm,setEditForm]=useState({});
-  const baseFaitFoi=siteId!==SITE_STATIQUE||remplace; // les modifications gardées dans ce navigateur masqueraient les valeurs de la base
   const [stockEdits,setStockEdits]=useState(lireEditions);
   const [ancienneReprise,setAncienneReprise]=useState(false); // l'ancienne saisie locale a été recopiée dans le formulaire
   const [saving,setSaving]=useState(false);
@@ -255,7 +252,7 @@ function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverr
   const canDelete = user && (user.role==="admin" || user.role==="magasinier" || user.role==="magasinier_preparateur");
   const isAdmin = user && ["admin","magasinier","magasinier_preparateur"].includes(user.role);
 
-  // Fusionner produits statiques + articles custom
+  // Catalogue de la base + articles créés depuis le chargement
   const allProducts = [...(products||[]), ...(customArticles||[])];
 
   const handleAddNewArticle = async () => {
@@ -313,16 +310,15 @@ function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverr
     }
   };
 
-  // Fusionner les données de base avec les modifications locales
-  const getArticle = p => articleAffiche(p, stockEdits, baseFaitFoi);
-  const getStock = p => stockAffiche(p, stockOverrides, stockEdits, baseFaitFoi);
+  const getArticle = p => p;
+  const getStock = p => stockOverrides[p.id] ?? p.stock;
   const oublierEdition = id => {
     const reste = sansEdition(lireEditions(), id);
     setStockEdits(reste);
     ecrireEditions(reste);
   };
   // Saisies d'avant, jamais envoyées : signalées et proposées, jamais affichées à la place de la base.
-  const ancienneSaisie = p => baseFaitFoi ? resumeEdition(p, stockEdits[p.id]) : "";
+  const ancienneSaisie = p => resumeEdition(p, stockEdits[p.id]);
   const articlesAnciens = allProducts.filter(ancienneSaisie);
 
   const getStatus = p => {
@@ -402,17 +398,10 @@ function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverr
         min: newMin,
         prix: prixArticle(editForm.prix),
       };
-      if (baseFaitFoi) {
-        const article = { ...editArticle, ...updates };
-        if (!await updateCatalogueArticle(siteId, editArticle.id, article)) { setErreurSave("Fournisseur, emplacement, minimum et prix non enregistrés : la base a refusé."); return; }
-        onArticleModifie(article);
-        if (ancienneReprise) oublierEdition(editArticle.id);
-      } else {
-        // Sauvegarder localement
-        const newEdits = { ...lireEditions(), [editArticle.id]: updates };
-        setStockEdits(newEdits);
-        ecrireEditions(newEdits);
-      }
+      const article = { ...editArticle, ...updates };
+      if (!await updateCatalogueArticle(siteId, editArticle.id, article)) { setErreurSave("Fournisseur, emplacement, minimum et prix non enregistrés : la base a refusé."); return; }
+      onArticleModifie(article);
+      if (ancienneReprise) oublierEdition(editArticle.id);
       setEditArticle(null);
     } catch (e) {
       setErreurSave(e.message);
@@ -488,7 +477,7 @@ function Stock({ equivalences={}, setEquivalences, stockOverrides, setStockOverr
               {rows.map((p,i)=>{
                 const art=getArticle(p);
                 const s=getStock(p); const st=getStatus(p);
-                const isEdited=baseFaitFoi?!!ancienneSaisie(p):!!stockEdits[p.id];
+                const isEdited=!!ancienneSaisie(p);
                 return (
                   <tr key={cles[i]} style={{borderBottom:"1px solid var(--bd-f3f4f6)",background:i%2===0?"var(--bg-ffffff)":"var(--bg-fafafa)"}}>
                     <td style={{padding:"10px 14px",fontFamily:"monospace",fontSize:11,color:"var(--fg-6b7280)",maxWidth:110,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
@@ -3686,8 +3675,7 @@ function PretMateriel({ prets, setPrets, siteId, products, parc=[] }) {
 }
 
 // ── GESTION CATALOGUE ─────────────────────────────────────────────────────────
-// remplace : clmtp_sable dont le stock a été remplacé, donc lu en base comme les autres sites.
-function GestionCatalogue({ siteId, catalogue, setCatalogue, stockOverrides, user, remplace, etatSignal, onReessayer, onRemplace }) {
+function GestionCatalogue({ siteId, catalogue, setCatalogue, stockOverrides, user, onRemplace }) {
   const [remplacement,setRemplacement]=useState(false);
   const [showImport,setShowImport]=useState(false);
   const [search,setSearch]=useState("");
@@ -3697,27 +3685,8 @@ function GestionCatalogue({ siteId, catalogue, setCatalogue, stockOverrides, use
     const XLSX = await import("xlsx");
     XLSX.writeFile(classeurModele(XLSX), `modele_catalogue_${siteId}.xlsx`);
   };
-  // Sans réponse de la base, l'app ne sait pas quelle liste est la bonne : aucun remplacement ne part.
-  const remplacementPermis=etatSignal==="confirme";
-  const boutonRemplacer=user?.role==="admin"&&<button type="button" className="mag-second" style={{minHeight:48,opacity:remplacementPermis?1:.55}} disabled={!remplacementPermis} onClick={()=>setRemplacement(true)}>Remplacer le stock</button>;
-  const avisRemplacement=user?.role==="admin"&&!remplacementPermis&&<div className="avis-appareil" role="status">
-    <p>{etatSignal==="absente"?"« Remplacer le stock » sera disponible après la mise à jour de la base.":"« Remplacer le stock » est bloqué : la base n'a pas dit quelle liste d'articles est la bonne."}</p>
-    {etatSignal!=="absente"&&<button type="button" className="mag-second" onClick={onReessayer}>Réessayer</button>}
-  </div>;
+  const boutonRemplacer=user?.role==="admin"&&<button type="button" className="mag-second" style={{minHeight:48}} onClick={()=>setRemplacement(true)}>Remplacer le stock</button>;
   if(remplacement&&user?.role==="admin") return <RemplacerStock site={{id:siteId,label:site.label}} utilisateur={user.id} onRemplace={onRemplace} onModele={telechargerModele} onFermer={()=>setRemplacement(false)}/>;
-
-  if(siteId==="clmtp_sable"&&!remplace) return (
-    <div style={{display:"flex",flexDirection:"column",gap:20}}>
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:10}}>
-        <h1 style={{fontSize:22,fontWeight:900,color:"var(--fg-1a1a1a)",margin:0}}>Catalogue articles</h1>
-        {boutonRemplacer}
-      </div>
-      {avisRemplacement}
-      <div style={{background:"var(--bg-dbeafe)",borderRadius:12,padding:"16px 20px",fontSize:14,color:"var(--fg-1e40af)"}}>
-        ℹ️ Le site <strong>CLMTP SABLÉ</strong> utilise un catalogue statique de <strong>{ALL_PRODUCTS.length.toLocaleString("fr-FR")} références</strong> importé depuis votre fichier Excel d'origine.
-      </div>
-    </div>
-  );
 
   // L'import ajoute ou met à jour : les articles absents du fichier restent en base, donc à l'écran.
   const surImport = articles => {
@@ -3749,7 +3718,6 @@ function GestionCatalogue({ siteId, catalogue, setCatalogue, stockOverrides, use
           <button onClick={()=>setShowImport(true)} style={{background:site.color,color:"var(--fg-ffffff)",border:"none",borderRadius:10,padding:"10px 18px",fontWeight:700,cursor:"pointer",fontSize:13}}>Importer Excel</button>
         </div>
       </div>
-      {avisRemplacement}
 
       <div style={{background:site.bg,border:`1px solid ${site.color}33`,borderRadius:12,padding:"14px 18px",fontSize:13,color:site.color}}>
         {site.icon} <strong>{site.label}</strong> — Importez votre catalogue depuis un fichier Excel. Colonnes recommandées : <strong>SKU, Nom, Fournisseur, Stock, Min, Emplacement, Prix HT, Catégorie</strong>
@@ -4409,8 +4377,6 @@ export default function App() {
   const [catalogue,setCatalogue]=useState([]);
   const [customArticles,setCustomArticles]=useState([]);
   const [retires,setRetires]=useState([]); // articles inactifs : jamais proposés, seulement reconnus
-  const [remplace,setRemplace]=useState(false); // clmtp_sable : stock remplacé, la base fait foi (catalogueSite.js)
-  const [etatSignal,setEtatSignal]=useState("inconnu"); // réponse de la base sur ce point (signalCatalogue.js)
   const siteAffiche=useRef(siteId); siteAffiche.current=siteId;
   const [autoOpenNewArticle,setAutoOpenNewArticle]=useState(null); // pré-remplir form Stock
   const [locations,setLocations]=useState([]);
@@ -4449,13 +4415,8 @@ export default function App() {
 
   const site = SITES[siteId] || SITES.clmtp_sable;
   const { logoUrl } = identiteSite(siteId);
-  // CLMTP SABLÉ avant tout remplacement du stock : catalogue statique. Sinon : catalogue de la base.
-  // (pour Stock — customArticles ajoutés séparément)
-  const PRODUCTS = siteId === "clmtp_sable" && !remplace ? ALL_PRODUCTS : catalogue;
-  // Tous les produits du site (pour recherche dans Entrées/Sorties, Scanner, etc.)
-  const ALL_SITE_PRODUCTS = siteId === "clmtp_sable"
-    ? [...PRODUCTS, ...(customArticles||[])]
-    : catalogue;
+  // Tous les articles du site : le catalogue de la base et ceux créés depuis le chargement
+  const ALL_SITE_PRODUCTS = [...catalogue, ...customArticles];
 
   const stockCritiqueCount = (() => {
     const getS = p => stockOverrides[p.id] !== undefined ? stockOverrides[p.id] : (p.stock ?? 0)
@@ -4475,19 +4436,17 @@ export default function App() {
     signOut();
   };
 
-  const poserArticles=(lignes,signal)=>{
-    const a=articlesDuSite(siteId,lignes,ALL_PRODUCTS,signal.enBase);
-    setEtatSignal(signal.etat);
-    setCatalogue(a.produits); setCustomArticles(a.perso); setRetires(a.retires); setRemplace(a.remplace);
+  const poserArticles=lignes=>{
+    const a=articlesDuSite(lignes);
+    setCatalogue(a.produits); setCustomArticles([]); setRetires(a.retires);
   };
   // Après un remplacement : relit ce qu'il a changé sans fermer l'écran du résultat. false si une lecture a échoué.
   const relireStock=async()=>{
     reinitialiserChargementsRates();
-    oublierSignal(siteId);
-    const [signal,lignes,stock,seuils,movs]=await Promise.all([lireSignal(siteId),getCatalogueComplet(siteId),getStockOverridesSite(siteId),getSeuilsOverridesSite(siteId),getMouvementsSite(siteId)]);
-    if(listerChargementsRates().length>0||signal.etat!=="confirme") return false;
+    const [lignes,stock,seuils,movs]=await Promise.all([getCatalogueComplet(siteId),getStockOverridesSite(siteId),getSeuilsOverridesSite(siteId),getMouvementsSite(siteId)]);
+    if(listerChargementsRates().length>0) return false;
     if(siteAffiche.current!==siteId) return true; // site changé pendant l'envoi : ses données sont déjà relues à part
-    poserArticles(lignes,signal); setStockOverrides(stock); setSeuilsOverrides(seuils); setMouvements(movs);
+    poserArticles(lignes); setStockOverrides(stock); setSeuilsOverrides(seuils); setMouvements(movs);
     return true;
   };
 
@@ -4543,9 +4502,9 @@ export default function App() {
         setFournisseurs(fourns);
         setSeuilsOverrides(seuils);
         // Lecture en échec : [] ici, et les pages restent bloquées par echecsChargement (l'ancien catalogue ne revient pas).
-        const [lignes,signal]=await Promise.all([getCatalogueComplet(siteId),lireSignal(siteId)]);
+        const lignes=await getCatalogueComplet(siteId);
         if(annule||(silencieux&&listerChargementsRates().length>0)) return;
-        poserArticles(lignes||[],signal);
+        poserArticles(lignes||[]);
         // Charger locations et prêts si site autorisé
         if(["clmtp_sable","stmf"].includes(siteId)) {
           const [locs, ps] = await Promise.all([getLocations(siteId), getPrets(siteId)]);
@@ -4604,7 +4563,7 @@ export default function App() {
       droits={{reception:pageOuvrable("mouvements",droits),commander:pageOuvrable("a_commander",droits),mouvements:pageOuvrable("mouvements",droits)}}
       onReception={()=>setPage("mouvements")} onCommander={id=>{setArticleACommander(id);setPage("a_commander");}}/>;
     if(page==="dashboard") return <Dashboard siteId={siteId} stockOverrides={stockOverrides} mouvements={mouvements} ordres={ordres} products={ALL_SITE_PRODUCTS} user={user} navigateTo={setPage} seuilsOverrides={seuilsOverrides} equivalences={equivalences}/>;
-    if(page==="stock")     return <Stock equivalences={equivalences} setEquivalences={setEquivalences} stockOverrides={stockOverrides} setStockOverrides={setStockOverrides} setMouvements={setMouvements} products={PRODUCTS} siteId={siteId} user={user} customArticles={customArticles} setCustomArticles={setCustomArticles} retires={retires} remplace={remplace} onArticleModifie={a=>{const maj=l=>l.map(x=>x.id===a.id?{...x,...a}:x);setCatalogue(maj);setCustomArticles(maj);}} autoOpenNewArticle={autoOpenNewArticle} setAutoOpenNewArticle={setAutoOpenNewArticle}/>;
+    if(page==="stock")     return <Stock equivalences={equivalences} setEquivalences={setEquivalences} stockOverrides={stockOverrides} setStockOverrides={setStockOverrides} setMouvements={setMouvements} products={catalogue} siteId={siteId} user={user} customArticles={customArticles} setCustomArticles={setCustomArticles} retires={retires} onArticleModifie={a=>{const maj=l=>l.map(x=>x.id===a.id?{...x,...a}:x);setCatalogue(maj);setCustomArticles(maj);}} autoOpenNewArticle={autoOpenNewArticle} setAutoOpenNewArticle={setAutoOpenNewArticle}/>;
     if(page==="mouvements") return <EntreesSorties key={siteId} setOrdres={setOrdres} mouvements={mouvements.filter(m=>!m.site_id||m.site_id===siteId)} setMouvements={setMouvements} stockOverrides={stockOverrides} setStockOverrides={setStockOverrides} siteId={siteId} products={ALL_SITE_PRODUCTS} user={user} navigateTo={setPage} setAutoOpenNewArticle={setAutoOpenNewArticle}/>;
     if(page==="chantiers") return <Chantiers user={user} siteId={siteId} mouvements={mouvements}/>;
     if(page==="taux") return <TauxHoraires/>;
@@ -4618,10 +4577,10 @@ export default function App() {
     if(page==="equivalences") return <Equivalences equivalences={equivalences} setEquivalences={setEquivalences} products={ALL_SITE_PRODUCTS}/>;
     if(page==="utilisateurs") return <><GestionUtilisateurs currentUser={user} siteId={siteId}/>{user.role==="admin"&&<CodesAtelier key={siteId} siteId={siteId}/>}</>;
     if(page==="scanner")   return <ScannerArticles key={siteId} equivalences={equivalences} setOrdres={setOrdres} products={ALL_SITE_PRODUCTS} retires={retires} stockOverrides={stockOverrides} setStockOverrides={setStockOverrides} mouvements={mouvements} setMouvements={setMouvements} siteId={siteId}/>;
-    if(page==="barcodes")  return <GenerateurCodebarres products={PRODUCTS} stockOverrides={stockOverrides}/>;
+    if(page==="barcodes")  return <GenerateurCodebarres products={ALL_SITE_PRODUCTS} stockOverrides={stockOverrides}/>;
     if(page==="location")  return <LocationMateriel locations={locations} setLocations={setLocations} siteId={siteId} products={ALL_SITE_PRODUCTS} parc={parcVehicules}/>;
     if(page==="pret")      return <PretMateriel prets={prets} setPrets={setPrets} siteId={siteId} products={ALL_SITE_PRODUCTS} parc={parcVehicules}/>;
-    if(page==="catalogue") return <GestionCatalogue key={siteId} siteId={siteId} catalogue={catalogue} setCatalogue={setCatalogue} stockOverrides={stockOverrides} user={user} remplace={remplace} etatSignal={etatSignal} onReessayer={()=>setRelance(n=>n+1)} onRemplace={relireStock}/>;
+    if(page==="catalogue") return <GestionCatalogue key={siteId} siteId={siteId} catalogue={catalogue} setCatalogue={setCatalogue} stockOverrides={stockOverrides} user={user} onRemplace={relireStock}/>;
     if(page==="admin")        return <AdminDashboard user={user} navigateTo={setPage}/>;
     if(page==="statistiques") return <Statistiques user={user} navigateTo={setPage}/>;
     if(page==="fournisseurs")  return <GestionFournisseurs onRefresh={()=>getFournisseurs().then(setFournisseurs)}/>;
@@ -4874,10 +4833,6 @@ export default function App() {
           <div ref={zoneDefilante} className={(page===ACCUEIL&&!ordinateur)||(etroit&&(page==="ordres"||page==="scanner"))?"main-content tel-fond":PAGES_NOUVELLES.has(page)?"main-content":`main-content pc pc-${page}`} style={{flex:1,overflowY:"auto",padding:page===ACCUEIL||page==="dashboard"||(page==="ordres"&&!etroit)?0:"24px",marginTop:0}} id="main-scroll">
             {/* Spacer pour mobile header */}
             <div className="mobile-header" style={{height:56,display:"block"}}/>
-            {!loading&&etatSignal==="inconnu"&&echecsChargement.length===0&&<div className="avis-appareil" role="alert" style={{marginBottom:16}}>
-              <p>La base n'a pas répondu : cette liste d'articles est peut-être l'ancienne. Vérifiez un stock avant de vous y fier.</p>
-              <button type="button" className="mag-second" onClick={()=>setRelance(n=>n+1)}>Réessayer</button>
-            </div>}
             {renderPage()}
             <Signature/>
           </div>

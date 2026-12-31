@@ -914,13 +914,6 @@ export async function getStockOverridesSite(siteId) {
   return map
 }
 
-/** La base fait-elle foi pour le catalogue de ce site ? Lève si elle ne répond pas par un booléen (voir signalCatalogue.js). */
-export async function catalogueEnBase(siteId) {
-  const donnees = await appelerFonction('catalogue_en_base', { p_site: siteId }, true)
-  if (typeof donnees !== 'boolean') throw new ErreurBase('Réponse illisible de la base.')
-  return donnees
-}
-
 // ── REMPLACER LE STOCK (admin) ────────────────────────────────────────────────
 // Contrat : supabase/migrations/20261227170000_remplacer_stock.sql. L'ecran explique lui-meme les pannes.
 const FONCTION_ABSENTE = 'PGRST202'
@@ -939,16 +932,16 @@ async function appelerStock(fonction, parametres, lisible) {
 const apercuLisible = d => Boolean(d?.empreinte && d.details)
 const resultatLisible = d => d?.ok === true && d.sauvegarde_id != null
 
-export const apercuRemplacement = (siteId, lignes, depart) =>
-  appelerStock('apercu_remplacement_stock', { p_site: siteId, p_lignes: lignes, p_depart: depart }, apercuLisible)
-export const apercuRestauration = (sauvegardeId, depart) =>
-  appelerStock('apercu_restauration_stock', { p_sauvegarde_id: sauvegardeId, p_depart: depart }, apercuLisible)
+export const apercuRemplacement = (siteId, lignes) =>
+  appelerStock('apercu_remplacement_stock', { p_site: siteId, p_lignes: lignes }, apercuLisible)
+export const apercuRestauration = sauvegardeId =>
+  appelerStock('apercu_restauration_stock', { p_sauvegarde_id: sauvegardeId }, apercuLisible)
 export const listerSauvegardes = siteId =>
   appelerStock('lister_sauvegardes_stock', { p_site: siteId }, Array.isArray)
-export const remplacerStock = ({ siteId, lignes, empreinte, cle, motif }, depart) =>
-  appelerStock('remplacer_stock', { p_site: siteId, p_lignes: lignes, p_depart: depart, p_empreinte: empreinte, p_cle: cle, p_motif: motif || '' }, resultatLisible)
-export const restaurerStock = ({ sauvegardeId, empreinte, cle }, depart) =>
-  appelerStock('restaurer_stock', { p_sauvegarde_id: sauvegardeId, p_depart: depart, p_empreinte: empreinte, p_cle: cle }, resultatLisible)
+export const remplacerStock = ({ siteId, lignes, empreinte, cle, motif }) =>
+  appelerStock('remplacer_stock', { p_site: siteId, p_lignes: lignes, p_empreinte: empreinte, p_cle: cle, p_motif: motif || '' }, resultatLisible)
+export const restaurerStock = ({ sauvegardeId, empreinte, cle }) =>
+  appelerStock('restaurer_stock', { p_sauvegarde_id: sauvegardeId, p_empreinte: empreinte, p_cle: cle }, resultatLisible)
 
 // Seuils d'alerte : table seuils_stock (ecriture par definirSeuil). Les colonnes
 // depreciees de stock_overrides ne sont plus lues.

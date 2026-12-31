@@ -38,37 +38,37 @@ beforeEach(() => { appels.length = lectures.length = bandeau.length = 0; reponse
 
 test('succès : paramètres du contrat, demande oubliée', async () => {
   const d = demande(); reponses = [FAIT]
-  const r = await envoi.envoyerDemande(d, [{ id: 'Z' }])
+  const r = await envoi.envoyerDemande(d)
   assert.equal(r.etat, 'fait'); assert.equal(r.resultat.sauvegarde_id, 9)
-  assert.deepEqual(appels[0], { fonction: 'remplacer_stock', p: { p_site: 'stmf', p_lignes: d.lignes, p_depart: [{ id: 'Z' }], p_empreinte: d.empreinte, p_cle: d.cle, p_motif: 'fichier x' } })
+  assert.deepEqual(appels[0], { fonction: 'remplacer_stock', p: { p_site: 'stmf', p_lignes: d.lignes, p_empreinte: d.empreinte, p_cle: d.cle, p_motif: 'fichier x' } })
   assert.equal(envoi.lireDemande('u1', 'stmf'), null)
 })
 
 test('coupure : résultat inconnu, demande gardée après rechargement, renvoi identique', async () => {
   const d = demande(); reponses = [COUPURE(), FAIT]
-  assert.equal((await envoi.envoyerDemande(d, [])).etat, 'inconnu')
+  assert.equal((await envoi.envoyerDemande(d)).etat, 'inconnu')
   const relue = envoi.lireDemande('u1', 'stmf')
   assert.deepEqual(relue, d)
   assert.equal(envoi.lireDemande('u2', 'stmf'), null); assert.equal(envoi.lireDemande('u1', 'claisse_rail'), null)
-  assert.equal((await envoi.envoyerDemande(relue, [], true)).etat, 'fait')
+  assert.equal((await envoi.envoyerDemande(relue, true)).etat, 'fait')
   assert.deepEqual(appels[0], appels[1]); assert.deepEqual(bandeau, [])
 })
 
 test('réponse illisible ou passerelle en panne : inconnu, jamais un succès ni un échec', async () => {
   for (const r of [{ data: null, error: null }, { data: { ok: true }, error: null }, refus('502'), refus('')]) {
-    reponses = [r]; assert.equal((await envoi.envoyerDemande(demande(), [])).etat, 'inconnu')
+    reponses = [r]; assert.equal((await envoi.envoyerDemande(demande())).etat, 'inconnu')
   }
 })
 
 test('premier envoi refusé : rien écrit, demande oubliée', async () => {
   for (const [r, etat] of [[refus('WMS10', 'EMPREINTE_PERIMEE'), 'perime'], [refus('WMS08', 'STOCK_OCCUPE'), 'occupe'], [refus('42501', 'ROLE_INTERDIT'), 'refus'], [refus('57014'), 'refus'], [refus('PGRST202'), 'refus']]) {
-    reponses = [r]; assert.equal((await envoi.envoyerDemande(demande(), [])).etat, etat); assert.equal(envoi.lireDemande('u1', 'stmf'), null)
+    reponses = [r]; assert.equal((await envoi.envoyerDemande(demande())).etat, etat); assert.equal(envoi.lireDemande('u1', 'stmf'), null)
   }
 })
 
 test('au renvoi, seuls « périmé » et « occupé » prouvent que rien n\'est passé', async () => {
   for (const [r, etat] of [[refus('WMS10', 'EMPREINTE_PERIMEE'), 'perime'], [refus('WMS08', 'STOCK_OCCUPE'), 'occupe'], [refus('42501', 'NON_AUTHENTIFIE'), 'inconnu'], [refus('57014'), 'inconnu'], [refus('WMS06', 'CLE_REUTILISEE'), 'inconnu']]) {
-    reponses = [r]; assert.equal((await envoi.envoyerDemande(demande(), [], true)).etat, etat)
+    reponses = [r]; assert.equal((await envoi.envoyerDemande(demande(), true)).etat, etat)
     assert.equal(Boolean(envoi.lireDemande('u1', 'stmf')), etat === 'inconnu'); memoire.clear()
   }
 })
@@ -84,8 +84,8 @@ test('navigateur plein : la demande est gardée sans ses lignes ; trop ancienne 
 
 test('restauration : ses propres paramètres', async () => {
   const d = envoi.nouvelleDemande('u1', { type: 'restauration', siteId: 'stmf', empreinte: 'f'.repeat(64), sauvegardeId: 4 }); reponses = [FAIT]
-  assert.equal((await envoi.envoyerDemande(d, [])).etat, 'fait')
-  assert.deepEqual(appels[0], { fonction: 'restaurer_stock', p: { p_sauvegarde_id: 4, p_depart: [], p_empreinte: d.empreinte, p_cle: d.cle } })
+  assert.equal((await envoi.envoyerDemande(d)).etat, 'fait')
+  assert.deepEqual(appels[0], { fonction: 'restaurer_stock', p: { p_sauvegarde_id: 4, p_empreinte: d.empreinte, p_cle: d.cle } })
 })
 
 test('aperçu : fonction absente de la base expliquée, réponse vide refusée', async () => {

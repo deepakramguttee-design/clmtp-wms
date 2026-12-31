@@ -42,20 +42,6 @@ export function bilanFichier(lignes) {
   }
 }
 
-/**
- * Stock de départ (catalogue statique de products.js) à fournir au serveur : il sert à LIRE l'état avant
- * (aperçu, sauvegarde), jamais à écrire le nouveau stock. Les codes en double sont laissés tels quels : le serveur
- * garde la première ligne de chaque code et l'annonce dans l'aperçu (depart_doublons_ignores).
- */
-export function preparerDepart(produits) {
-  if (!Array.isArray(produits)) return []
-  return produits.filter(p => p && typeof p.id === 'string' && p.id.trim() !== '').map(p => ({
-    id: p.id, nom: p.name ?? p.id, sku: p.sku ?? p.id, fournisseur: p.fournisseur ?? '', location: p.location ?? '',
-    // 26 articles de products.js ont un stock négatif : le serveur refuserait tout l'aperçu.
-    stock: Math.max(0, p.stock ?? 0), minimum: p.min ?? null, prix: p.prix ?? null,
-  }))
-}
-
 const nombre = valeur => (Number.isFinite(Number(valeur)) ? Number(valeur) : 0)
 const pluriel = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`
 

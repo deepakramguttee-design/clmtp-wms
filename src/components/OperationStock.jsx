@@ -9,7 +9,7 @@ import { Apercu, Confirmation, Resultat, ResultatInconnu, Titre } from "./Rempla
  * operation : { type, titre, lignes?, analyse?, fichier?, motif?, sauvegardeId?, demande? }
  * demande : envoi précédent resté sans réponse, à vérifier avant tout.
  */
-export default function OperationStock({ operation, site, depart, utilisateur, onOccupe, onFait, onAnnuler, onAbandonner, onTerminer }) {
+export default function OperationStock({ operation, site, utilisateur, onOccupe, onFait, onAnnuler, onAbandonner, onTerminer }) {
   const restauration = operation.type === "restauration"
   const [apercu, setApercu] = useState(null)
   const [erreur, setErreur] = useState("")
@@ -27,8 +27,8 @@ export default function OperationStock({ operation, site, depart, utilisateur, o
     setApercu(null); setErreur("")
     try {
       const recu = restauration
-        ? await apercuRestauration(operation.sauvegardeId, depart)
-        : await apercuRemplacement(site.id, operation.lignes, depart)
+        ? await apercuRestauration(operation.sauvegardeId)
+        : await apercuRemplacement(site.id, operation.lignes)
       if (monte.current) setApercu(recu)
     } catch (e) { if (monte.current) setErreur(e.message) }
   }
@@ -73,7 +73,7 @@ export default function OperationStock({ operation, site, depart, utilisateur, o
         type: operation.type, siteId: site.id, empreinte: apercu.empreinte, lignes: operation.lignes,
         motif: operation.motif, fichier: operation.fichier, sauvegardeId: operation.sauvegardeId,
       })
-      const r = await envoyerDemande(demande.current, depart, Boolean(inconnu))
+      const r = await envoyerDemande(demande.current, Boolean(inconnu))
       await suites[r.etat](r)
     } finally {
       enCours.current = false

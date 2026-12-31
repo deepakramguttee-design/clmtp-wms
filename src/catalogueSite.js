@@ -1,19 +1,14 @@
-// ── ARTICLES D'UN SITE : BASE OU FICHIER STATIQUE ─────────────────────────────
-// clmtp_sable affiche products.js tant que son stock n'a pas été remplacé ; ensuite la base fait foi.
-// C'est la base qui le dit (signalCatalogue.js), jamais le contenu du catalogue.
-export const SITE_STATIQUE = 'clmtp_sable'
+// ── ARTICLES D'UN SITE ────────────────────────────────────────────────────────
+// Le catalogue vient de la base, après connexion. Ne jamais remettre d'articles, de prix ni de fournisseurs dans le
+// code : tout ce qui est dans src/ est public.
 
 /**
- * lignes : tout le catalogue en base, inactifs compris (getCatalogueComplet). enBase : réponse de lireSignal.
- * → { produits, perso, retires, remplace }. perso : articles ajoutés à products.js. Un article inactif n'est que dans
- * retires : il n'est plus proposé nulle part, les mouvements et les OR gardent leur propre copie du nom.
+ * lignes : tout le catalogue en base, inactifs compris (getCatalogueComplet) → { produits, retires }.
+ * Un article inactif n'est que dans retires : il n'est plus proposé nulle part, les mouvements et les OR gardent leur
+ * propre copie du nom.
  */
-export function articlesDuSite(siteId, lignes, statiques, enBase) {
-  const actifs = lignes.filter(l => l.actif !== false)
-  const retires = lignes.filter(l => l.actif === false)
-  if (siteId !== SITE_STATIQUE) return { produits: actifs, perso: [], retires, remplace: false }
-  if (enBase === true) return { produits: actifs, perso: [], retires, remplace: true }
-  return { produits: statiques, perso: actifs, retires, remplace: false }
+export function articlesDuSite(lignes) {
+  return { produits: lignes.filter(l => l.actif !== false), retires: lignes.filter(l => l.actif === false) }
 }
 
 /** Article retiré portant ce code, ou null. */
