@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { formatQuantite, retirerQuantite } from "../quantites.js"
-import { getNextBCNumero, createBonCommande, saveBonCommandeLignes, syncDDVFournisseurs } from "../db.js"
+import { getNextBCNumero, createBonCommande, deleteBonCommande, saveBonCommandeLignes, syncDDVFournisseurs } from "../db.js"
 import { clesUniques } from "../clesListe.js"
 
 const SITE_LABELS = { clmtp_sable:"CLMTP Sablé", claisse_rail:"Claisse Rail", stmf:"STMF" }
@@ -68,10 +68,9 @@ export default function StockCritique({ products, stockOverrides, equivalences, 
       created_by:`${user.prenom||''} ${user.nom||''}`.trim(),
     })
     if (!bc) { alert("Erreur lors de la création de la DDV."); setCreating(false); return }
-    await saveBonCommandeLignes(bc.id, lignes)
-    if (fourns.length > 1) {
-      await syncDDVFournisseurs(bc.id, fourns.map(f=>({ fournisseur_id:f.id, fournisseur_nom:f.nom, email:f.email||'' })))
-    }
+    const complet = await saveBonCommandeLignes(bc.id, lignes)
+      && (fourns.length <= 1 || await syncDDVFournisseurs(bc.id, fourns.map(f=>({ fournisseur_id:f.id, fournisseur_nom:f.nom, email:f.email||'' }))))
+    if (!complet) { await deleteBonCommande(bc.id); alert("La demande de devis n'a pas pu être enregistrée. Recommencez."); setCreating(false); return }
     setCreating(false)
     setModal(false)
     setSelected(new Set())

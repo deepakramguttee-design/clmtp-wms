@@ -49,3 +49,16 @@ test('3e technicien : refuse un nom pris, avance si le 2e part, compte dans la l
   assert.equal(equipeEnDouble({ technicien: '', technicien2: '', technicien3: '' }), false)
   assert.equal(filtrerOrdres([{ statut: 'ouvert', technicien3: 'Zoé' }], 'tous', 'zoé').length, 1)
 })
+
+test('ordreVerrouille : 24 h apres la cloture, pour techniciens, magasiniers et tablette', async () => {
+  const { ordreVerrouille } = await import('../../src/techniciensOrdre.js')
+  const t = Date.parse('2027-01-10T12:00:00Z')
+  const or = (dateCloture, statut = 'termine') => ({ statut, dateCloture, dateOuverture: '2027-01-01T00:00:00Z' })
+  for (const role of ['technicien', 'magasinier', 'magasinier_preparateur', 'lecteur']) {
+    assert.equal(ordreVerrouille(or('2027-01-09T12:00:00Z'), role, t), true)
+    assert.equal(ordreVerrouille(or('2027-01-09T12:01:00Z'), role, t), false)
+    assert.equal(ordreVerrouille(or(null), role, t), true)
+    assert.equal(ordreVerrouille(or(null, 'en_cours'), role, t), false)
+  }
+  for (const role of ['admin', 'responsable_atelier', 'responsable_materiel', 'preparateur']) assert.equal(ordreVerrouille(or(null), role, t), false)
+})

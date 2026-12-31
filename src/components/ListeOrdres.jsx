@@ -10,7 +10,7 @@ const RANG_MAX = 8 // au-delà, les jauges s'animent ensemble
  * onPdf, onExcel : absents sur la tablette d'atelier.
  * chronoOublie(ordre) : vrai si un chrono tourne depuis trop longtemps. onSupprimer : null si le compte n'en a pas le droit.
  */
-export default function ListeOrdres({ ordres, affiches, statuts, filtre, onFiltre, recherche, onRecherche, chronoOublie, onOuvrir, onNouvelOr, onPdf, onExcel, onSupprimer, nomAutreSite = () => "" }) {
+export default function ListeOrdres({ ordres, affiches, statuts, filtre, onFiltre, recherche, onRecherche, chronoOublie, enLecture, onOuvrir, onNouvelOr, onPdf, onExcel, onSupprimer, nomAutreSite = () => "" }) {
   // La zone de page garde le défilement de l'écran précédent (accueil) : la liste s'ouvre en haut.
   useEffect(() => { document.getElementById("main-scroll")?.scrollTo(0, 0) }, [])
   const alertes = o => [nomAutreSite(o), o.priorite === "urgente" && "Urgent", chronoOublie(o) && "Chrono oublié ?"].filter(Boolean)
@@ -31,7 +31,7 @@ export default function ListeOrdres({ ordres, affiches, statuts, filtre, onFiltr
         {affiches.map((o, i) => (
           <li key={o.id} className="ors-ligne">
             <CarteOrdre ordre={o} rang={Math.min(i, RANG_MAX)} statut={statuts[o.statut]?.label ?? o.statut} alertes={alertes(o)} onOuvrir={onOuvrir}/>
-            {onSupprimer && !nomAutreSite(o) && <button type="button" className="ors-supprimer" aria-label={`Supprimer ${o.numero}`} onClick={() => onSupprimer(o)}>🗑</button>}
+            {onSupprimer && !enLecture(o) && <button type="button" className="ors-supprimer" aria-label={`Supprimer ${o.numero}`} onClick={() => onSupprimer(o)}>🗑</button>}
           </li>
         ))}
       </ul>}

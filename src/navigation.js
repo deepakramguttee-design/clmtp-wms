@@ -120,12 +120,15 @@ export const voitLesCouts = role => !estResponsable(role);
 /** Le technicien consulte le parc sans rien y modifier. Les catégories sont gérées par l'administrateur. */
 export const droitsParc = role => ({ modifier: ["admin", "responsable_atelier", "responsable_materiel", "magasinier", "magasinier_preparateur"].includes(role), categories: role === "admin" });
 
+/** Le rôle peut-il ouvrir cette page ? Une case cochée n'y suffit pas : App.jsx refuse l'affichage aux autres rôles. */
+export const pagePossible = (id, role) => NAV_ALL.find(n => n.id === id)?.roles.includes(role) ?? true;
+
 /** Page montrée dans les menus ? modules : pages choisies pour le compte (null = celles du rôle). */
 export function pageVisible(item, { role, siteId, modules }) {
   if (!item.sites.includes(siteId)) return false;
   if (Array.isArray(modules) && modules.length > 0) {
     if (role === "admin") return item.roles.includes("admin");
-    return modules.includes(item.id) || (DEFAULT_PERMISSIONS[role] || []).includes(item.id);
+    return pagePossible(item.id, role) && (modules.includes(item.id) || (DEFAULT_PERMISSIONS[role] || []).includes(item.id));
   }
   return item.roles.includes(role);
 }
@@ -177,6 +180,5 @@ export function groupesDePages(droits) {
 export function pageOuvrable(id, droits) {
   const item = NAV_SECTIONS.flatMap(s => s.items).find(i => i.id === id);
   if (!item || !pageVisible(item, droits)) return false;
-  const garde = NAV_ALL.find(n => n.id === id);
-  return !garde || garde.roles.includes(droits.role);
+  return pagePossible(id, droits.role);
 }

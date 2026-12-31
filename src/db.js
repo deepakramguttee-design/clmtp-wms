@@ -87,6 +87,7 @@ const REFUS_METIER = {
   PIECE_INTROUVABLE: "Cette pièce ne figure plus sur l'ordre de réparation.",
   PIECE_DEJA_SORTIE: 'Cette pièce a déjà été sortie pour cet ordre de réparation.',
   STOCK_NEGATIF: "Le stock de cet article est négatif : corrigez-le par un inventaire avant de saisir un mouvement.",
+  ORDRE_VERROUILLE: "Cet ordre est terminé depuis plus de 24 heures : demandez à un responsable ou à un administrateur.",
   ORDRE_CLOS: "Cet ordre de réparation est terminé ou annulé : rouvrez-le d'abord.",
   CLE_REUTILISEE: "Cette validation a déjà servi pour une opération différente : recommencez la saisie.",
   STOCK_OCCUPE: "Le stock est occupé par une autre opération : rien n'a été modifié.",
@@ -599,13 +600,7 @@ export async function rechargerOrdre(id) {
   return data?.[0] ? versOrdreClient(data[0]) : null
 }
 
-export async function deleteOrdre(id) {
-  const { error } = await supabase
-    .from('ordres_reparation')
-    .delete()
-    .eq('id', id)
-  if (error) signalerErreur(error)
-}
+export const deleteOrdre = id => ecrireUneLigne('Suppression de l\'OR', supabase.from('ordres_reparation').delete().eq('id', id))
 
 // ── PRIX FOURNISSEURS ─────────────────────────────────────────────────────────
 export async function getPrixFournisseurs() {
@@ -636,21 +631,10 @@ export async function addPrixFournisseur(prix) {
   return data?.[0]
 }
 
-export async function updatePrixFournisseur(id, updates) {
-  const { error } = await supabase
-    .from('prix_fournisseurs')
-    .update(updates)
-    .eq('id', id)
-  if (error) signalerErreur(error)
-}
+export const updatePrixFournisseur = (id, updates) =>
+  ecrireUneLigne('Modification du prix', supabase.from('prix_fournisseurs').update(updates).eq('id', id))
 
-export async function deletePrixFournisseur(id) {
-  const { error } = await supabase
-    .from('prix_fournisseurs')
-    .delete()
-    .eq('id', id)
-  if (error) signalerErreur(error)
-}
+export const deletePrixFournisseur = id => ecrireUneLigne('Suppression du prix', supabase.from('prix_fournisseurs').delete().eq('id', id))
 
 export async function getHistoriquePrix() {
   const { data, error } = await supabase
@@ -673,7 +657,8 @@ export async function addHistoriquePrix(h) {
       nouveau_prix: h.nouveauPrix,
       motif: h.motif || '',
     }])
-  if (error) signalerErreur(error)
+  if (error) signalerErreur("Historique des prix :", error)
+  return !error
 }
 
 // ── UTILISATEURS ──────────────────────────────────────────────────────────────
@@ -700,6 +685,14 @@ export async function createUtilisateur(user) {
     .select()
   if (error) { signalerErreur(error); return null; }
   return data?.[0]
+}
+
+/** Écrit une seule ligne. false, avec le motif affiché, si la base a refusé ou si la ligne n'existe plus. */
+async function ecrireUneLigne(quoi, requete) {
+  const { data, error } = await requete.select('id')
+  if (!error && data?.length === 1) return true
+  signalerErreur(quoi + ' :', error || { message: "rien n'a été enregistré (droits insuffisants ou fiche déjà supprimée)" })
+  return false
 }
 
 /** true si la base a enregistré. Une ligne refusée par les règles d'accès ne lève pas d'erreur : elle manque dans la réponse. */
@@ -1102,6 +1095,10 @@ export async function deleteMouvement(id) {
   return true
 }
 
+/** Prête ou rend un outil. true si la base l'a enregistré. */
+export const updateStatutEquipement = (id, statut, assigne_a) =>
+  ecrireUneLigne("État de l'outil", supabase.from('equipements').update({ statut, assigne_a: assigne_a || null }).eq('id', id))
+
 // ── LOCATIONS ─────────────────────────────────────────────────────────────────
 export async function getLocations(siteId) {
   const { data, error } = await supabase.from('locations').select('*').eq('site_id', siteId).order('created_at', { ascending: false })
@@ -1113,15 +1110,8 @@ export async function addLocation(loc, siteId) {
   if (error) { signalerErreur(error); return null; }
   return data?.[0]
 }
-export async function updateLocation(id, updates) {
-  const { error } = await supabase.from('locations').update(updates).eq('id', id)
-  if (error) signalerErreur(error)
-}
-export async function deleteLocation(id) {
-  const { error } = await supabase.from('locations').delete().eq('id', id)
-  if (error) signalerErreur(error)
-  return !error
-}
+export const updateLocation = (id, updates) => ecrireUneLigne('Modification de la location', supabase.from('locations').update(updates).eq('id', id))
+export const deleteLocation = id => ecrireUneLigne('Suppression de la location', supabase.from('locations').delete().eq('id', id))
 
 // ── PRÊTS ─────────────────────────────────────────────────────────────────────
 export async function getPrets(siteId) {
@@ -1134,15 +1124,8 @@ export async function addPret(pret, siteId) {
   if (error) { signalerErreur(error); return null; }
   return data?.[0]
 }
-export async function updatePret(id, updates) {
-  const { error } = await supabase.from('prets').update(updates).eq('id', id)
-  if (error) signalerErreur(error)
-}
-export async function deletePret(id) {
-  const { error } = await supabase.from('prets').delete().eq('id', id)
-  if (error) signalerErreur(error)
-  return !error
-}
+export const updatePret = (id, updates) => ecrireUneLigne('Modification du prêt', supabase.from('prets').update(updates).eq('id', id))
+export const deletePret = id => ecrireUneLigne('Suppression du prêt', supabase.from('prets').delete().eq('id', id))
 
 export async function getPermissions(userId) {
   const { data } = await supabase
@@ -1163,28 +1146,20 @@ export async function getUserPermissions(id) {
 }
 
 // ── PERMISSIONS (table séparée) ───────────────────────────────────────────────
+/** Enregistre en une fois : un refus laisse les droits d'avant. true si la base a enregistré. */
 export async function savePermissions(userId, modules) {
-  try {
-    console.log('[savePermissions] userId:', userId, 'type:', typeof userId, 'modules:', modules);
-    // Supprimer l'existant d'abord
-    await supabase.from('user_permissions').delete().eq('user_id', Number(userId));
-    // Insérer la nouvelle valeur
-    const { data, error } = await supabase
-      .from('user_permissions')
-      .insert({ user_id: Number(userId), modules: modules, updated_at: new Date().toISOString() })
-      .select();
-    console.log('[savePermissions] result:', data, 'error:', error);
-    if (error) { signalerErreur('[savePermissions] ERROR:', error); return false; }
-    return true;
-  } catch(e) {
-    signalerErreur('[savePermissions] EXCEPTION:', e);
-    return false;
-  }
+  const { data, error } = await supabase
+    .from('user_permissions')
+    .upsert({ user_id: Number(userId), modules, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+    .select('user_id')
+  if (error) signalerErreur("Droits de l'utilisateur :", error)
+  return !error && data?.length === 1
 }
 
 export async function deletePermissions(userId) {
   const { error } = await supabase.from('user_permissions').delete().eq('user_id', userId)
-  if (error) signalerErreur(error)
+  if (error) signalerErreur("Droits de l'utilisateur :", error)
+  return !error
 }
 
 // ── VUES ÉCLATÉES ─────────────────────────────────────────────────────────────
@@ -1379,19 +1354,28 @@ export async function getDDVFournisseurs(bcId) {
   return data || []
 }
 
+/** Fournisseurs du devis après enregistrement, ou null si la base a refusé. */
 export async function syncDDVFournisseurs(bcId, fourns) {
   // fourns: [{ fournisseur_id, fournisseur_nom, email }]
-  const { data: existing } = await supabase.from('ddv_fournisseurs').select('*').eq('bon_commande_id', bcId)
+  const refus = e => { signalerErreur('Fournisseurs du devis :', e); return null }
+  const { data: existing, error: lecture } = await supabase.from('ddv_fournisseurs').select('*').eq('bon_commande_id', bcId)
+  if (lecture) return refus(lecture)
   const existingMap = new Map((existing||[]).map(r => [String(r.fournisseur_id), r]))
   const newIds = new Set(fourns.map(f => String(f.fournisseur_id)))
   const toDelete = (existing||[]).filter(r => !newIds.has(String(r.fournisseur_id))).map(r => r.id)
-  if (toDelete.length) await supabase.from('ddv_fournisseurs').delete().in('id', toDelete)
+  if (toDelete.length) {
+    const { error } = await supabase.from('ddv_fournisseurs').delete().in('id', toDelete)
+    if (error) return refus(error)
+  }
   const toInsert = fourns.filter(f => !existingMap.has(String(f.fournisseur_id))).map(f => ({
     bon_commande_id: bcId, fournisseur_id: f.fournisseur_id, fournisseur_nom: f.fournisseur_nom, email: f.email,
   }))
-  if (toInsert.length) await supabase.from('ddv_fournisseurs').insert(toInsert)
-  const { data } = await supabase.from('ddv_fournisseurs').select('*').eq('bon_commande_id', bcId).order('created_at')
-  return data || []
+  if (toInsert.length) {
+    const { error } = await supabase.from('ddv_fournisseurs').insert(toInsert)
+    if (error) return refus(error)
+  }
+  const { data, error } = await supabase.from('ddv_fournisseurs').select('*').eq('bon_commande_id', bcId).order('created_at')
+  return error ? refus(error) : data || []
 }
 
 export async function updateDDVFournisseur(id, updates) {
@@ -1442,17 +1426,9 @@ export async function createBonCommande(bc) {
   return data?.[0]
 }
 
-export async function updateBonCommande(id, updates) {
-  const { error } = await supabase.from('bons_commande').update(updates).eq('id', id)
-  if (error) signalerErreur(error)
-  return !error
-}
+export const updateBonCommande = (id, updates) => ecrireUneLigne('Modification du devis', supabase.from('bons_commande').update(updates).eq('id', id))
 
-export async function deleteBonCommande(id) {
-  const { error } = await supabase.from('bons_commande').delete().eq('id', id)
-  if (error) signalerErreur(error)
-  return !error
-}
+export const deleteBonCommande = id => ecrireUneLigne('Suppression du devis', supabase.from('bons_commande').delete().eq('id', id))
 
 export async function getBonCommandeLignes(bcId) {
   const { data, error } = await supabase
@@ -1461,9 +1437,10 @@ export async function getBonCommandeLignes(bcId) {
   return data || []
 }
 
+/** Remplace les lignes d'un devis : les nouvelles d'abord, puis les anciennes sont retirées. Un refus ne perd aucune ligne. */
 export async function saveBonCommandeLignes(bcId, lignes) {
-  await supabase.from('bons_commande_lignes').delete().eq('bon_commande_id', bcId)
-  if (!lignes.length) return true
+  const { data: avant, error: lecture } = await supabase.from('bons_commande_lignes').select('id').eq('bon_commande_id', bcId)
+  if (lecture) { signalerErreur('Lignes du devis :', lecture); return false; }
   const rows = lignes.map((l, i) => ({
     bon_commande_id: bcId,
     reference: l.reference || '',
@@ -1474,8 +1451,14 @@ export async function saveBonCommandeLignes(bcId, lignes) {
     source: l.source || 'libre',
     ordre: i,
   }))
-  const { error } = await supabase.from('bons_commande_lignes').insert(rows)
-  if (error) { signalerErreur(error); return false; }
+  if (rows.length) {
+    const { error } = await supabase.from('bons_commande_lignes').insert(rows)
+    if (error) { signalerErreur('Lignes du devis :', error); return false; }
+  }
+  if (avant?.length) {
+    const { error } = await supabase.from('bons_commande_lignes').delete().in('id', avant.map(l => l.id))
+    if (error) { signalerErreur('Anciennes lignes du devis :', error); return false; }
+  }
   return true
 }
 

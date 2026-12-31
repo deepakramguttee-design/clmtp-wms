@@ -476,6 +476,13 @@ describe('27 — tablette d\'atelier', { timeout: 240_000 }, () => {
     assert.equal(await stock(id), 17)
     assert.equal((await base.sql(`SELECT count(*)::int AS n FROM public.ordres_reparation WHERE machine = 'RENVOI-OR'`))[0].n, 1)
   })
+
+  test('OR termine depuis plus de 24 h : la tablette ne le modifie plus', async () => {
+    const [o] = await base.sql(`INSERT INTO public.ordres_reparation (numero, machine, site_id, statut, date_cloture)
+      VALUES ('TAB-VERROU', 'Pelle', $1, 'termine', now() - interval '25 hours') RETURNING id, version`, [SITE])
+    await assert.rejects(appel(u.tablette, 'tablette_modifier_ordre', { p_jeton: await jetonDe(), p_id: o.id, p_version_attendue: o.version, p_modifs: { statut: 'en_cours' }, p_cle: randomUUID() }),
+      e => e.hint === 'ORDRE_VERROUILLE')
+  })
 })
 
 describe('27 — tablette : application, rejeu et retour arriere', { timeout: 120_000 }, () => {

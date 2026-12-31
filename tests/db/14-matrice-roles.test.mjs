@@ -98,6 +98,7 @@ async function semer(b) {
     const [o] = await b.sql(`INSERT INTO public.ordres_reparation (numero, machine, site_id, pieces) VALUES ($1, 'Pelle', $2, $3) RETURNING id`,
       [`ORSEED${i}`, s, JSON.stringify([{ id: 'MAT-RPC', name: 'Piece', qte: 1, sortie: false }])])
     ordres[s] = o.id
+    await b.sql(`INSERT INTO public.ordres_reparation (numero, machine, site_id) VALUES ('ORVIDE-' || $1::text, 'Pelle', $1)`, [s]) // sans heures : supprimable
     await b.sql(`INSERT INTO public.or_temps_passe (or_id, technicien, duree_heures) VALUES ($1, 'Tech', 1)`, [String(o.id)])
   }
   for (let i = 0; i < 2; i++) {
@@ -130,7 +131,7 @@ function requeteTable(table, op, site, jeton = randomUUID()) {
       SELECT: [`SELECT 1 FROM public.ordres_reparation WHERE id = $1`, [orId]],
       INSERT: [`INSERT INTO public.ordres_reparation (numero, machine, site_id) VALUES ('X' || $2, 'Engin', $1)`, [site, jeton]],
       UPDATE: [`UPDATE public.ordres_reparation SET notes = 'modif' WHERE id = $1`, [orId]],
-      DELETE: [`DELETE FROM public.ordres_reparation WHERE id = $1`, [orId]],
+      DELETE: [`DELETE FROM public.ordres_reparation WHERE numero = 'ORVIDE-' || $1`, [site]],
     },
     or_temps_passe: {
       SELECT: [`SELECT 1 FROM public.or_temps_passe WHERE or_id = $1`, [orId]],

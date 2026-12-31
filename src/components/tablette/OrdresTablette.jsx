@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { filtrerOrdres, nomAutreSite, TOUS } from "../../listeOrdres.js"
 import { OR_STATUTS } from "../../ordreChoix.js"
 import FicheOrdreLecture from "../FicheOrdreLecture.jsx"
+import { ordreVerrouille } from "../../techniciensOrdre.js"
 import ListeOrdres from "../ListeOrdres.jsx"
 import FicheOrdreTablette from "./FicheOrdreTablette.jsx"
 import FormOrdre from "./FormOrdre.jsx"
@@ -39,11 +40,12 @@ export default function OrdresTablette({ s, site, noms, ordreId }) {
     </div>
   )
   const autre = ordre ? nomAutreSite(ordre, site.siteId) : ""
-  if (ordre && !autre) return <FicheOrdreTablette key={ordre.id} s={s} site={site} noms={noms} ordre={ordre} onRetour={() => setOuvert(null)}/>
+  const verrouille = ordre && ordreVerrouille(ordre, "lecteur")
+  if (ordre && !autre && !verrouille) return <FicheOrdreTablette key={ordre.id} s={s} site={site} noms={noms} ordre={ordre} onRetour={() => setOuvert(null)}/>
   if (!site.pret) return <p role="status" className="tab-note">{site.panne ? "" : "Chargement des ordres…"}</p>
   return <>
     <ListeOrdres ordres={site.ordres} affiches={filtrerOrdres(site.ordres, filtre, recherche)} statuts={OR_STATUTS} filtre={filtre} onFiltre={setFiltre}
       nomAutreSite={o => nomAutreSite(o, site.siteId)} recherche={recherche} onRecherche={setRecherche} chronoOublie={() => false} onOuvrir={o => setOuvert(o.id)} onNouvelOr={() => setCreation(true)}/>
-    {autre && <FicheOrdreLecture key={ordre.id} ordre={ordre} statut={OR_STATUTS[ordre.statut]?.label ?? ordre.statut} nomSite={autre} sansPdf onClose={() => setOuvert(null)}/>}
+    {(autre || verrouille) && <FicheOrdreLecture key={ordre.id} ordre={ordre} statut={OR_STATUTS[ordre.statut]?.label ?? ordre.statut} nomSite={autre} sansPdf onClose={() => setOuvert(null)}/>}
   </>
 }

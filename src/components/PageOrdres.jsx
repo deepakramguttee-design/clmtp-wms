@@ -37,7 +37,7 @@ function LigneOrdre({ ordre, statut, site, chrono, onOuvrir, onSupprimer }) {
  * OR sur ordinateur et tablette. ordres : tous ; affiches : ceux qui passent tous les filtres.
  * affinage : { mois, engin }. nomAutreSite(ordre) : "" si l'OR est du site affiché. onSupprimer : null sans le droit.
  */
-export default function PageOrdres({ ordres, affiches, statuts, filtre, onFiltre, recherche, onRecherche, affinage, onAffinage, chronoOublie, nomAutreSite, onOuvrir, onNouvelOr, onPdf, onExcel, onSupprimer }) {
+export default function PageOrdres({ ordres, affiches, statuts, filtre, onFiltre, recherche, onRecherche, affinage, onAffinage, chronoOublie, nomAutreSite, enLecture, onOuvrir, onNouvelOr, onPdf, onExcel, onSupprimer }) {
   const cle = [filtre, recherche, affinage.mois, affinage.engin].join("|")
   const [suite, setSuite] = useState({ cle, pages: 1 })
   const montres = PAR_PAGE * (suite.cle === cle ? suite.pages : 1)
@@ -73,7 +73,7 @@ export default function PageOrdres({ ordres, affiches, statuts, filtre, onFiltre
           {affiches.length === 0 && <p className="mag-vide">{ordres.length ? "Aucun OR ne correspond à ces filtres." : "Aucun ordre de réparation. Le bouton « Nouvel OR » crée le premier."}</p>}
           <ul>{affiches.slice(0, montres).map(o => {
             const site = nomAutreSite(o)
-            return <LigneOrdre key={o.id} ordre={o} statut={statuts[o.statut]?.label ?? o.statut} site={site} chrono={chronoOublie(o)} onOuvrir={onOuvrir} onSupprimer={site ? null : onSupprimer}/>
+            return <LigneOrdre key={o.id} ordre={o} statut={statuts[o.statut]?.label ?? o.statut} site={site} chrono={chronoOublie(o)} onOuvrir={onOuvrir} onSupprimer={enLecture(o) ? null : onSupprimer}/>
           })}</ul>
           {affiches.length > montres && <button type="button" className="mag-second mag-tout" onClick={() => setSuite({ cle, pages: montres / PAR_PAGE + 1 })}>Afficher la suite ({(affiches.length - montres).toLocaleString("fr-FR")})</button>}
         </section>

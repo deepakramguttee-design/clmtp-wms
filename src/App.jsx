@@ -11,7 +11,7 @@ import Chantiers from "./components/Chantiers.jsx";
 import InventaireOutillage from "./components/InventaireOutillage.jsx";
 import TechniciensOrdre from "./components/TechniciensOrdre.jsx";
 import ChampsTechniciens from "./components/ChampsTechniciens.jsx";
-import { avancerTechniciens, equipeEnDouble, equipeOrdre, peutModifierOrdre, texteEquipe } from "./techniciensOrdre.js";
+import { avancerTechniciens, equipeEnDouble, equipeOrdre, ordreVerrouille, peutModifierOrdre, texteEquipe } from "./techniciensOrdre.js";
 import ParcVehicules from "./components/ParcVehicules.jsx";
 import BonsCommande from "./components/BonsCommande.jsx";
 import GestionFournisseurs from "./components/GestionFournisseurs.jsx";
@@ -40,7 +40,7 @@ import BarreHaut from "./components/BarreHaut.jsx";
 import BarreBas from "./components/BarreBas.jsx";
 import { useMedia } from "./components/useMedia.js";
 import { ECRAN_ETROIT, POINTEUR_TACTILE, receptionAffichee } from "./posteReception.js";
-import { ACCUEIL, DEFAULT_PERMISSIONS, NAV_ALL, NAV_SECTIONS, choisitSonSite, estResponsable, groupesDePages, pageOuvrable, pageVisible, pagesBarreBas, voitLesCouts } from "./navigation.js";
+import { ACCUEIL, DEFAULT_PERMISSIONS, NAV_ALL, NAV_SECTIONS, choisitSonSite, estResponsable, groupesDePages, pageOuvrable, pagePossible, pageVisible, pagesBarreBas, voitLesCouts } from "./navigation.js";
 // parc.js supprimé — données migrées vers Supabase (table parc_vehicules)
 import { supabase } from "./supabase.js";
 import { safeSheetToJson, tooLarge } from "./xlsxSafe.js";
@@ -92,6 +92,7 @@ import {
   getPrixFournisseurs, addPrixFournisseur, updatePrixFournisseur, deletePrixFournisseur,
   getHistoriquePrix, addHistoriquePrix,
   getLotsArticle, getAllLots, addLotAchat, deleteLotAchat,
+  updateStatutEquipement,
   getLocations, addLocation, updateLocation, deleteLocation,
   getPrets, addPret, updatePret, deletePret,
   getUserPermissions,
@@ -977,15 +978,16 @@ function GestionPrix({ prixFournisseurs, setPrixFournisseurs, historiquePrix, se
     const nouveauPrix=parseFloat(form.prixHT);
     const existing=prixFournisseurs.find(p=>p.article_id===selectedArticle.id&&p.fournisseur===form.fournisseur);
     if(existing) {
-      await addHistoriquePrix({articleId:selectedArticle.id,articleName:selectedArticle.name,fournisseur:form.fournisseur,ancienPrix:existing.prix_ht,nouveauPrix,motif:"Mise à jour manuelle"});
-      await updatePrixFournisseur(existing.id,{prix_ht:nouveauPrix,devise:form.devise,delai_livraison:parseInt(form.delaiLivraison)||0,quantite_min:(lireQuantite(form.quantiteMin)||1),notes:form.notes});
+      if(!await updatePrixFournisseur(existing.id,{prix_ht:nouveauPrix,devise:form.devise,delai_livraison:parseInt(form.delaiLivraison)||0,quantite_min:(lireQuantite(form.quantiteMin)||1),notes:form.notes})){setSaving(false);return;}
+      const historise=await addHistoriquePrix({articleId:selectedArticle.id,articleName:selectedArticle.name,fournisseur:form.fournisseur,ancienPrix:existing.prix_ht,nouveauPrix,motif:"Mise à jour manuelle"});
       setPrixFournisseurs(prev=>prev.map(p=>p.id===existing.id?{...p,prix_ht:nouveauPrix,devise:form.devise,delai_livraison:parseInt(form.delaiLivraison)||0,quantite_min:(lireQuantite(form.quantiteMin)||1),notes:form.notes}:p));
-      setHistoriquePrix(prev=>[{id:Date.now(),created_at:new Date().toISOString(),article_id:selectedArticle.id,article_name:selectedArticle.name,fournisseur:form.fournisseur,ancien_prix:existing.prix_ht,nouveau_prix:nouveauPrix,motif:"Mise à jour manuelle"},...prev]);
+      if(historise) setHistoriquePrix(prev=>[{id:Date.now(),created_at:new Date().toISOString(),article_id:selectedArticle.id,article_name:selectedArticle.name,fournisseur:form.fournisseur,ancien_prix:existing.prix_ht,nouveau_prix:nouveauPrix,motif:"Mise à jour manuelle"},...prev]);
     } else {
       const saved=await addPrixFournisseur({articleId:selectedArticle.id,articleName:selectedArticle.name,fournisseur:form.fournisseur,prixHT:nouveauPrix,devise:form.devise,delaiLivraison:parseInt(form.delaiLivraison)||0,quantiteMin:(lireQuantite(form.quantiteMin)||1),notes:form.notes});
-      setPrixFournisseurs(prev=>[saved||{id:Date.now(),created_at:new Date().toISOString(),article_id:selectedArticle.id,article_name:selectedArticle.name,fournisseur:form.fournisseur,prix_ht:nouveauPrix,devise:form.devise,delai_livraison:parseInt(form.delaiLivraison)||0,quantite_min:(lireQuantite(form.quantiteMin)||1),notes:form.notes,actif:true},...prev]);
-      await addHistoriquePrix({articleId:selectedArticle.id,articleName:selectedArticle.name,fournisseur:form.fournisseur,ancienPrix:null,nouveauPrix,motif:"Nouveau prix saisi"});
-      setHistoriquePrix(prev=>[{id:Date.now(),created_at:new Date().toISOString(),article_id:selectedArticle.id,article_name:selectedArticle.name,fournisseur:form.fournisseur,ancien_prix:null,nouveau_prix:nouveauPrix,motif:"Nouveau prix saisi"},...prev]);
+      if(!saved){setSaving(false);return;}
+      setPrixFournisseurs(prev=>[saved,...prev]);
+      const historise=await addHistoriquePrix({articleId:selectedArticle.id,articleName:selectedArticle.name,fournisseur:form.fournisseur,ancienPrix:null,nouveauPrix,motif:"Nouveau prix saisi"});
+      if(historise) setHistoriquePrix(prev=>[{id:Date.now(),created_at:new Date().toISOString(),article_id:selectedArticle.id,article_name:selectedArticle.name,fournisseur:form.fournisseur,ancien_prix:null,nouveau_prix:nouveauPrix,motif:"Nouveau prix saisi"},...prev]);
     }
     setForm({fournisseur:"",prixHT:"",devise:"EUR",delaiLivraison:"",quantiteMin:"1",notes:""});
     setShowForm(false); setSaving(false);
@@ -993,7 +995,7 @@ function GestionPrix({ prixFournisseurs, setPrixFournisseurs, historiquePrix, se
 
   const handleDelete = async (id) => {
     if(!confirm("Supprimer ce prix ?")) return;
-    await deletePrixFournisseur(id);
+    if(!await deletePrixFournisseur(id)) return;
     setPrixFournisseurs(prev=>prev.filter(p=>p.id!==id));
   };
 
@@ -1556,6 +1558,7 @@ function OrdresReparation({ ouverture, ordres, setOrdres, mouvements, setMouveme
   const canDelete = user && (user.role==="admin" || user.role==="magasinier");
   // OR d'un autre site : lecture seule. "" pour un OR du site affiché.
   const nomAutreSite=o=>nomSiteSiAutre(o,siteId);
+  const enLecture=o=>Boolean(nomAutreSite(o))||ordreVerrouille(o,user?.role);
   const ordresDuSite=ordres.filter(o=>!nomAutreSite(o));
   const [selectedVehicle,setSelectedVehicle]=useState(null);
   const [form,setForm]=useState({machine:"",immat:"",typePanne:"",technicien:"",technicien2:"",technicien3:"",priorite:"normale",description:""});
@@ -1724,7 +1727,7 @@ function OrdresReparation({ ouverture, ordres, setOrdres, mouvements, setMouveme
 
   const handleDelete = async (id) => {
     if(!confirm("Supprimer cet OR ?")) return;
-    await deleteOrdre(id);
+    if(!await deleteOrdre(id)) return;
     setOrdres(prev=>prev.filter(o=>o.id!==id));
   };
 
@@ -1777,16 +1780,16 @@ function OrdresReparation({ ouverture, ordres, setOrdres, mouvements, setMouveme
     <div style={{display:"flex",flexDirection:"column",gap:20}}>
       {etroit&&<ListeOrdres ordres={ordres} affiches={filtered} statuts={OR_STATUTS} filtre={filterStatut} onFiltre={setFilterStatut} recherche={filterSearch} onRecherche={setFilterSearch}
         chronoOublie={chronoOublie}
-        onOuvrir={setFicheOrdre} onNouvelOr={()=>setShowForm(true)} onPdf={exportPDF} onExcel={exportExcel} onSupprimer={canDelete?setConfirmDeleteOR:null} nomAutreSite={nomAutreSite}/>}
+        onOuvrir={setFicheOrdre} onNouvelOr={()=>setShowForm(true)} onPdf={exportPDF} onExcel={exportExcel} enLecture={enLecture} onSupprimer={canDelete?setConfirmDeleteOR:null} nomAutreSite={nomAutreSite}/>}
       {!etroit&&<PageOrdres ordres={ordres} affiches={filtered} statuts={OR_STATUTS} filtre={filterStatut} onFiltre={setFilterStatut} recherche={filterSearch} onRecherche={setFilterSearch}
         affinage={affinage} onAffinage={setAffinage} chronoOublie={chronoOublie} nomAutreSite={nomAutreSite}
-        onOuvrir={setFicheOrdre} onNouvelOr={()=>setShowForm(true)} onPdf={exportPDF} onExcel={exportExcel} onSupprimer={canDelete?setConfirmDeleteOR:null}/>}
+        onOuvrir={setFicheOrdre} onNouvelOr={()=>setShowForm(true)} onPdf={exportPDF} onExcel={exportExcel} enLecture={enLecture} onSupprimer={canDelete?setConfirmDeleteOR:null}/>}
 
       <MessageErreur message={erreurOR} onFermer={()=>setErreurOR("")} flottant/>
 
       {/* Fiche OR détaillée */}
-      {ficheOrdre&&nomAutreSite(ficheOrdre)&&<FicheOrdreLecture key={ficheOrdre.id} ordre={ficheOrdre} statut={OR_STATUTS[ficheOrdre.statut]?.label??ficheOrdre.statut} nomSite={nomAutreSite(ficheOrdre)} onClose={()=>setFicheOrdre(null)}/>}
-      {ficheOrdre&&!nomAutreSite(ficheOrdre)&&(
+      {ficheOrdre&&enLecture(ficheOrdre)&&<FicheOrdreLecture key={ficheOrdre.id} ordre={ficheOrdre} statut={OR_STATUTS[ficheOrdre.statut]?.label??ficheOrdre.statut} nomSite={nomAutreSite(ficheOrdre)} onClose={()=>setFicheOrdre(null)}/>}
+      {ficheOrdre&&!enLecture(ficheOrdre)&&(
         <FicheOR key={`${ficheOrdre.id}-${rechargementsOR}`} siteId={ficheOrdre.site_id||siteId} ordre={ficheOrdre} ordres={ordresDuSite} comptes={siteTechniciens} erreurNoms={erreurNoms} role={user?.role} compte={user} onClose={()=>setFicheOrdre(null)} products={products} onUpdate={handleUpdate} onSortir={handleSortirPiece} sortiesEnCours={sortiesEnCours} stockOverrides={stockOverrides} getStock={p=>stockOverrides[p.id]!==undefined?stockOverrides[p.id]:p.stock} refEngins={refEngins} refVehicules={refVehicules} equivalences={equivalences}/>
       )}
 
@@ -3052,7 +3055,7 @@ function LocationMateriel({ locations, setLocations, siteId, products, parc=[] }
 
   const updateEquipStatut = async (equipId, statut, assigne_a) => {
     if (!equipId) return;
-    await supabase.from("equipements").update({ statut, assigne_a: assigne_a||null }).eq("id", equipId);
+    await updateStatutEquipement(equipId, statut, assigne_a);
   };
 
   const filtered = filterStatut==="tous" ? locations : locations.filter(l=>l.statut===filterStatut);
@@ -3141,11 +3144,12 @@ function LocationMateriel({ locations, setLocations, siteId, products, parc=[] }
     const prix_total = (parseFloat(form.prix_jour)||0) * days;
     const data = { ...form, prix_jour:parseFloat(form.prix_jour)||0, caution:parseFloat(form.caution)||0, prix_total };
     if(editLoc) {
-      await updateLocation(editLoc.id, data);
+      if(!await updateLocation(editLoc.id, data)){setSaving(false);return;}
       setLocations(prev=>prev.map(l=>l.id===editLoc.id?{...l,...data}:l));
     } else {
       const saved = await addLocation(data, siteId);
-      if(saved) {
+      if(!saved){setSaving(false);return;}
+      {
         setLocations(prev=>[saved,...prev]);
         if(form.type==="equipement" && form.materiel_id) {
           await updateEquipStatut(form.materiel_id, "En cours d'utilisation", form.locataire_nom);
@@ -3158,13 +3162,13 @@ function LocationMateriel({ locations, setLocations, siteId, products, parc=[] }
 
   const handleDelete = async (id) => {
     if(!window.confirm("Supprimer cette location ?")) return;
-    await deleteLocation(id);
+    if(!await deleteLocation(id)) return;
     setLocations(prev=>prev.filter(l=>l.id!==id));
   };
 
   const handleRetour = async (loc) => {
     const today = new Date().toISOString().split("T")[0];
-    await updateLocation(loc.id, { statut:"termine", date_fin_reelle:today });
+    if(!await updateLocation(loc.id, { statut:"termine", date_fin_reelle:today })) return;
     setLocations(prev=>prev.map(l=>l.id===loc.id?{...l,statut:"termine",date_fin_reelle:today}:l));
     if(loc.type==="equipement" && loc.materiel_id) {
       await updateEquipStatut(loc.materiel_id, "Disponible", null);
@@ -3398,7 +3402,7 @@ function PretMateriel({ prets, setPrets, siteId, products, parc=[] }) {
 
   const updateEquipStatut = async (equipId, statut, assigne_a) => {
     if (!equipId) return;
-    await supabase.from("equipements").update({ statut, assigne_a: assigne_a||null }).eq("id", equipId);
+    await updateStatutEquipement(equipId, statut, assigne_a);
   };
 
   const filtered = filterStatut==="tous" ? prets : prets.filter(p=>p.statut===filterStatut);
@@ -3475,11 +3479,12 @@ function PretMateriel({ prets, setPrets, siteId, products, parc=[] }) {
     setSaving(true);
     const data = { ...form };
     if(editPret) {
-      await updatePret(editPret.id, data);
+      if(!await updatePret(editPret.id, data)){setSaving(false);return;}
       setPrets(prev=>prev.map(p=>p.id===editPret.id?{...p,...data}:p));
     } else {
       const saved = await addPret(data, siteId);
-      if(saved) {
+      if(!saved){setSaving(false);return;}
+      {
         setPrets(prev=>[saved,...prev]);
         if(form.type==="equipement" && form.materiel_id) {
           await updateEquipStatut(form.materiel_id, "En cours d'utilisation", form.emprunteur_nom);
@@ -3492,13 +3497,13 @@ function PretMateriel({ prets, setPrets, siteId, products, parc=[] }) {
 
   const handleDelete = async (id) => {
     if(!window.confirm("Supprimer ce prêt ?")) return;
-    await deletePret(id);
+    if(!await deletePret(id)) return;
     setPrets(prev=>prev.filter(p=>p.id!==id));
   };
 
   const handleRetour = async (p) => {
     const today = new Date().toISOString().split("T")[0];
-    await updatePret(p.id, { statut:"rendu", date_retour_reelle:today });
+    if(!await updatePret(p.id, { statut:"rendu", date_retour_reelle:today })) return;
     setPrets(prev=>prev.map(x=>x.id===p.id?{...x,statut:"rendu",date_retour_reelle:today}:x));
     if(p.type==="equipement" && p.materiel_id) {
       await updateEquipStatut(p.materiel_id, "Disponible", null);
@@ -3930,10 +3935,10 @@ function GestionUtilisateurs({ currentUser, siteId }) {
     setCustomPerms(defaultPerms || MODULES_PERMISSIONS.map(m=>m.id));
     setSaving(true);
     if (defaultPerms === null) {
-      await deletePermissions(showPerms.id);
+      if (!await deletePermissions(showPerms.id)) { setSaving(false); return; }
       setUsers(prev=>prev.map(u=>u.id===showPerms.id?{...u,permissions:null}:u));
     } else {
-      await savePermissions(showPerms.id, defaultPerms);
+      if (!await savePermissions(showPerms.id, defaultPerms)) { setSaving(false); alert('Erreur lors de la sauvegarde'); return; }
       setUsers(prev=>prev.map(u=>u.id===showPerms.id?{...u,permissions:defaultPerms}:u));
     }
     setSaving(false);
@@ -4126,7 +4131,7 @@ function GestionUtilisateurs({ currentUser, siteId }) {
             </div>
 
             <div style={{display:"flex",flexDirection:"column",gap:8,marginBottom:18}}>
-              {MODULES_PERMISSIONS.map(mod=>{
+              {MODULES_PERMISSIONS.filter(m=>pagePossible(m.id,showPerms.role)).map(mod=>{
                 const isChecked = customPerms.includes(mod.id);
                 return (
                   <label key={mod.id} style={{display:"flex",alignItems:"center",gap:12,padding:"10px 14px",borderRadius:10,border:`2px solid ${isChecked?"var(--bd-7c3aed)":"var(--bd-e0e0d8)"}`,background:isChecked?"var(--bg-f3e8ff)":"var(--bg-f9fafb)",cursor:"pointer",userSelect:"none"}}>
@@ -4142,7 +4147,7 @@ function GestionUtilisateurs({ currentUser, siteId }) {
             </div>
 
             <div style={{display:"flex",gap:8,marginBottom:8}}>
-              <button onClick={()=>setCustomPerms(MODULES_PERMISSIONS.map(m=>m.id))} style={{flex:1,padding:"9px",background:"var(--bg-f0fdf4)",border:"1px solid var(--bd-bbf7d0)",borderRadius:9,cursor:"pointer",fontWeight:600,fontSize:12,color:"var(--fg-065f46)"}}>Tout cocher</button>
+              <button onClick={()=>setCustomPerms(MODULES_PERMISSIONS.filter(m=>pagePossible(m.id,showPerms.role)).map(m=>m.id))} style={{flex:1,padding:"9px",background:"var(--bg-f0fdf4)",border:"1px solid var(--bd-bbf7d0)",borderRadius:9,cursor:"pointer",fontWeight:600,fontSize:12,color:"var(--fg-065f46)"}}>Tout cocher</button>
               <button onClick={()=>setCustomPerms([])} style={{flex:1,padding:"9px",background:"var(--bg-fff1f2)",border:"1px solid var(--bd-fecaca)",borderRadius:9,cursor:"pointer",fontWeight:600,fontSize:12,color:"var(--fg-dc2626)"}}>Tout décocher</button>
               <button onClick={handleResetPerms} style={{flex:1,padding:"9px",background:"var(--bg-f9fafb)",border:"1px solid var(--bd-e0e0d8)",borderRadius:9,cursor:"pointer",fontWeight:600,fontSize:12,color:"var(--fg-555555)"}}>Par défaut</button>
             </div>

@@ -7,6 +7,13 @@ const propre = nom => String(nom ?? "").trim().replace(/\s+/g, " ");
 /** Comme la base (wms_verifier_acces) : tout compte sauf le lecteur modifie un OR. */
 export const peutModifierOrdre = role => Boolean(role) && role !== "lecteur";
 
+const ROLES_VERROUILLES = ["technicien", "magasinier", "magasinier_preparateur", "lecteur"]; // lecteur : compte de la tablette
+const DELAI_VERROU_MS = 24 * 3600 * 1000;
+
+/** Comme la base (wms_refuser_or_verrouille) : 24 h après « Terminé », ces rôles consultent l'OR sans le modifier. */
+export const ordreVerrouille = (ordre, role, maintenant = Date.now()) => ordre.statut === "termine" && ROLES_VERROUILLES.includes(role)
+  && maintenant - new Date(ordre.dateCloture ?? ordre.dateOuverture).getTime() >= DELAI_VERROU_MS;
+
 /**
  * Noms à proposer : les personnes du site (lister_personnes), puis les noms déjà portés par ses OR, même anciens.
  */

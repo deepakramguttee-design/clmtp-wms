@@ -7,7 +7,7 @@ import { texteEquipe } from "../techniciensOrdre.js"
 
 const jour = d => (d ? new Date(d).toLocaleDateString("fr-FR") : "—")
 
-/** Fiche d'un OR d'un autre site : lecture et export seulement, aucune écriture possible. */
+/** Fiche d'un OR d'un autre site, ou verrouillé (sans nomSite) : lecture et export seulement, aucune écriture possible. */
 export default function FicheOrdreLecture({ ordre, statut, nomSite, sansPdf = false, onClose }) {
   const [temps, setTemps] = useState(null)
   const [erreur, setErreur] = useState("")
@@ -26,7 +26,7 @@ export default function FicheOrdreLecture({ ordre, statut, nomSite, sansPdf = fa
   }
   const compteur = ordre.type_compteur === "h" ? ordre.heures_moteur != null && `${ordre.heures_moteur} h` : ordre.kilometrage != null && `${ordre.kilometrage.toLocaleString("fr-FR")} km`
   const total = (temps ?? []).reduce((n, t) => n + (Number(t.duree_heures) || 0), 0)
-  const infos = [["Site", nomSite], ["État", statut], ["Ouvert le", jour(ordre.dateOuverture)], ["Immatriculation", ordre.immat], ["Panne", ordre.typePanne], ["Techniciens", texteEquipe(ordre)], ["Compteur", compteur]].filter(([, v]) => v)
+  const infos = [["Site", nomSite || null], ["État", statut], ["Ouvert le", jour(ordre.dateOuverture)], ["Immatriculation", ordre.immat], ["Panne", ordre.typePanne], ["Techniciens", texteEquipe(ordre)], ["Compteur", compteur]].filter(([, v]) => v)
   return (
     <div className="orl-fond" role="dialog" aria-modal="true" aria-labelledby="orl-titre" onKeyDown={e => { if (e.key === "Escape") onClose() }}>
       <article className="orl-fiche">
@@ -37,7 +37,8 @@ export default function FicheOrdreLecture({ ordre, statut, nomSite, sansPdf = fa
             <button type="button" className="mag-second" autoFocus onClick={onClose}>Fermer</button>
           </div>
         </header>
-        <p className="orl-avis">Cet OR appartient à {nomSite}. Il se consulte ici, mais se modifie seulement depuis ce site.</p>
+        <p className="orl-avis">{nomSite ? `Cet OR appartient à ${nomSite}. Il se consulte ici, mais se modifie seulement depuis ce site.`
+          : "Cet OR est terminé depuis plus de 24 heures : il ne se modifie plus. Pour une correction, demandez à un responsable ou à un administrateur."}</p>
         {erreur && <p role="alert" className="orl-erreur">{erreur}</p>}
         <dl>{infos.map(([l, v]) => <div key={l}><dt>{l}</dt><dd>{v}</dd></div>)}</dl>
         {ordre.description && <section><h3>Travaux</h3><p className="orl-texte">{ordre.description}</p></section>}

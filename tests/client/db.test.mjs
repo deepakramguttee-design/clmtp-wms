@@ -324,3 +324,37 @@ test('detailErreurFonction : la raison du serveur avant le message general', asy
   assert.equal(await db.detailErreurFonction(null, { message: 'Failed to fetch' }), 'Failed to fetch')
   assert.equal(await db.detailErreurFonction(null, { message: 'non-2xx', context: { json: async () => { throw new Error('vide') } } }), 'non-2xx')
 })
+
+test('ecritures d une fiche : true seulement si la base a ecrit la ligne', async () => {
+  for (const agir of [() => db.deleteOrdre(5), () => db.updateLocation(5, {}), () => db.deleteLocation(5), () => db.updatePret(5, {}), () => db.deletePret(5),
+    () => db.updatePrixFournisseur(5, {}), () => db.deletePrixFournisseur(5), () => db.updateBonCommande(5, {}), () => db.deleteBonCommande(5), () => db.updateStatutEquipement(5, 'Disponible')]) {
+    repondre({ data: [{ id: 5 }], error: null }, { data: [], error: null }, { data: null, error: { code: '42501', message: 'refus' } })
+    assert.deepEqual([await agir(), await agir(), await agir()], [true, false, false])
+  }
+})
+
+test('savePermissions : une seule ecriture, sans effacer les droits d avant', async () => {
+  appels.length = 0
+  repondre({ data: null, error: { message: 'refus' } })
+  assert.equal(await db.savePermissions('5', ['stock']), false)
+  assert.equal(appels.length, 1)
+  assert.ok(appels[0].filtres.some(f => f[0] === 'upsert') && !appels[0].filtres.some(f => f[0] === 'delete'))
+})
+
+test('saveBonCommandeLignes : les anciennes lignes ne partent qu apres l ajout des nouvelles', async () => {
+  const lignes = [{ designation: 'Filtre', quantite: 2 }]
+  appels.length = 0
+  repondre({ data: [{ id: 'a' }], error: null }, { data: null, error: { message: 'refus' } })
+  assert.equal(await db.saveBonCommandeLignes('d', lignes), false)
+  assert.ok(!appels.some(a => a.filtres.some(f => f[0] === 'delete')))
+  appels.length = 0
+  repondre({ data: [{ id: 'a' }], error: null }, { data: null, error: null }, { data: null, error: null })
+  assert.equal(await db.saveBonCommandeLignes('d', lignes), true)
+  assert.deepEqual(appels.map(a => a.filtres[0][0]), ['select', 'insert', 'delete'])
+  assert.deepEqual(appels[2].filtres.find(f => f[0] === 'in'), ['in', 'id', ['a']])
+})
+
+test('syncDDVFournisseurs : null si la base refuse', async () => {
+  repondre({ data: [], error: null }, { data: null, error: { message: 'refus' } })
+  assert.equal(await db.syncDDVFournisseurs('d', [{ fournisseur_id: 1 }]), null)
+})

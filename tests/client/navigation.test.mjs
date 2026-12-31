@@ -59,3 +59,11 @@ test('responsables : memes pages, 3 sites, sans prix, statistiques, chantiers ni
   }
   for (const role of ['technicien', 'magasinier', 'lecteur', undefined]) assert.ok(!choisitSonSite(role) && voitLesCouts(role))
 })
+
+test('une case cochee ne montre pas une page que le role ne peut pas ouvrir', () => {
+  const menu = (role, modules) => NAV_SECTIONS.flatMap(s => s.items).filter(i => pageVisible(i, { role, siteId: 'stmf', modules })).map(i => i.id)
+  for (const role of ['technicien', 'magasinier', 'responsable_materiel']) {
+    const vus = menu(role, ['stock', 'prix', 'catalogue'])
+    assert.ok(vus.includes('stock') && !vus.includes('prix') && !vus.includes('catalogue'), role)
+  }
+})

@@ -372,6 +372,7 @@ function FormBC({ bc, siteId, user, products, fournisseurs, onSaved, onCancel })
   const [selectedFourn, setSelectedFourn] = useState([])
   const [ddvFourns, setDdvFourns] = useState([])
   const [sendModal, setSendModal] = useState(false)
+  const bcCree = useRef(null)
 
   useEffect(() => {
     Promise.all([getFiltrationVehicules(), getFiltrationEngins(), getCatalogue(siteId)]).then(([vehicules, engins, cat]) => {
@@ -437,20 +438,24 @@ function FormBC({ bc, siteId, user, products, fournisseurs, onSaved, onCancel })
   }
 
   const doSave = async () => {
-    const payload = buildPayload(isNew ? await getNextBCNumero(form.site) : undefined)
+    const dejaCree = bcCree.current ?? bc // un nouvel essai complète le devis déjà créé, sans en faire un second
+    const aCreer = !dejaCree?.id
+    const payload = buildPayload(aCreer ? await getNextBCNumero(form.site) : dejaCree.numero)
     let savedBc
-    if (isNew) {
+    if (aCreer) {
       savedBc = await createBonCommande(payload)
+      bcCree.current = savedBc
     } else {
-      await updateBonCommande(bc.id, payload)
-      savedBc = {...bc, ...payload, id:bc.id}
+      if (!await updateBonCommande(dejaCree.id, payload)) return null
+      savedBc = {...dejaCree, ...payload, id:dejaCree.id}
     }
     if (!savedBc) return null
-    await saveBonCommandeLignes(savedBc.id, lignes)
+    if (!await saveBonCommandeLignes(savedBc.id, lignes)) return null
     const fournsToSync = fournisseurs
       .filter(f => selectedFourn.includes(String(f.id)))
       .map(f => ({ fournisseur_id:f.id, fournisseur_nom:f.nom, email:f.email||"" }))
     const updatedDdvs = await syncDDVFournisseurs(savedBc.id, fournsToSync)
+    if (!updatedDdvs) return null
     setDdvFourns(updatedDdvs)
     return savedBc
   }
@@ -466,9 +471,9 @@ function FormBC({ bc, siteId, user, products, fournisseurs, onSaved, onCancel })
   const openSendModal = async () => {
     if (!validate()) return
     setSaving(true)
-    await doSave()
+    const saved = await doSave()
     setSaving(false)
-    setSendModal(true)
+    if (saved) setSendModal(true)
   }
 
   const generatePDF = async () => {
@@ -620,7 +625,7 @@ function FormBC({ bc, siteId, user, products, fournisseurs, onSaved, onCancel })
       {sendModal && (
         <SendModal
           ddvFourns={ddvFourns}
-          bcNumero={bc?.numero}
+          bcNumero={bcCree.current?.numero ?? bc?.numero}
           lignes={lignes}
           onClose={()=>setSendModal(false)}
           onSent={(id)=>setDdvFourns(p=>p.map(f=>f.id===id?{...f,statut:"envoye",date_envoi:new Date().toISOString()}:f))}
@@ -652,7 +657,7 @@ export default function BonsCommande({ siteId, user, products, fournisseurs }) {
 
   const handleDelete = async (id) => {
     if (!confirm("Supprimer définitivement cette demande de devis ?")) return
-    await deleteBonCommande(id)
+    if (!await deleteBonCommande(id)) return
     setBcs(prev => prev.filter(b=>b.id!==id))
   }
 
