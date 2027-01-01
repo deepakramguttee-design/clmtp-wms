@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { supabase } from "../supabase.js";
 import { getOutillage } from "../db.js";
+import { statutSuivant } from "../statutSuivant.js";
 import LienExterne from "./LienExterne.jsx";
 
 const STATUTS = {
@@ -238,17 +239,24 @@ export default function InventaireOutillage({ user, siteId }) {
     [equipements]
   );
 
-  const filtered = useMemo(() => {
+  const horsStatut = useMemo(() => {
     const q = search.toLowerCase();
     return equipements.filter(e => {
       if (filterSite   !== "tous" && e.site      !== filterSite)   return false;
       if (filterCat    !== "tous" && e.categorie !== filterCat)    return false;
-      if (filterStatut !== "tous" && e.statut    !== filterStatut) return false;
       if (q && ![e.nom, e.code, e.modele, e.fabricant, e.assigne_a, e.numero_serie]
                 .some(v => (v||"").toLowerCase().includes(q)))     return false;
       return true;
     });
-  }, [equipements, filterSite, filterCat, filterStatut, search]);
+  }, [equipements, filterSite, filterCat, search]);
+
+  const filtered = useMemo(() =>
+    filterStatut === "tous" ? horsStatut : horsStatut.filter(e => e.statut === filterStatut),
+    [horsStatut, filterStatut]
+  );
+
+  const passerAuStatutSuivant = () =>
+    setFilterStatut(actuel => statutSuivant(actuel, Object.keys(STATUTS), horsStatut.map(e => e.statut)));
 
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   const pageRows   = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
@@ -361,7 +369,13 @@ export default function InventaireOutillage({ user, siteId }) {
                       <TH>Modèle</TH>
                       <TH>Catégorie</TH>
                       <TH>Site</TH>
-                      <TH>Statut</TH>
+                      <th style={{ padding: "10px 12px", textAlign: "left", fontSize: 10, fontWeight: 700, color: "var(--fg-8a9ab8)", textTransform: "uppercase", letterSpacing: 0.5 }}>
+                        <button type="button" onClick={passerAuStatutSuivant}
+                          title="Cliquer pour afficher le statut suivant"
+                          style={{ padding: 0, background: "none", border: "none", cursor: "pointer", font: "inherit", color: "inherit", textTransform: "inherit", letterSpacing: "inherit", whiteSpace: "nowrap", textDecoration: filterStatut === "tous" ? "none" : "underline" }}>
+                          {filterStatut === "tous" ? "Statut" : `Statut : ${filterStatut}`} ▸
+                        </button>
+                      </th>
                       <TH>Assigné à</TH>
                       <TH>Suivi</TH>
                       <TH></TH>
