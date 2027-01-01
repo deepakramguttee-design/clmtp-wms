@@ -155,8 +155,9 @@ function Chiffres({ donnees, sites, periode, roles, onPage, onSite }) {
             <span>{m.libelle}</span><b>{afficher(m)}</b><Tendance evolution={m.evolution}/><Courbe barres={m.barres}/>
           </button>))}
         </div>
-        <h2>{choisie.libelle} <small>{choisie.comparable ? `${afficher(choisie)}, contre ${afficher(choisie, choisie.avant)} sur les ${periode.libelle} d'avant (trait ambre)` : choisie.total == null ? "" : "pas encore assez d'historique pour comparer"}</small></h2>
-        {choisie.total == null ? <p className="por-alerte">Chiffres non lus. Actualisez la page.</p> : <Graphe key={`${choix} ${periode.jours}`} mesure={choisie} noms={noms}/>}
+        <h2>{choisie.libelle} <small>{choisie.comparable ? `${afficher(choisie)}, contre ${afficher(choisie, choisie.avant)} sur les ${periode.libelle} d'avant (trait ambre)` : choisie.total == null ? "" : choisie.sansDate ? "" : "pas encore assez d'historique pour comparer"}</small></h2>
+        {choisie.total == null ? !choisie.sansDate && <p className="por-alerte">Chiffres non lus. Actualisez la page.</p> : <Graphe key={`${choix} ${periode.jours}`} mesure={choisie} noms={noms}/>}
+        {choisie.sansDate > 0 && <p className="mag-vide">{pluriel(choisie.sansDate, "OR terminé")} sans date de clôture : on ne sait pas dans quelle période les compter.</p>}
         {choisie.sansPrix > 0 && <p className="mag-vide">Hors {pluriel(choisie.sansPrix, "sortie")} sans prix : la vraie valeur est plus haute.</p>}
       </section>
       <div className="adm-duo">

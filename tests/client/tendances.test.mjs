@@ -52,6 +52,15 @@ test('OR : ouverts à la création, terminés à la clôture, annulés exclus', 
     { statut: 'annule', created_at: le(28) }, { statut: 'en_cours', created_at: le(28) }])
   assert.deepEqual([m.ouverts.total, m.termines.total], [2, 1])
 })
+test('OR terminés sans date de clôture : ni zéro ni tendance, leur nombre est dit', () => {
+  const sansDate = { statut: 'termine', created_at: le(28), date_cloture: null }
+  const seuls = lire([], [sansDate, sansDate]).termines
+  assert.deepEqual([seuls.total, seuls.sansDate, seuls.evolution], [null, 2, { sens: 'inconnu', texte: 'Date de clôture absente' }])
+  const melange = lire([], [sansDate, { ...sansDate, date_cloture: le(29) }]).termines
+  assert.deepEqual([melange.total, melange.sansDate, melange.evolution.sens], [1, 1, 'inconnu'])
+  const ancien = lire([], [{ ...sansDate, created_at: le(1, 10, 1) }]).termines // ouvert avant les deux périodes : ne bloque pas
+  assert.deepEqual([ancien.total, ancien.sansDate], [0, 0])
+})
 test('lecture en panne : pas de zéro à la place du chiffre', () => {
   const m = lire(null, null)
   assert.deepEqual([m.sorties.total, m.termines.total, m.cout.evolution.sens], [null, null, 'inconnu'])

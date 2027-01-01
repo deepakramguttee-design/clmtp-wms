@@ -88,12 +88,18 @@ export function mesures({ mouvements, ordres, premiers, periode, maintenant }) {
     ouverts: ordres && mesurer(ordres.filter(o => o.statut !== "annule"), cree, periode, maintenant),
     termines: ordres && mesurer(ordres.filter(o => o.statut === "termine"), o => o.date_cloture, periode, maintenant),
   }
+  // OR repris des anciens fichiers : terminés, sans date de clôture. On ne sait pas dans quelle période les compter.
+  const sansDate = ordres?.filter(o => o.statut === "termine" && !o.date_cloture && new Date(o.created_at) >= debutAvant).length ?? 0
   return MESURES.map(m => {
     const d = donnees[m.id]
     if (!d) return { ...m, total: null, avant: null, barres: [], barresAvant: [], comparable: false, evolution: evolution(null, null) }
     const comparable = couvert(["ouverts", "termines"].includes(m.id) ? premiers.ordres : premiers.mouvements)
+    if (m.id === "termines" && sansDate > 0) return {
+      ...m, total: d.total || null, avant: null, barres: d.barres, barresAvant: [], comparable: false, sansDate,
+      evolution: { sens: "inconnu", texte: "Date de clôture absente" },
+    }
     return {
-      ...m, total: d.total, avant: d.avant, barres: d.barres, barresAvant: d.barresAvant, comparable,
+      ...m, sansDate: 0, total: d.total, avant: d.avant, barres: d.barres, barresAvant: d.barresAvant, comparable,
       sansPrix: m.euros ? valeurMouvements(d.lignes).manquants : 0,
       evolution: evolution(d.total, d.avant, { comparable, ...(m.euros && { baseMini: 100, unite: " €" }) }),
     }
