@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { supabase } from "../supabase.js";
+import { getOutillage } from "../db.js";
 import LienExterne from "./LienExterne.jsx";
 
 const STATUTS = {
@@ -211,15 +212,10 @@ export default function InventaireOutillage({ user, siteId }) {
 
   useEffect(() => {
     setLoading(true);
-    supabase
-      .from("equipements")
-      .select("*")
-      .order("nom")
-      .then(({ data, error }) => {
-        if (error) console.error("equipements:", error);
-        setEquipements(data || []);
-        setLoading(false);
-      });
+    getOutillage().then(lignes => {
+      setEquipements(lignes || []);
+      setLoading(false);
+    });
   }, []);
 
   const handleSaved = (updated) => {

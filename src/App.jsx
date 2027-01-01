@@ -78,7 +78,7 @@ import useDestination from "./components/useDestination.js";
 import { phraseSortie } from "./destination.js";
 import {
   getUtilisateurs, listerPersonnes, createUtilisateur, createUtilisateurSite, updateUtilisateur, deleteUtilisateur, detailErreurFonction,
-  getParcVehicules, createParcVehicule, updateParcVehicule, deleteParcVehicule,
+  getOutillage, getParcVehicules, createParcVehicule, updateParcVehicule, deleteParcVehicule,
   getCatalogueComplet,
   addCatalogueArticle, updateCatalogueArticle, deleteCatalogueArticle,
   getMouvements, getMouvementsSite,
@@ -3388,9 +3388,7 @@ function PretMateriel({ prets, setPrets, siteId, products, parc=[] }) {
   });
 
   useEffect(() => {
-    supabase.from("equipements").select("id,code,fabricant,nom,assigne_a,statut")
-      .order("nom")
-      .then(({data})=>setEquipements(data||[]));
+    getOutillage("id,code,fabricant,nom,assigne_a,statut").then(lignes=>setEquipements(lignes||[]));
   }, []);
 
   const updateEquipStatut = async (equipId, statut, assigne_a) => {
