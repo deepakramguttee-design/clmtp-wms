@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { PERIODES, articlesQuiBougent, etiquettes, mesures, siteDe } from "../tendances.js"
+import { PERIODES, articlesQuiBougent, etiquettes, mesures, reculCommun, siteDe } from "../tendances.js"
 import { SITE_LABELS } from "../logoSociete.js"
 import { additionnerValeurs, noteValeurStock } from "../valeurStock.js"
 import { formatQuantite } from "../quantites.js"
@@ -131,7 +131,7 @@ function mesurerSite({ mouvements, ordres, premieres }, periode, maintenant, sit
   const or = ordres?.filter(duSite) ?? null
   return mesures({
     mouvements: mouvements?.filter(duSite) ?? null, ordres: or, periode, maintenant,
-    premiers: { mouvements: site ? premieres?.[site] : premiereDate(Object.values(premieres ?? {})), ordres: premiereDate((or ?? []).map(o => o.created_at)) },
+    premiers: { mouvements: site ? premieres?.[site] : reculCommun(premieres), ordres: premiereDate((or ?? []).map(o => o.created_at)) },
   })
 }
 

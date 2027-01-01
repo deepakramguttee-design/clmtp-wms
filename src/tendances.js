@@ -38,6 +38,13 @@ export function evolution(actuel, avant, { comparable = true, baseMini = BASE_MI
   return { sens: ecart > 0 ? "hausse" : "baisse", texte }
 }
 
+/** Date depuis laquelle tous les sites ont des sorties, null s'il en manque un : sinon un site sans historique compterait pour zéro. */
+export function reculCommun(premieres) {
+  const dates = Object.values(premieres ?? {})
+  if (!dates.length || dates.some(d => !d)) return null
+  return dates.reduce((a, b) => (new Date(b) > new Date(a) ? b : a))
+}
+
 const compter = lignes => lignes.length
 const valeur = lignes => valeurMouvements(lignes).total
 

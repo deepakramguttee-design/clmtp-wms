@@ -1,7 +1,7 @@
 // Tendances de la page Administration : périodes comparables, pas de pourcentage trompeur, retours déduits.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { PERIODES, articlesQuiBougent, bornes, etiquettes, evolution, mesures } from '../../src/tendances.js'
+import { PERIODES, articlesQuiBougent, bornes, etiquettes, evolution, mesures, reculCommun } from '../../src/tendances.js'
 
 const MAINTENANT = new Date(2026, 11, 30, 15, 0)
 const SEMAINE = PERIODES[0]
@@ -40,6 +40,13 @@ test('évolution : pourcentage, écart si la base est petite, stable, sans recul
 test('historique trop court : aucune tendance annoncée', () => {
   const m = lire([sortie(le(29))], [], { premiers: { mouvements: le(20), ordres: null } })
   assert.equal(m.sorties.evolution.sens, 'inconnu'); assert.equal(m.ouverts.evolution.sens, 'inconnu')
+})
+test('3 sites réunis : un site sans historique suffit à ne rien comparer', () => {
+  assert.equal(reculCommun({ claisse_rail: le(29, 10, 4), stmf: le(30, 10, 4), clmtp_sable: null }), null)
+  assert.equal(reculCommun({ claisse_rail: le(29, 10, 4), clmtp_sable: le(28) }), le(28))
+  assert.equal(reculCommun(null), null)
+  const m = lire([], [], { premiers: { mouvements: reculCommun({ stmf: le(29, 10, 4), clmtp_sable: null }), ordres: null } })
+  assert.equal(m.sorties.evolution.texte, 'Pas assez de recul')
 })
 test('pièce rendue déduite, corrections ignorées, valeur sans prix signalée', () => {
   const rendue = sortie(le(29)), payee = sortie(le(29), { quantite: 2, cout_fifo: 30 })
