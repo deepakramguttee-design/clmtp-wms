@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import {
   createParcVehicule, updateParcVehicule, deleteParcVehicule,
-  getCodesOutillage, getParcCategories, createParcCategorie, updateParcCategorie, deleteParcCategorie,
+  getReperesOutillage, getParcCategories, createParcCategorie, updateParcCategorie, deleteParcCategorie,
 } from "../db.js";
 import LienExterne from "./LienExterne.jsx";
 import { siteDuParc } from "../liensExternes.js";
@@ -34,8 +34,8 @@ export default function ParcVehicules({ parc: toutLeParc, setParc, user }) {
 
   const [dbCats,      setDbCats]      = useState([]);
   const [catsLoaded,  setCatsLoaded]  = useState(false);
-  const [codesOutillage, setCodesOutillage] = useState(null);
-  const { engins: parc, outils } = useMemo(() => separerOutillage(toutLeParc, dbCats, codesOutillage), [toutLeParc, dbCats, codesOutillage]);
+  const [outillage, setOutillage] = useState(null);
+  const { engins: parc, outils } = useMemo(() => separerOutillage(toutLeParc, dbCats, outillage), [toutLeParc, dbCats, outillage]);
 
   const [showCatModal, setShowCatModal] = useState(false);
   const [catEditItem,  setCatEditItem]  = useState(null);
@@ -46,7 +46,7 @@ export default function ParcVehicules({ parc: toutLeParc, setParc, user }) {
 
   useEffect(() => {
     getParcCategories().then(data => { setDbCats(data); setCatsLoaded(true); });
-    getCodesOutillage().then(setCodesOutillage);
+    getReperesOutillage().then(setOutillage);
   }, []);
 
   const categories = buildCategories(dbCats);
