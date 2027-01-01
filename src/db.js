@@ -426,11 +426,12 @@ export async function getMouvements() {
 // Par site uniquement (getStockOverridesSite) : la cle est (article, site), une lecture sans
 // filtre de site melangeait les stocks de tous les sites pour un administrateur.
 // ── ÉQUIVALENCES ──────────────────────────────────────────────────────────────
-export async function getEquivalences() {
+// siEchec : valeur rendue si la lecture échoue. La page Administration passe null, pour ne pas afficher un faux chiffre.
+export async function getEquivalences(siEchec = {}) {
   const { data, error } = await supabase
     .from('equivalences')
     .select('*')
-  if (error) { signalerErreur(error); return {}; }
+  if (error) { signalerErreur(error); return siEchec; }
   const map = {}
   ;(data || []).forEach(r => {
     if (!map[r.article_id]) map[r.article_id] = []
@@ -905,10 +906,10 @@ export async function importCatalogue(siteId, articles) {
   return !error
 }
 
-export async function getStockOverridesSite(siteId) {
+export async function getStockOverridesSite(siteId, siEchec = {}) {
   const { data, error } = await lireToutesLesPages(() => supabase
     .from('stock_overrides').select('*').eq('site_id', siteId).order('article_id'))
-  if (error) { chargementRate("le stock", error); return {}; }
+  if (error) { chargementRate("le stock", error); return siEchec; }
   const map = {}
   ;(data || []).forEach(r => { map[r.article_id] = quantiteDeBase(r.stock) })
   return map
@@ -945,7 +946,7 @@ export const restaurerStock = ({ sauvegardeId, empreinte, cle }) =>
 
 // Seuils d'alerte : table seuils_stock (ecriture par definirSeuil). Les colonnes
 // depreciees de stock_overrides ne sont plus lues.
-export async function getSeuilsOverridesSite(siteId) {
+export async function getSeuilsOverridesSite(siteId, siEchec = {}) {
   const { data, error } = await lireToutesLesPages(() => supabase
     .from('seuils_stock').select('article_id, seuil_min, seuil_min_equivalence').eq('site_id', siteId).order('article_id'))
   if (error && CODES_TABLE_ABSENTE.includes(error.code)) {
@@ -953,7 +954,7 @@ export async function getSeuilsOverridesSite(siteId) {
     // possible avec les seuils des colonnes heritees ; toute saisie sera refusee par le serveur.
     signalerErreur('Mise à jour de la base en cours : consultation seule, les saisies sont refusées pour le moment.')
     const repli = await supabase.from('stock_overrides').select('article_id, seuil_min, seuil_min_equivalence').eq('site_id', siteId)
-    if (repli.error) { chargementRate("les seuils", repli.error); return {}; }
+    if (repli.error) { chargementRate("les seuils", repli.error); return siEchec; }
     const seuils = {}
     ;(repli.data || []).forEach(r => {
       if (r.seuil_min == null && r.seuil_min_equivalence == null) return
@@ -961,7 +962,7 @@ export async function getSeuilsOverridesSite(siteId) {
     })
     return seuils
   }
-  if (error) { chargementRate("les seuils", error); return {}; }
+  if (error) { chargementRate("les seuils", error); return siEchec; }
   const map = {}
   ;(data || []).forEach(r => {
     map[r.article_id] = { seuil_min: quantiteDeBase(r.seuil_min), seuil_min_equivalence: quantiteDeBase(r.seuil_min_equivalence) }
@@ -987,6 +988,30 @@ export async function getOrdresTousSites() {
     .from('ordres_reparation').select('*').order('created_at', { ascending: false }).order('id', { ascending: false }))
   if (error) { chargementRate("les ordres de réparation", error); return []; }
   return data.map(versOrdreClient)
+}
+
+// ── Page Administration : 3 sites, listes entières. null si la lecture échoue, jamais une liste incomplète. ──
+const lireEntier = async (nom, requete) => {
+  const { data, error } = await lireToutesLesPages(requete)
+  if (error) { chargementRate(nom, error); return null }
+  return data
+}
+export async function getMouvementsDepuis(date) {
+  const lignes = await lireEntier("les mouvements", () => supabase.from('mouvements').select('*')
+    .gte('created_at', date.toISOString()).order('id')) // croissant : une saisie pendant la lecture ne décale pas les pages
+  return lignes && lireLignes(lignes)
+}
+export const getResumeOrdres = () => lireEntier("les ordres de réparation", () => supabase.from('ordres_reparation')
+  .select('id,statut,site_id,created_at,date_cloture').order('id'))
+export const getPretsTousSites = () => lireEntier("les prêts", () => supabase.from('prets').select('*').order('id'))
+
+/** Date de la première sortie d'un site (les anciennes lignes sans site sont à Sablé) ; null s'il n'y en a pas ou si elle n'est pas lue. */
+export async function getPremiereSortie(siteId) {
+  const sorties = supabase.from('mouvements').select('created_at').eq('type', 'sortie')
+  const { data, error } = await (siteId === 'clmtp_sable' ? sorties.or('site_id.eq.clmtp_sable,site_id.is.null') : sorties.eq('site_id', siteId))
+    .order('created_at', { ascending: true }).limit(1)
+  if (error) { chargementRate("les mouvements", error); return null }
+  return data?.[0]?.created_at ?? null
 }
 
 // ── Chronomètres d'OR ──

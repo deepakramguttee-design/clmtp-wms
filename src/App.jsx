@@ -4329,7 +4329,7 @@ function ChangerMotDePasse({ onClose, onSuccess }) {
 }
 
 // Pages entièrement à la maquette ; les autres reçoivent l'habillage commun (pages-communes.css).
-const PAGES_NOUVELLES = new Set([ACCUEIL, "dashboard", "ordres", "mouvements", "scanner"]);
+const PAGES_NOUVELLES = new Set([ACCUEIL, "dashboard", "admin", "ordres", "mouvements", "scanner"]);
 
 export default function App() {
   const { profil: user, modules, signOut, refreshModules, authUser, loading: authLoading } = useAuth();
@@ -4581,7 +4581,7 @@ export default function App() {
     if(page==="location")  return <LocationMateriel locations={locations} setLocations={setLocations} siteId={siteId} products={ALL_SITE_PRODUCTS} parc={parcVehicules}/>;
     if(page==="pret")      return <PretMateriel prets={prets} setPrets={setPrets} siteId={siteId} products={ALL_SITE_PRODUCTS} parc={parcVehicules}/>;
     if(page==="catalogue") return <GestionCatalogue key={siteId} siteId={siteId} catalogue={catalogue} setCatalogue={setCatalogue} stockOverrides={stockOverrides} user={user} onRemplace={relireStock}/>;
-    if(page==="admin")        return <AdminDashboard user={user} navigateTo={setPage}/>;
+    if(page==="admin")        return <AdminDashboard user={user} navigateTo={setPage} roles={ROLES} ouvrirSite={(id,cible)=>{setSiteId(id);localStorage.setItem("wms_site",id);setPage(cible);}}/>;
     if(page==="statistiques") return <Statistiques user={user} navigateTo={setPage}/>;
     if(page==="fournisseurs")  return <GestionFournisseurs onRefresh={()=>getFournisseurs().then(setFournisseurs)}/>;
     if(page==="bons_commande") return <BonsCommande siteId={siteId} user={user} products={ALL_SITE_PRODUCTS} fournisseurs={fournisseurs}/>;
@@ -4830,7 +4830,7 @@ export default function App() {
             pastilles={{ordres:{nombre:orEnCours},mouvements:{nombre:mouvJour},stock:{nombre:stockCritiqueCount,alerte:true},a_commander:{nombre:stockCritiqueCount,alerte:true},stock_critique:{nombre:stockCritiqueCount,alerte:true}}}
             sites={choisitSonSite(user.role)?Object.entries(SITES).map(([id,s])=>({id,label:s.label})):[]} onSite={id=>{setSiteId(id);localStorage.setItem("wms_site",id);}}
             utilisateur={user} role={ROLES[user.role]?.label||user.role} onParametres={()=>setShowParametres(true)} onMotDePasse={()=>setShowChangePwd(true)} onDeconnexion={handleLogout}/>}
-          <div ref={zoneDefilante} className={(page===ACCUEIL&&!ordinateur)||(etroit&&(page==="ordres"||page==="scanner"))?"main-content tel-fond":PAGES_NOUVELLES.has(page)?"main-content":`main-content pc pc-${page}`} style={{flex:1,overflowY:"auto",padding:page===ACCUEIL||page==="dashboard"||(page==="ordres"&&!etroit)?0:"24px",marginTop:0}} id="main-scroll">
+          <div ref={zoneDefilante} className={(page===ACCUEIL&&!ordinateur)||(etroit&&(page==="ordres"||page==="scanner"))?"main-content tel-fond":PAGES_NOUVELLES.has(page)?"main-content":`main-content pc pc-${page}`} style={{flex:1,overflowY:"auto",padding:page===ACCUEIL||page==="dashboard"||page==="admin"||(page==="ordres"&&!etroit)?0:"24px",marginTop:0}} id="main-scroll">
             {/* Spacer pour mobile header */}
             <div className="mobile-header" style={{height:56,display:"block"}}/>
             {renderPage()}
