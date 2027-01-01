@@ -1,11 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   createParcVehicule, updateParcVehicule, deleteParcVehicule,
-  getParcCategories, createParcCategorie, updateParcCategorie, deleteParcCategorie,
+  getCodesOutillage, getParcCategories, createParcCategorie, updateParcCategorie, deleteParcCategorie,
 } from "../db.js";
 import LienExterne from "./LienExterne.jsx";
 import { siteDuParc } from "../liensExternes.js";
 import { droitsParc } from "../navigation.js";
+import { separerOutillage } from "../parcOutillage.js";
 
 const AFFECTATIONS = ["CLMTP", "CLAISSE RAIL", "STMF", ""];
 const FORM_EMPTY     = { num:"", name:"", modele:"", marque:"", immat:"", affectation:"CLMTP", chauffeur:"", annee:"", serie:"", categorie_id:"" };
@@ -21,7 +22,7 @@ const buildCategories = (dbCats) => [
   })),
 ];
 
-export default function ParcVehicules({ parc, setParc, user }) {
+export default function ParcVehicules({ parc: toutLeParc, setParc, user }) {
   const [activeTab,   setActiveTab]   = useState("tous");
   const [search,      setSearch]      = useState("");
   const [filterAff,   setFilterAff]   = useState("tous");
@@ -33,6 +34,8 @@ export default function ParcVehicules({ parc, setParc, user }) {
 
   const [dbCats,      setDbCats]      = useState([]);
   const [catsLoaded,  setCatsLoaded]  = useState(false);
+  const [codesOutillage, setCodesOutillage] = useState(null);
+  const { engins: parc, outils } = useMemo(() => separerOutillage(toutLeParc, dbCats, codesOutillage), [toutLeParc, dbCats, codesOutillage]);
 
   const [showCatModal, setShowCatModal] = useState(false);
   const [catEditItem,  setCatEditItem]  = useState(null);
@@ -43,6 +46,7 @@ export default function ParcVehicules({ parc, setParc, user }) {
 
   useEffect(() => {
     getParcCategories().then(data => { setDbCats(data); setCatsLoaded(true); });
+    getCodesOutillage().then(setCodesOutillage);
   }, []);
 
   const categories = buildCategories(dbCats);
@@ -155,7 +159,7 @@ export default function ParcVehicules({ parc, setParc, user }) {
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:10}}>
         <div>
           <h1 style={{fontSize:22,fontWeight:900,color:"var(--fg-1e2330)",margin:0}}>Parc véhicules & engins</h1>
-          <p style={{color:"var(--fg-6b7280)",fontSize:13,margin:"4px 0 0"}}>{parc.length} engin{parc.length>1?"s":""}</p>
+          <p style={{color:"var(--fg-6b7280)",fontSize:13,margin:"4px 0 0"}}>{parc.length} engin{parc.length>1?"s":""}{outils.length>0&&`. ${outils.length.toLocaleString("fr-FR")} outils sont suivis dans « Inventaire outillage ».`}</p>
         </div>
         {canEdit && (
           <button onClick={openAdd}

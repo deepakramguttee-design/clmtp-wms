@@ -1314,6 +1314,11 @@ export async function getParcVehicules() {
   }
   return all;
 }
+/** Codes de l'inventaire outillage, null si la lecture échoue. */
+export async function getCodesOutillage() {
+  const lignes = await lireEntier("l'outillage", () => supabase.from('equipements').select('id,code').order('id'))
+  return lignes && lignes.map(l => l.code)
+}
 export async function createParcVehicule(v) {
   const { data, error } = await supabase.from('parc_vehicules').insert([v]).select().single()
   if (error) { signalerErreur(error); return null; }
