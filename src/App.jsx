@@ -24,7 +24,7 @@ import AccueilMagasin from "./components/AccueilMagasin.jsx";
 import AccueilAtelier from "./components/AccueilAtelier.jsx";
 import ListeOrdres from "./components/ListeOrdres.jsx";
 import FicheOrdreLecture from "./components/FicheOrdreLecture.jsx";
-import { filtrerOrdres, nomAutreSite as nomSiteSiAutre } from "./listeOrdres.js";
+import { TOUS, filtrerOrdres, nomAutreSite as nomSiteSiAutre, ongletsSites, ordresDeLOnglet } from "./listeOrdres.js";
 import { derniersOrdres, ordresEnCours } from "./accueilAtelier.js";
 import { affinerOrdres, cleMois } from "./statsOrdres.js";
 import PageOrdres from "./components/PageOrdres.jsx";
@@ -1533,6 +1533,7 @@ function OrdresReparation({ ouverture, ordres, setOrdres, mouvements, setMouveme
   const [showForm,setShowForm]=useState(Boolean(ouverture?.nouveau));
   const [ficheOrdre,setFicheOrdre]=useState(ouverture?.ordre??null);
   const [filterStatut,setFilterStatut]=useState("tous");
+  const [ongletSite,setOngletSite]=useState(TOUS);
   const [filterSearch,setFilterSearch]=useState("");
   const [saving,setSaving]=useState(false);
   const [confirmDeleteOR,setConfirmDeleteOR]=useState(null);
@@ -1661,6 +1662,7 @@ function OrdresReparation({ ouverture, ordres, setOrdres, mouvements, setMouveme
       const cree=await creerOrdreReparation(siteId,{...demande,statut:"ouvert",pieces:[],notes:""});
       versionsOR.current[cree.id]=cree.version;
       setOrdres(prev=>ajouterEnTete([cree],prev));
+      setOngletSite(o=>o===siteId?o:TOUS); // le nouvel OR est du site affiché : il doit se voir dans la liste
       setShowForm(false);
       setForm({machine:"",immat:"",typePanne:"",technicien:"",technicien2:"",technicien3:"",priorite:"normale",description:""});
       setPanneSelect("");
@@ -1751,26 +1753,28 @@ function OrdresReparation({ ouverture, ordres, setOrdres, mouvements, setMouveme
 
   const etroit=useMedia(ECRAN_ETROIT);
   const [affinage,setAffinage]=useState({mois:"",engin:""});
-  const filtered=affinerOrdres(filtrerOrdres(ordres,filterStatut,filterSearch),affinage);
+  const ordresOnglet=ordresDeLOnglet(ordres,ongletSite), siteExport=ongletSite===TOUS?siteId:ongletSite;
+  const choixSite={onglets:ongletsSites(ordres),onglet:ongletSite,onOnglet:setOngletSite};
+  const filtered=affinerOrdres(filtrerOrdres(ordresOnglet,filterStatut,filterSearch),affinage);
 
   const chronoOublie=o=>{const st=chronosOuverts[String(o.id||o.numero)];return Boolean(st&&chronoDepasseSeuil(st));};
 
-  const nomExport=()=>`OR_${identiteSite(siteId).nom.replace(/\s+/g,"_")}_${new Date().toLocaleDateString("fr-FR").replace(/\//g,"-")}`;
+  const nomExport=()=>`OR_${identiteSite(siteExport).nom.replace(/\s+/g,"_")}_${new Date().toLocaleDateString("fr-FR").replace(/\//g,"-")}`;
   const exportPDF=async()=>{
-    const doc=await pdfListe(await chargerJsPdf(),{ordres:filtered,siteId,filtre:filterStatut,recherche:filterSearch});
+    const doc=await pdfListe(await chargerJsPdf(),{ordres:filtered,siteId:siteExport,filtre:filterStatut,recherche:filterSearch});
     doc.save(`${nomExport()}.pdf`);
   };
   const exportExcel=async()=>{
     const XLSX=await import("xlsx");
-    await enregistrerExcelAvecLogo(XLSX,classeurListe(XLSX,filtered,siteId),`${nomExport()}.xlsx`,siteId);
+    await enregistrerExcelAvecLogo(XLSX,classeurListe(XLSX,filtered,siteExport),`${nomExport()}.xlsx`,siteExport);
   };
 
   return (
     <div style={{display:"flex",flexDirection:"column",gap:20}}>
-      {etroit&&<ListeOrdres ordres={ordres} affiches={filtered} statuts={OR_STATUTS} filtre={filterStatut} onFiltre={setFilterStatut} recherche={filterSearch} onRecherche={setFilterSearch}
+      {etroit&&<ListeOrdres ordres={ordresOnglet} {...choixSite} affiches={filtered} statuts={OR_STATUTS} filtre={filterStatut} onFiltre={setFilterStatut} recherche={filterSearch} onRecherche={setFilterSearch}
         chronoOublie={chronoOublie}
         onOuvrir={setFicheOrdre} onNouvelOr={()=>setShowForm(true)} onPdf={exportPDF} onExcel={exportExcel} enLecture={enLecture} onSupprimer={canDelete?setConfirmDeleteOR:null} nomAutreSite={nomAutreSite}/>}
-      {!etroit&&<PageOrdres ordres={ordres} affiches={filtered} statuts={OR_STATUTS} filtre={filterStatut} onFiltre={setFilterStatut} recherche={filterSearch} onRecherche={setFilterSearch}
+      {!etroit&&<PageOrdres ordres={ordresOnglet} {...choixSite} affiches={filtered} statuts={OR_STATUTS} filtre={filterStatut} onFiltre={setFilterStatut} recherche={filterSearch} onRecherche={setFilterSearch}
         affinage={affinage} onAffinage={setAffinage} chronoOublie={chronoOublie} nomAutreSite={nomAutreSite}
         onOuvrir={setFicheOrdre} onNouvelOr={()=>setShowForm(true)} onPdf={exportPDF} onExcel={exportExcel} enLecture={enLecture} onSupprimer={canDelete?setConfirmDeleteOR:null}/>}
 

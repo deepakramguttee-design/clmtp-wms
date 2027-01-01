@@ -1,7 +1,7 @@
 // Liste des OR : recherche, filtres et nombres affichés dans les filtres.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { TOUS, filtrerOrdres, filtresOrdres, nomAutreSite } from '../../src/listeOrdres.js'
+import { TOUS, filtrerOrdres, filtresOrdres, nomAutreSite, ongletsSites, ordresDeLOnglet } from '../../src/listeOrdres.js'
 
 const ORDRES = [
   { id: 1, numero: 'OR-2026-0001', statut: 'ouvert', machine: 'Pelle essai', immat: 'AA-000-AA', typePanne: 'Vidange', technicien: 'Compte Un', technicien2: 'Compte Deux' },
@@ -36,6 +36,14 @@ test('filtres : Tous puis chaque statut avec son nombre, zero compris', () => {
   const statuts = { ouvert: { label: 'Ouvert' }, en_cours: { label: 'En cours' }, annule: { label: 'Annulé' } }
   assert.deepEqual(filtresOrdres(ORDRES, statuts).map(f => `${f.label} ${f.nombre}`), ['Tous 3', 'Ouvert 1', 'En cours 2', 'Annulé 0'])
   assert.deepEqual(filtresOrdres([], statuts).map(f => f.nombre), [0, 0, 0, 0])
+})
+
+test('onglets par site : nombres justes, OR sans site à Sablé, site inconnu seulement dans Tous', () => {
+  const liste = [{ id: 1, site_id: 'claisse_rail' }, { id: 2, site_id: 'clmtp_sable' }, { id: 3, site_id: null }, { id: 4, site_id: 'nouveau' }]
+  assert.deepEqual(ongletsSites(liste).map(o => `${o.label} ${o.nombre}`), ['Tous 4', 'Claisse Rail 1', 'CLMTP 2', 'STMF 0'])
+  for (const o of ongletsSites(liste)) assert.equal(ordresDeLOnglet(liste, o.id).length, o.nombre)
+  assert.deepEqual(ordresDeLOnglet(liste, 'clmtp_sable').map(o => o.id), [2, 3])
+  assert.equal(ordresDeLOnglet(liste, TOUS), liste)
 })
 
 test("le site d'un OR est nommé seulement s'il n'est pas le site affiché", () => {

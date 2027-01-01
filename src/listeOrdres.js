@@ -16,6 +16,17 @@ export const filtresOrdres = (ordres, statuts) => [
   ...Object.entries(statuts).map(([id, { label }]) => ({ id, label, nombre: ordres.filter(o => o.statut === id).length })),
 ]
 
+const ONGLETS = [["claisse_rail", "Claisse Rail"], ["clmtp_sable", "CLMTP"], ["stmf", "STMF"]]
+
+/** OR d'un onglet : un site, ou TOUS. Les anciens OR sans site sont à Sablé. */
+export const ordresDeLOnglet = (ordres, onglet) => (onglet === TOUS ? ordres : ordres.filter(o => (o.site_id || "clmtp_sable") === onglet))
+
+/** Onglets de la page des OR et leur nombre : « Tous » d'abord, puis chaque site, même vide. */
+export const ongletsSites = ordres => [
+  { id: TOUS, label: "Tous", nombre: ordres.length },
+  ...ONGLETS.map(([id, label]) => ({ id, label, nombre: ordresDeLOnglet(ordres, id).length })),
+]
+
 const NOMS_SITES = { clmtp_sable: "CLMTP SABLÉ", claisse_rail: "CLAISSE RAIL", stmf: "STMF" }
 
 /** Nom du site de l'OR s'il n'est pas du site affiché, sinon "" (un OR ne se modifie que depuis son site). */
