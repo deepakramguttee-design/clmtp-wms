@@ -44,7 +44,14 @@ test('première sortie : les anciennes lignes sans site comptent pour Sablé seu
   assert.ok(appels.some(a => a[0] === 'or' && a[1] === 'site_id.eq.clmtp_sable,site_id.is.null'))
   appels.length = 0
   await db.getPremiereSortie('stmf')
-  assert.ok(appels.some(a => a[0] === 'eq' && a[2] === 'stmf')); assert.ok(!appels.some(a => a[0] === 'or'))
+  assert.ok(appels.some(a => a[0] === 'eq' && a[2] === 'stmf')); assert.ok(!appels.some(a => a[0] === 'or' && a[1].includes('site_id')))
+})
+test('première sortie : un inventaire n est pas de l historique', async () => {
+  for (const s of ['clmtp_sable', 'stmf']) {
+    appels.length = 0
+    await db.getPremiereSortie(s)
+    assert.ok(appels.some(a => a[0] === 'or' && a[1] === 'reference.is.null,reference.not.in.(INVENTAIRE,REPRISE)'))
+  }
 })
 test('mouvements lus par numéro croissant : une saisie pendant la lecture ne décale pas les pages', async () => {
   await db.getMouvementsDepuis(new Date())

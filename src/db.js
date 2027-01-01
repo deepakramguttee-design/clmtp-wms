@@ -3,6 +3,7 @@
 
 import { BASE_ANCIENNE, estListeDestinations } from './destination.js'
 import { BASE_SANS_RETOUR, MESSAGES_RETOUR, lireSortiesRendables } from './retours.js'
+import { REFERENCES_CORRECTION } from './mouvementsComptes.js'
 import { supabase } from './supabase.js'
 import { prendreCle, libererCle } from './clesOperation.js'
 import { analyserQuantiteOuZero, formatQuantite, quantiteDeBase } from './quantites.js'
@@ -1005,9 +1006,10 @@ export const getResumeOrdres = () => lireEntier("les ordres de réparation", () 
   .select('id,statut,site_id,created_at,date_cloture').order('id'))
 export const getPretsTousSites = () => lireEntier("les prêts", () => supabase.from('prets').select('*').order('id'))
 
-/** Date de la première sortie d'un site (les anciennes lignes sans site sont à Sablé) ; null s'il n'y en a pas ou si elle n'est pas lue. */
+/** Date de la première vraie sortie d'un site, hors inventaire (les anciennes lignes sans site sont à Sablé) ; null s'il n'y en a pas ou si elle n'est pas lue. */
 export async function getPremiereSortie(siteId) {
   const sorties = supabase.from('mouvements').select('created_at').eq('type', 'sortie')
+    .or(`reference.is.null,reference.not.in.(${REFERENCES_CORRECTION.join(',')})`)
   const { data, error } = await (siteId === 'clmtp_sable' ? sorties.or('site_id.eq.clmtp_sable,site_id.is.null') : sorties.eq('site_id', siteId))
     .order('created_at', { ascending: true }).limit(1)
   if (error) { chargementRate("les mouvements", error); return null }
